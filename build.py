@@ -1,5 +1,5 @@
 import re,os
-parts=[open(f).read() for f in ['data.js','world.js','sprites.js','audio.js','engine.js','minis.js','menu.js']]
+parts=[open(f).read() for f in ['data.js','world.js','sprites.js','audio.js','engine.js','minis.js','levels.js','hs.js','col.js','menu.js']]
 js='{\n'+'\n'.join(parts)+'\n}'
 sh=open('shell.html').read()
 assert sh.count('/*GAME*/')==1

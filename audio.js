@@ -130,10 +130,10 @@ const AU=(()=>{
    VMAP[id]=v;used.set(v.name,(used.get(v.name)||0)+1)}
  }
  if(canSpeak){pickVoices();try{SS.addEventListener('voiceschanged',pickVoices)}catch(e){SS.onvoiceschanged=pickVoices}}
- const SYM=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Fe'.split(' '));
+ const SYM=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Fe Cu Zn Ag Pb Br I U Th Xe Se Mn Ba Cr Co Ni Sn Au Hg Ra Rn Pa Sr Cs Kr Ga'.split(' '));
  const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
  function sayFormula(tok){
-  if(/^(OK|NO|SO|ON|OH|HI|CO)$/.test(tok))return tok;
+  if(/^(OK|NO|SO|ON|HI)$/.test(tok))return tok;
   const m=tok.match(/^(\d*)((?:[A-Z][a-z]?[₀-₉]*)+)([⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]?)$/);if(!m)return tok;
   const parts=m[2].match(/[A-Z][a-z]?[₀-₉]*/g);
   if(!parts.every(p=>SYM.has(p.replace(/[₀-₉]/g,''))))return tok;
@@ -141,12 +141,40 @@ const AU=(()=>{
   let out=(m[1]?m[1]+' ':'')+parts.map(p=>{const sy=p.replace(/[₀-₉]/g,''),n=p.slice(sy.length).split('').map(c=>SUBD.indexOf(c)).join('');return sy.split('').join(' ').toUpperCase()+(n?' '+n:'')}).join(' ');
   if(hasChg){const n=m[3].replace(/[⁺⁻]/g,'').split('').map(c=>SUPD.indexOf(c)).join('');out+=' '+(n?n+' ':'')+(m[3].includes('⁻')?'minus':'plus')}
   return out}
+ const SPHR=[['PV = nRT','P V equals n R T'],['E = hν','E equals h nu'],['c = λν','c equals lambda nu'],['E = hc/λ','E equals h c over lambda'],['q = m c ΔT','q equals m c delta T'],['A = εbc','A equals epsilon b c'],
+  ['ΔG = ΔH − TΔS','delta G equals delta H minus T delta S'],['ΔG° = −RT ln K','delta G naught equals minus R T times the natural log of K'],['ΔG° = −nFE°','delta G naught equals minus n F E naught'],['e^(−Ea/RT)','e to the power minus E A over R T'],['t½','t one half'],['mol ÷ L','moles divided by liters'],['Ag⁺/Ag','silver ion to silver'],['Cu²⁺/Cu','copper ion to copper'],
+  ['M₁V₁ = M₂V₂','M 1 V 1 equals M 2 V 2'],['P₁V₁ = P₂V₂','P 1 V 1 equals P 2 V 2'],['V₁/T₁ = V₂/T₂','V 1 over T 1 equals V 2 over T 2'],['L·atm/(mol·K)','liter atmospheres per mole kelvin'],['J/(g·°C)','joules per gram degree Celsius'],['J·s','joule seconds'],
+  ['m/s','meters per second'],['M/s','molar per second'],['M⁻² s⁻¹','per molar squared per second'],['M⁻¹ s⁻¹','per molar per second'],['M s⁻¹','molar per second'],['s⁻¹','per second'],['kJ/mol','kilojoules per mole'],['MJ/mol','megajoules per mole'],['J/K','joules per kelvin'],['kJ/K','kilojoules per kelvin'],
+  ['g/L','grams per liter'],['g/mL','grams per milliliter'],['L/mol','liters per mole'],['[A]₀','the starting concentration of A'],['VSEPR','vesper'],['Hund’s','Hunds'],['nylon-6,6','nylon six six'],['Nylon-6,6','Nylon six six'],['q₁q₂ ÷ r²','q 1 q 2 divided by r squared']];
+ const ABBR={pKa:'P K A',Ka:'K A',Kb:'K B',Kw:'K W',Ksp:'K S P',Kc:'K C',Kp:'K P',pOH:'P O H',DP:'D P',HDPE:'H D P E',LDPE:'L D P E',PES:'P E S',PET:'P E T',STP:'S T P',Tg:'T G',ln:'the natural log of',Ea:'E A',Hz:'hertz',AP:'A P'};
+ const INAME={Cl:'chlorine',Ga:'gallium',U:'uranium',Th:'thorium',Pa:'protactinium',C:'carbon',N:'nitrogen',B:'boron',I:'iodine',Br:'bromine',Cu:'copper',Mg:'magnesium',Ne:'neon'};
+ const UNIT={mL:'milliliters',L:'liters',atm:'atmospheres',K:'kelvin',kJ:'kilojoules',J:'joules',M:'molar',mM:'millimolar',V:'volts',u:'atomic mass units',g:'grams',mol:'moles',min:'minutes',s:'seconds',A:'amps',nm:'nanometers',C:'coulombs',days:'days'};
+ const sup2d=x=>x.split('').map(c=>SUPD.indexOf(c)).join('');
  function clean(t){
   t=String(t).replace(/<[^>]*>/g,' ');
-  t=t.replace(/10²³/g,'10 to the 23rd').replace(/°C/g,' degrees Celsius').replace(/g\/mol/g,'grams per mole').replace(/\bpH\b/g,'P H')
-   .replace(/→/g,' makes ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/(\d) = /g,'$1 equals ').replace(/ = /g,' equals ').replace(/−(?=\d)/g,'minus ').replace(/\(\+\)/g,'(plus)').replace(/\(−\)/g,'(minus)').replace(/[−–—]/g,', ');
+  for(const [a,b] of SPHR)t=t.split(a).join(' '+b+' ');
+  t=t.replace(/(\d)\.(?=\)|\s+[a-z(])/g,'$1').replace(/=\s*\?/g,' equals what?').replace(/\blog\(/g,'log of (').replace(/\bHA\b/g,'H A').replace(/(\d)\/\s*/g,'$1 over ').replace(/(\d\.\d+) A\b/g,'$1 amps');
+  if(/\bMw\b/.test(t))t=t.replace(/\bM([nw])\b/g,'M $1');
+  t=t.replace(/\b(pKa|Ka|Kb|Kw|Ksp|Kc|Kp|pOH|DP|HDPE|LDPE|PES|PET|STP|Tg|ln|Ea|Hz|AP)\b/g,m=>ABBR[m]);
+  t=t.replace(/\[(He|Ne|Ar|Kr)\]/g,(m,a)=>'the '+{He:'helium',Ne:'neon',Ar:'argon',Kr:'krypton'}[a]+' core');
+  t=t.replace(/\bsp([²³])(d?)([²]?)|\bsp\b/g,(m,a,d,b)=>'S P'+(a?' '+sup2d(a):'')+(d?' D':'')+(b?' '+sup2d(b):''));
+  t=t.replace(/\b(\d)([spdf])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m,n,l,e)=>n+' '+l.toUpperCase()+' '+sup2d(e)).replace(/\b(\d)([spdf])\b/g,(m,n,l)=>n+' '+l.toUpperCase());
+  t=t.replace(/\b([A-Z][a-z]?)-(\d{1,3})\b/g,(m,e,n)=>INAME[e]?INAME[e]+' '+n:m);
+  t=t.replace(/10([⁻]?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m,mi,e)=>'10 to the '+(mi?'minus ':'')+sup2d(e));
+  t=t.replace(/([A-Za-z])–([A-Z])/g,'$1 $2').replace(/\bk\[/g,'k times [');
+  t=t.replace(/\]([²³]?)\[/g,']$1 times [').replace(/\[([^\]]+)\]([²³]?)/g,(m,a,p)=>' the concentration of '+a+(p==='²'?' squared':p==='³'?' cubed':'')+' ');
+  t=t.replace(/([A-Za-z₀-₉⁺⁻)])\((aq|s|l|g)\)/g,(m,a,b)=>a+' '+{aq:'aqueous',s:'solid',l:'liquid',g:'gas'}[b]);
+  t=t.replace(/°C/g,' degrees Celsius').replace(/(\d)°/g,'$1 degrees').replace(/([A-Za-zΔ])°/g,'$1 naught')
+   .replace(/Δ/g,' delta ').replace(/λ/g,' lambda ').replace(/ν/g,' nu ').replace(/ε/g,' epsilon ').replace(/√/g,' the square root of ').replace(/½/g,' half').replace(/⇌/g,' is in equilibrium with ').replace(/•/g,' dot ');
+  t=t.replace(/g\/mol/g,'grams per mole').replace(/\bpH\b/g,'P H')
+   .replace(/(\d) (mL|L|atm|K|kJ|J|M|mM|V|u|g|mol|min|s|nm|C)(?![A-Za-z₀-₉⁺⁻(]| \d)/g,(m,n,u)=>n+' '+UNIT[u]);
+  t=t.replace(/→/g,' makes ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/(\d) = /g,'$1 equals ').replace(/ = /g,' equals ').replace(/−(?=[\d(a-zA-Z√])/g,'minus ').replace(/\+(?=\d)/g,'plus ').replace(/\(\+\)/g,'(plus)').replace(/\(−\)/g,'(minus)').replace(/ − /g,' minus ').replace(/[−–—]/g,', ');
+  t=t.replace(/(\S)\/(\S)/g,'$1 over $2');
+  t=t.replace(/([A-Za-z₀-₉])=([A-Z][a-z]?) (?:double )?bond/g,'$1 $2 double bond').replace(/([A-Za-z₀-₉])=([A-Z])/g,'$1 double bond $2');
   t=t.replace(/\d*[A-Z][A-Za-z₀-₉]*[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]?/g,sayFormula);
-  t=t.replace(/ \+ /g,' plus ').replace(/\s+/g,' ').trim();
+  t=t.replace(/\b(Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Fe|Cu|Zn|Ag|Pb|Br|Th|Xe|Se|Mn|Ba|Cr|Co|Ni|Sn|Au|Hg|Ra|Rn|Pa|Sr|Cs|Kr|Ga|Li)\b/g,m=>m[0]+' '+m[1].toUpperCase());
+  t=t.replace(/([A-Za-z])⁻/g,'$1 minus').replace(/([A-Za-z])⁺/g,'$1 plus').replace(/([₀-₉]+)/g,m=>' '+m.split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('')+' ');
+  t=t.replace(/ \+ /g,' plus ').replace(/[²]/g,' squared').replace(/ ,/g,',').replace(/\s+/g,' ').trim();
   return t}
  // ---------- recorded voice clips (natural voices made ahead of time), device speech as backup
  let VIDX=null,vidxP=null,idxDone=false,idxWait=0;const PACKS={},DEC=new Map();
@@ -159,7 +187,7 @@ const AU=(()=>{
   const pr=loadPack(VIDX.p[c[0]]).then(buf=>{if(!buf||!ac)return null;const sl=buf.slice(c[1],c[1]+c[2]);
    return new Promise(res=>{let d=false;const ok=b=>{if(!d){d=true;res(b)}},no=()=>{if(!d){d=true;res(null)}};try{const r=ac.decodeAudioData(sl,ok,no);if(r&&r.then)r.then(ok,no)}catch(e){no()}})});
   DEC.set(k,pr);if(DEC.size>80)DEC.delete(DEC.keys().next().value);return pr}
- function prefetch(z){loadIdx().then(j=>{if(!j)return;const n=j.z&&j.z[z];(n||[]).forEach(loadPack)})}
+ function prefetch(z){loadIdx().then(j=>{if(!j)return;const L=typeof LEVEL==='string'&&LEVEL!=='gs'?LEVEL+':':'';const n=j.z&&(j.z[L+z]||j.z[z]);(n||[]).forEach(loadPack)})}
  const DEVP={quiz:[1,1],flick:[1.3,1.05],murk:[.92,1],boss:[.86,.95]};
  let Q=[],speaking=null,gen=0,cancelAt=0,pumpT=0,wd=0,src=null;
  function hush(){Q.length=0;gen++;if(src){try{src.onended=null;src.stop()}catch(e){}src=null}
@@ -167,7 +195,7 @@ const AU=(()=>{
  function duck(on){if(ducked!==on){ducked=on;musicLevel()}}
  function items(who,text){const id=PROF[who]?who:'quiz';const parts=Array.isArray(text)?text:[text];const out=[];
   for(const p of parts){if(p&&p.opt){const t=clean(p.opt).replace(/[.!?]+$/,'');if(t)out.push({id,text:t+'.',opt:1});continue}
-   for(const s of (clean(p).match(/[^.!?]+[.!?]*["”’)]*\s*/g)||[]).map(s=>s.trim()))if(/[a-z0-9]/i.test(s))out.push({id,text:s})}
+   for(const s of (clean(p).match(/(?:[^.!?]|[.!?]+(?!["”’)]*(?:\s|$)))+[.!?]*["”’)]*\s*/g)||[]).map(s=>s.trim()))if(/[a-z0-9]/i.test(s))out.push({id,text:s})}
   return out}
  function speak(who,text,mode){
   if(!voiceOn()||!text)return;

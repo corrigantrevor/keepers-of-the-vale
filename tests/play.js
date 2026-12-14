@@ -9,13 +9,24 @@ function dlgAll(prefer){let k=0;while(vis('#dlg')&&k++<60){const bs=$$('#dch but
 function walkToEnt(e){R(`tapTile(${e.x},${e.y})`);let k=0;while(!vis('#modal')&&k++<4000){if(vis('#dlg')){if($('#dtext').textContent.startsWith('Element shard')){console.log('  (picked up a shard on the way)',R('[P.x,P.y]'),R('path.length'));dlgAll();continue}break}tick()}assert(k<4000,'never reached '+JSON.stringify(e))}
 function walkToTile(x,y){R(`tapTile(${x},${y})`);let k=0;while(R(`P.x!==${x}||P.y!==${y}||P.moving`)&&k++<5000){tick();if(vis('#dlg'))dlgAll()}assert(k<5000,'never reached tile '+x+','+y)}
 const QA={};const tmp=win.document.createElement('div');
-for(const [t,arr] of Object.entries(R('QB')))for(const q of arr){tmp.innerHTML=q.q;QA[tmp.textContent]=q.a}
+const mkQA=()=>{for(const [t,arr] of Object.entries(R('QB')))for(const q of arr){tmp.innerHTML=q.q;QA[tmp.textContent]=q.a}};mkQA();
 async function battleAll(wrongFirst){let k=0;while(vis('#modal')&&$('#bq')&&k++<40){const q=$('#bq .q').textContent;const a=QA[q];assert(a,'unknown q '+q);const opts=$$('#bq .opt');
  let b=opts.find(o=>o.textContent===a);if(wrongFirst&&k===1)b=opts.find(o=>o.textContent!==a);assert(b,'answer not among options '+q);click(b);
  assert($('#bq .why'),'no why');click($('#bn'))}}
 async function mcAll(){let k=0;while($('#mcq .opt')&&k++<10){click($('#mcq .opt'));click($('#mcn'))}}
 const ent=f=>R('ents').find(f);
 const plus=(sel,n)=>{for(let i=0;i<n;i++)click($(sel))};
+const labLog=[];
+async function labSolve(z){let k=0;
+ while(vis('#modal')&&k++<400){
+  if($('#lok')){click($('#lok'));break}
+  if($('#mcn')){click($('#mcn'));continue}
+  if($('#mcq .opt')){const os=$$('#mcq .opt');const t=os.map(o=>o.textContent);assert(new Set(t).size===t.length,'duplicate options '+$('#mcq .q').textContent+' '+t);
+   const pick=os[k%os.length];click(pick);
+   const r=$('#mcq .right');assert(r,'no right answer marked');labLog.push(z+' Q: '+$('#mcq .q').textContent.replace(/\s+/g,' ').slice(0,160)+' => '+r.textContent+'   [opts: '+t.join(' / ')+']');continue}
+  if(R('!!LABAUTO')){const tk=$('#tk').textContent.slice(0,80);R('LABAUTO()');await sleep(30);const f=$('#fb');if(f&&/bad/.test(f.className))labLog.push(z+' LABAUTO BAD: '+tk+' :: '+f.textContent);else labLog.push(z+' auto: '+tk+' :: '+(f?f.textContent.slice(0,160):''));continue}
+  await sleep(50)}
+ assert(k<400,'lab stuck '+z+' '+$('#sheet').textContent.slice(0,300))}
 const SOLVE={
  async village(){const T=[[1,0,1],[2,2,2],[3,4,3],[6,6,6],[8,8,8],[11,12,10]];
   click($('#chk'));assert($('#fb').className.includes('bad'),'atom wrong not flagged');
@@ -43,7 +54,7 @@ const SOLVE={
 };
 (async()=>{
  tick(5);
- assert(vis('#title'),'title not shown');assert($('#bcont').hidden,'continue shown without save');
+ assert(vis('#title'),'title not shown');click($(process.env.LV?'#l'+process.env.LV:'#lgs'));assert(!$('#bcont'),'continue shown without save');mkQA();
  click($('#bnew'));assert(vis('#dlg'),'intro missing');dlgAll();tick(2);
  console.log('start',R('[P.x,P.y]'),'goal:',$('#goal').textContent);
  walkToEnt(ent(e=>e.type==='well'));dlgAll();
@@ -54,7 +65,7 @@ const SOLVE={
   walkToEnt(t);assert(vis('#dlg'),'teacher dlg '+z);
   let pages=0;while(vis('#dlg')&&!$$('#dch button').some(b=>b.textContent.startsWith('Start')) && pages++<20)click($('#dch button'));
   click($$('#dch button').find(b=>b.textContent.startsWith('Start')));assert(vis('#modal'),'mini not open '+z);
-  await SOLVE[z]();assert(!vis('#modal'),'mini not closed '+z);assert(R(`S.done.${z}`),'not done '+z);dlgAll();
+  if(R('LEVEL')!=='gs')await labSolve(z);else await SOLVE[z]();assert(!vis('#modal'),'mini not closed '+z);assert(R(`S.done.${z}`),'not done '+z);dlgAll();
   const ch=ent(e=>e.type==='chest'&&e.zone===z);walkToEnt(ch);dlgAll();
   for(const s of R('ents').filter(e=>e.type==='shard'&&e.zone===z)){walkToTile(s.x,s.y);dlgAll();console.log('  shard',s.el,R('!!S.shards["'+s.el+'"]'))}
   const g=ent(e=>e.type==='gate'&&e.zone===z);walkToEnt(g);console.log('gate',JSON.stringify(g),R('[P.x,P.y]'),$('#dtext').textContent,$('#dch').textContent);dlgAll('Battle');assert(vis('#modal'),'battle not open '+z);
@@ -66,13 +77,14 @@ const SOLVE={
  dlgAll();assert(vis('#modal'),'ending modal');console.log('ending:',$('#mb').textContent.replace(/\s+/g,' ').slice(0,200));click($('#kex'));
  assert(R('S.won'),'not won');console.log('won. shards',Object.keys(R('S.shards')).length,'potions',R('S.potions'),'dialogs',dlgCount,'goal:',$('#goal').textContent);
  walkToEnt(ent(e=>e.role==='teacher'&&e.zone==='sky'));dlgAll('Read my notes');assert(vis('#modal'),'notes');click($('#nok'));
- const sv=win.localStorage.getItem('keepers-vale-v1');assert(sv&&JSON.parse(sv).won,'save missing');
+ const sv=win.localStorage.getItem(R('SAVEKEY'));assert(sv&&JSON.parse(sv).won,'save missing');
  walkToEnt(ent(e=>e.type==='boss'));dlgAll();if(vis('#modal'))click($('#mx'));const before=R('[P.x,P.y]');
  click($('#bag'));click($('.tabs button[data-t=options]'));click($('#onew'));click($('#oyes'));tick(5);
- const after=R('[P.x,P.y]'),st=R('START'),sv2=JSON.parse(win.localStorage.getItem('keepers-vale-v1'));
+ const after=R('[P.x,P.y]'),st=R('START'),sv2=JSON.parse(win.localStorage.getItem(R('SAVEKEY')));
  console.log('start over: from',before,'to',after,'START',st,'saved at',[sv2.x,sv2.y],'won',sv2.won,'done',JSON.stringify(sv2.done),'shards',Object.keys(sv2.shards).length);
  assert(after[0]===st[0]&&after[1]===st[1]&&sv2.x===st[0]&&sv2.y===st[1]&&!sv2.won&&!Object.keys(sv2.done).length,'start over did not reset');
  dlgAll();tick(30);
- console.log(errs.length?'ERRORS '+errs.join('\n'):'no console errors');
+ click($('#bag'));click($('.tabs button[data-t=options]'));console.log('level row:',$('#olvl').textContent);click($('#olvl'));assert(vis('#title'),'picker not shown');console.log('picker after change:',$$('.lvb').map(b=>b.querySelector('b').textContent+' '+(b.querySelector('small:not(.lvd)')||{textContent:''}).textContent).join(' | '),'started',R('started'),'keys',Object.keys(win.localStorage).join(','));
+ require('fs').writeFileSync('/home/user/testenv/lablog-'+(process.env.LV||'gs')+'.txt',labLog.join('\n'));console.log(errs.length?'ERRORS '+errs.join('\n'):'no console errors');
  process.exit(process.exitCode||0);
 })().catch(e=>{console.log('EXC',e.stack);process.exit(1)});

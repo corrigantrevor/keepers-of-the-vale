@@ -34,7 +34,7 @@ function finishMini(z,replay){
   who(d.t.id,d.t.name,`A Murkling guards the road to ${nextName}. It will test you on ${d.title.toLowerCase()}, so remember what you learned!`),
   flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! I'll point the way with the yellow arrow.`)],()=>gainXP(50));
 }
-function startMini(z,replay){AU.who=ZD[z].t.id;({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
+function startMini(z,replay){AU.who=ZD[z].t.id;if(LEVEL!=='gs')return runLab(z,!!replay);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
 function showNotes(z){const d=ZD[z];openModal(d.title,`${d.t.name}'s notes`,`<div class="les"><ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul></div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
 
 // ---------- 1. Atom Forge

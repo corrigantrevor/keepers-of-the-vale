@@ -2,10 +2,10 @@
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const SAVEKEY='keepers-vale-v1';
+let SAVEKEY='keepers-vale-v1';
 let T=40,DPR=1,VW=300,VH=300,NOW=0,S=null,started=false;
 genWorld();
-const fresh=()=>({v:1,music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
+const fresh=()=>({v:1,lvl:typeof LEVEL==='string'?LEVEL:'gs',music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
 function loadSave(){try{const r=localStorage.getItem(SAVEKEY);const o=r?JSON.parse(r):null;return o&&o.v===1?o:null}catch(e){return null}}
 function save(){if(!S)return;S.x=P.x;S.y=P.y;S.dir=P.dir;try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
 const lvl=()=>1+Math.floor(S.xp/100);

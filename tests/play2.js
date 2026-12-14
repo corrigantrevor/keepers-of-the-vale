@@ -6,7 +6,7 @@ const vis=s=>!$(s).hidden;const tick=(n=1)=>{for(let i=0;i<n;i++)R('update(1/60)
 const dlgAll=p=>{let k=0;while(vis('#dlg')&&k++<60){const bs=$$('#dch button');(bs.find(b=>p&&b.textContent.includes(p))||bs[0]).click()}};
 const ent=f=>R('ents').find(f);
 const walkToEnt=e=>{R(`tapTile(${e.x},${e.y})`);let k=0;while(!vis('#dlg')&&!vis('#modal')&&k++<4000)tick()};
-tick(3);
+tick(3);$('#lgs').click();
 if(process.env.MODE==='cont'){
  assert(!$('#bcont').hidden,'continue hidden with save');$('#bcont').click();tick(2);
  console.log('continued at',R('[P.x,P.y]'),'done',JSON.stringify(R('S.done')),'goal',$('#goal').textContent);

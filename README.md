@@ -1,13 +1,27 @@
 # Keepers of the Vale
 
-A fantasy exploration RPG that teaches high school chemistry ideas to grade school and middle school students. The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and beats a riddle battle to open the road to the next land. In the end the Keeper restores the Table and faces the Muddle.
+**Play it here: https://keepers-of-the-vale.corrigantrevor.workers.dev**
 
-- **Play it:** the Cloudflare Pages address goes here once the site is set up (see Hosting below). Preview copy: https://claude.ai/artifact/J8JcgBWEihwMPeMvatQ9yv
-- **Ages:** 8 to 14 (about grades 3 to 8). Reading is short and every line is read aloud.
+A fantasy exploration RPG that teaches chemistry at three levels: grade school, a full year of high school general chemistry, and college level (AP Chemistry plus intro organic and polymer chemistry). The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and beats a riddle battle to open the road to the next land. In the end the Keeper restores the Table and faces the Muddle.
+
+- **Play it:** https://keepers-of-the-vale.corrigantrevor.workers.dev
+- **Levels:** Grade school (ages 8 to 13), High school, and College. Pick one on the title screen; each keeps its own save. Every line is read aloud.
 - **Devices:** iPhone and iPad (Safari), and any desktop browser. Tap to walk, or use the arrow keys.
-- **Length:** about 1 to 2 hours for a full playthrough.
+- **Length:** about 1 to 2 hours for the grade school level; the high school and college levels take longer because of the labs.
 
-## Learning objectives
+## Levels
+
+The title screen asks for a level first. Each level has its own save, so three children can play three levels on one device. **Change level** is in Satchel > Options.
+
+| Level | For | What it covers |
+| --- | --- | --- |
+| Grade school | Ages 8 to 13 | The original game: atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole. |
+| High school | A full-year high school or first-year college general chemistry course | Atomic structure, bonding and shape, gases, stoichiometry, thermochemistry and rates, equilibrium with acids, bases and titrations, electrochemistry, and nuclear chemistry. Every land has a hands-on lab. |
+| College | AP Chemistry, all nine units, plus intro organic and polymer chemistry | The full AP course framework at exam depth, then functional groups, reaction types and polymer chemistry. Every land has a lab built around real data. |
+
+The map, characters and story are the same in every level. The lessons, labs, notes and riddle battles change. In the high school and college levels each land's challenge is a lab: the player runs an instrument or an experiment on screen, reads the data, and then answers calculation questions about it. Every answer comes with a worked explanation.
+
+## Grade school level: learning objectives
 
 Each land teaches one big idea. The teacher gives a short lesson, the challenge has the player use it, and the riddle battle at the land's gate checks it with multiple-choice questions that explain every answer.
 
@@ -90,25 +104,164 @@ The Muddle battle mixes questions from all seven lands, so it works as a cumulat
 
 The content lines up with these Next Generation Science Standards, from middle school up to early high school: MS-PS1-1 (models of atoms and molecules), MS-PS1-2 and MS-PS1-5 (reactions and conservation of mass), MS-PS1-4 (particle motion, temperature and state), HS-PS1-1 (periodic table patterns from outer electrons), HS-PS1-2 (simple reactions) and HS-PS1-7 (conservation of mass and the mole).
 
+## High school level: learning objectives
+
+### 1. Hearthmoor Village: Atomic Structure (Spectrometer Lab)
+
+The player reads mass spectra, builds electron configurations by filling subshells, and works photon problems.
+- Calculate average atomic mass from isotope masses and abundances (Cl, B, Cu, Mg).
+- Write ground-state electron configurations by the Aufbau principle and Hund's rule (O, P, Fe).
+- Use c = λν and E = hν to find the frequency and photon energy of light, and relate wavelength to energy.
+- Count protons, neutrons and electrons in isotopes and ions.
+
+### 2. Whispering Woods: Bonding and Molecular Shape (VSEPR Lab)
+
+- Draw Lewis structures and count electron domains around a central atom.
+- Predict electron and molecular geometry and bond angles with VSEPR (CO₂, BF₃, CH₄, NH₃, H₂O).
+- Use periodic trends in atomic radius, ionization energy and electronegativity.
+- Decide bond polarity and whether a molecule is polar from its shape.
+
+### 3. Frostfall Lake: Gases (Gas Law Lab)
+
+The player runs a piston and heater to hit target pressures.
+- Apply Boyle's and Charles's laws and the link between pressure and temperature, with temperature in kelvin.
+- Use PV = nRT and molar volume at STP.
+- Use Dalton's law of partial pressures and mole fractions.
+- Explain gas behavior with kinetic molecular theory, Graham's law, and when real gases stray from ideal.
+
+### 4. Glimmer Caves: Stoichiometry (Reaction Yield Lab)
+
+The player mixes reactant molecules and finds out which one runs out.
+- Use balanced equations as mole ratios.
+- Convert grams to moles to grams, and identify the limiting and excess reactants.
+- Calculate theoretical and percent yield.
+- Calculate molarity and use M₁V₁ = M₂V₂ for dilutions; find empirical formulas from percent composition.
+
+### 5. Ember Peak: Energy and Reaction Rates (Calorimetry and Rates Lab)
+
+The player runs a coffee-cup calorimeter and analyzes a table of initial rates.
+- Use q = mcΔT, and find ΔH of neutralization from calorimetry data.
+- Tell exothermic from endothermic; use Hess's law and bond energies.
+- Find reaction orders, the rate law and the rate constant from initial-rate data.
+- Explain collision theory, activation energy and catalysts.
+
+### 6. Bitterbog Marsh: Equilibrium, Acids and Bases (Titration Lab)
+
+The player titrates an unknown HCl solution drop by drop with a buret and a phenolphthalein endpoint.
+- Write equilibrium expressions and predict shifts with Le Chatelier's principle.
+- Calculate pH, pOH, [H⁺] and [OH⁻]; tell strong acids from weak acids using Ka.
+- Find an unknown concentration from titration data.
+- Estimate the pH of a weak acid solution.
+
+### 7. Sky Archive: Electrochemistry and Nuclear Chemistry (Cell and Decay Lab)
+
+The player builds galvanic cells from a table of reduction potentials and watches a sample decay.
+- Identify oxidation and reduction, the anode and the cathode, and electron flow.
+- Calculate E°cell from standard reduction potentials and ΔG° = −nFE°.
+- Describe alpha, beta and gamma decay and balance nuclear equations (U-238, C-14).
+- Use half-lives to find the amount left or the age of a sample.
+
+## College level: learning objectives (AP Chemistry)
+
+The college level follows the College Board's AP Chemistry course framework. The table shows where each AP unit is taught. The questions are written to AP depth, with calculations, data analysis and "explain why" items like the exam's free-response questions.
+
+| AP unit | Where it is taught |
+| --- | --- |
+| 1. Atomic structure and properties | Hearthmoor Village |
+| 2. Molecular and ionic compound structure and properties | Hearthmoor Village (lattice energy), Whispering Woods |
+| 3. Intermolecular forces and properties | Whispering Woods, Frostfall Lake |
+| 4. Chemical reactions | Frostfall Lake |
+| 5. Kinetics | Glimmer Caves |
+| 6. Thermochemistry | Ember Peak |
+| 7. Equilibrium | Bitterbog Marsh |
+| 8. Acids and bases | Bitterbog Marsh |
+| 9. Applications of thermodynamics (entropy, free energy, electrochemistry) | Ember Peak |
+| Beyond AP: intro organic and polymer chemistry | Sky Archive |
+
+### 1. Hearthmoor Village: Atomic Structure and Periodicity (Spectroscopy Lab)
+
+The player reads a photoelectron spectrum and a mass spectrum.
+- Assign photoelectron spectroscopy (PES) peaks to subshells and explain peak position and height (Na).
+- Calculate average atomic mass from a mass spectrum and predict the peaks of a diatomic molecule (Br, Br₂).
+- Write electron configurations for atoms and transition-metal ions (Se, Fe, Fe²⁺), including the Cr and Cu exceptions.
+- Explain periodic trends with Coulomb's law and effective nuclear charge, including the N and O ionization energy exception.
+- Compare lattice energies from ion charge and size.
+
+### 2. Whispering Woods: Molecular Structure and Forces (Hybridization Lab)
+
+- Predict shapes, bond angles and hybridization for expanded octets (SF₄, PCl₅, ClF₃, SF₆, XeF₄).
+- Use formal charge to choose the best Lewis structure, and find average bond order from resonance (SCN⁻, NO₃⁻).
+- Count sigma and pi bonds.
+- Rank boiling points by London dispersion, dipole forces and hydrogen bonding, and explain the properties of ionic and network covalent solids.
+
+### 3. Frostfall Lake: Solutions, Gases and Reactions (Beer's Law Lab)
+
+The player builds a calibration curve from standards and measures an unknown.
+- Use Beer's law, A = εbc, and a calibration line to find an unknown concentration; plan the dilutions.
+- Write net ionic equations and name spectator ions; use solubility rules.
+- Do gas stoichiometry, gas density and molar mass problems, and explain molecular speeds.
+- Explain separations such as chromatography and distillation by intermolecular forces.
+
+### 4. Glimmer Caves: Kinetics (Kinetics Lab)
+
+The player plots concentration data three ways to find the order.
+- Use integrated rate laws and straight-line plots ([A], ln[A] and 1/[A] against time) to find the order.
+- Calculate k and the half-life of a first-order reaction and predict concentrations.
+- Derive a rate law from a mechanism with a slow step, and identify intermediates and catalysts.
+- Use the Arrhenius equation and reaction energy diagrams.
+
+### 5. Ember Peak: Thermodynamics and Electrochemistry (Thermo and Electrolysis Lab)
+
+The player drops a hot metal block into a calorimeter and identifies the metal.
+- Find a specific heat from calorimetry data.
+- Calculate ΔH° from enthalpies of formation and bond energies, and predict the sign of ΔS.
+- Use ΔG = ΔH − TΔS to decide when a reaction is favorable and find the crossover temperature.
+- Connect ΔG°, K and E° (ΔG° = −RT ln K = −nFE°).
+- Use Faraday's constant for electrolysis and plating problems.
+
+### 6. Bitterbog Marsh: Equilibrium, Acids and Bases (Weak Acid Titration Lab)
+
+The player titrates acetic acid with NaOH and reads the whole curve.
+- Use ICE tables, Q versus K, and Kp and Kc.
+- Calculate the pH of weak acids, at the half-equivalence point (pH = pKa) and at equivalence; choose an indicator.
+- Use the Henderson-Hasselbalch equation for buffers and choose a buffer for a target pH.
+- Relate Ka, Kb and Kw, and rank acid strength from structure.
+- Calculate molar solubility from Ksp and explain the common ion effect.
+
+### 7. Sky Archive: Organic and Polymer Chemistry (Polymer Reactor Lab)
+
+The player runs a radical chain-growth reactor for polyethylene and a step-growth reactor for nylon-6,6.
+- Recognize functional groups: alcohols, carboxylic acids, esters, amines, amides, aldehydes, ketones, ethers and alkenes.
+- Classify reactions as addition, substitution, elimination or condensation, and recognize structural isomers.
+- Tell chain-growth (initiation, propagation, termination) from step-growth polymerization.
+- Calculate degree of polymerization and chain molar mass, use the Carothers equation, and find dispersity from Mn and Mw.
+- Relate structure to properties: branching and crystallinity (HDPE and LDPE), thermoplastics and thermosets, and the glass transition.
+
+### A note on AP readiness
+
+The college level covers every unit of the AP course and asks questions at exam depth, so a student who finishes it has met every topic the exam tests. Getting a 5 also takes practice the game does not give: timed multiple-choice sets, full free-response questions written out by hand, and a few complete practice exams.
+
 ## How to play
 
-1. Open the page and tap **New game**. Turn the sound on: music plays in every land and the characters talk.
+1. Open the page, pick a level, and tap **Start a new quest**. Turn the sound on: music plays in every land and the characters talk.
 2. Follow the yellow arrow. Talk to the teacher in each land to hear the lesson, then take on the challenge to earn the land's Keystone.
 3. Beat the Murkling at the gate with riddles about what you learned. Wrong answers cost a heart. Fizz Tonics from chests restore hearts.
 4. Collect all seven Keystones, then face the Muddle in the Heart of the Vale.
 5. The Satchel (top bar) holds quests, the element shards you have found, the teachers' notes, and options for music, voices and sound effects.
 
-Progress saves on the device. **Start over** is in Satchel > Options and on the title screen.
+Progress saves on the device, separately for each level. **Start over** and **Change level** are in Satchel > Options, and starting a new quest from the title screen also starts over.
 
 ## Sound and voices
 
 Every land has its own original music, made in the browser with the Web Audio API. The lines spoken by the guides, the quiz narrator and the monsters are recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open text-to-speech model (Apache 2.0), and served from `public/voice/`. Each character has a different voice. If a recording is missing, the game falls back to the device's own speech, and prefers Premium or Enhanced voices when they are installed.
 
-## Hosting (Cloudflare Pages)
+## Hosting (Cloudflare)
 
-The site is the `public/` folder. It is plain static files with no build step, and every file is kept under Cloudflare's 25 MiB limit.
+The game runs as a Cloudflare Worker that serves static files, set up by `wrangler.jsonc`: it publishes the `public/` folder with no script and no build step. Every push to `main` rebuilds and redeploys it. The live address is https://keepers-of-the-vale.corrigantrevor.workers.dev.
 
-Cloudflare settings for this repo:
+The same folder also works on Cloudflare Pages, which ignores `wrangler.jsonc`. The site is the `public/` folder. It is plain static files with no build step, and every file is kept under Cloudflare's 25 MiB limit.
+
+Cloudflare Pages settings, if you ever use Pages instead:
 
 | Setting | Value |
 | --- | --- |
@@ -118,7 +271,7 @@ Cloudflare settings for this repo:
 | Root directory | leave as the repository root |
 | Production branch | `main` |
 
-Every push to `main` redeploys the site within a minute or two. The repo stays private, but the `pages.dev` site can be opened by anyone who has the link.
+Every push to `main` redeploys the site within a minute or two. The repo stays private, but the website can be opened by anyone who has the link.
 
 ## Building from source
 
@@ -135,7 +288,10 @@ python3 build.py        # writes public/index.html (and game.js for the tests) f
 | `sprites.js` | Drawn art for characters, tiles and monsters |
 | `audio.js` | Music, sound effects, recorded voices and the speech fallback |
 | `engine.js` | Movement, dialog, saving and the world loop |
-| `minis.js` | The seven challenges and the riddle battles |
+| `minis.js` | The seven grade school challenges and the riddle battles |
+| `levels.js` | Level switching, the lab runner, and the lab instruments (spectrometer, piston, mixer, calorimeter, buret, cells, decay chamber, rate plots, polymer reactor) |
+| `hs.js` | High school lessons, labs and question banks |
+| `col.js` | College lessons, labs and question banks |
 | `menu.js` | Satchel, title screen, input and the ending |
 | `public/` | The website itself: `index.html`, and `voice/` with the recorded clips packed per land plus `index.json` |
 | `tools/` | Scripts that collect the spoken lines and record them |

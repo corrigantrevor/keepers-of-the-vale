@@ -141,6 +141,8 @@ svg.big{width:100%;max-width:300px;display:block;margin:0 auto}
 #title p{margin:0 0 14px;font-weight:700;font-size:17px;color:#e9f3ef}
 #title .tb{display:grid;gap:10px}
 #title .note{color:#bcd7d1}
+.lvb{display:block;text-align:left;line-height:1.25}.lvb small{font-weight:700;opacity:.85}.lvb .lvd{display:block;font-size:13px;margin-top:3px}
+.dt{border-collapse:collapse;margin:6px auto;font-size:13px;text-align:center}.dt td,.dt th{border:1px solid var(--line);padding:3px 6px}
 .end{text-align:center}
 .end .big2{color:var(--teal)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -166,11 +168,8 @@ svg.big{width:100%;max-width:300px;display:block;margin:0 auto}
    <div class="tc">
     <h1>Keepers of the Vale</h1>
     <p>The Great Table of Elements is shattered. Learn real chemistry from the masters of seven lands, win back the Keystones, and outsmart the Muddle.</p>
-    <div class="tb">
-     <button class="btn" id="bcont" hidden>Continue your quest</button>
-     <button class="btn" id="bnew">Start a new quest</button>
-     <span class="note">Ages 8 to 14. Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>
-    </div>
+    <p id="tsub" style="font-size:15px"></p>
+    <div class="tb" id="tbx"></div>
    </div>
   </div>
  </main>
@@ -846,10 +845,10 @@ const AU=(()=>{
    VMAP[id]=v;used.set(v.name,(used.get(v.name)||0)+1)}
  }
  if(canSpeak){pickVoices();try{SS.addEventListener('voiceschanged',pickVoices)}catch(e){SS.onvoiceschanged=pickVoices}}
- const SYM=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Fe'.split(' '));
+ const SYM=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Fe Cu Zn Ag Pb Br I U Th Xe Se Mn Ba Cr Co Ni Sn Au Hg Ra Rn Pa Sr Cs Kr Ga'.split(' '));
  const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
  function sayFormula(tok){
-  if(/^(OK|NO|SO|ON|OH|HI|CO)$/.test(tok))return tok;
+  if(/^(OK|NO|SO|ON|HI)$/.test(tok))return tok;
   const m=tok.match(/^(\d*)((?:[A-Z][a-z]?[₀-₉]*)+)([⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]?)$/);if(!m)return tok;
   const parts=m[2].match(/[A-Z][a-z]?[₀-₉]*/g);
   if(!parts.every(p=>SYM.has(p.replace(/[₀-₉]/g,''))))return tok;
@@ -857,12 +856,40 @@ const AU=(()=>{
   let out=(m[1]?m[1]+' ':'')+parts.map(p=>{const sy=p.replace(/[₀-₉]/g,''),n=p.slice(sy.length).split('').map(c=>SUBD.indexOf(c)).join('');return sy.split('').join(' ').toUpperCase()+(n?' '+n:'')}).join(' ');
   if(hasChg){const n=m[3].replace(/[⁺⁻]/g,'').split('').map(c=>SUPD.indexOf(c)).join('');out+=' '+(n?n+' ':'')+(m[3].includes('⁻')?'minus':'plus')}
   return out}
+ const SPHR=[['PV = nRT','P V equals n R T'],['E = hν','E equals h nu'],['c = λν','c equals lambda nu'],['E = hc/λ','E equals h c over lambda'],['q = m c ΔT','q equals m c delta T'],['A = εbc','A equals epsilon b c'],
+  ['ΔG = ΔH − TΔS','delta G equals delta H minus T delta S'],['ΔG° = −RT ln K','delta G naught equals minus R T times the natural log of K'],['ΔG° = −nFE°','delta G naught equals minus n F E naught'],['e^(−Ea/RT)','e to the power minus E A over R T'],['t½','t one half'],['mol ÷ L','moles divided by liters'],['Ag⁺/Ag','silver ion to silver'],['Cu²⁺/Cu','copper ion to copper'],
+  ['M₁V₁ = M₂V₂','M 1 V 1 equals M 2 V 2'],['P₁V₁ = P₂V₂','P 1 V 1 equals P 2 V 2'],['V₁/T₁ = V₂/T₂','V 1 over T 1 equals V 2 over T 2'],['L·atm/(mol·K)','liter atmospheres per mole kelvin'],['J/(g·°C)','joules per gram degree Celsius'],['J·s','joule seconds'],
+  ['m/s','meters per second'],['M/s','molar per second'],['M⁻² s⁻¹','per molar squared per second'],['M⁻¹ s⁻¹','per molar per second'],['M s⁻¹','molar per second'],['s⁻¹','per second'],['kJ/mol','kilojoules per mole'],['MJ/mol','megajoules per mole'],['J/K','joules per kelvin'],['kJ/K','kilojoules per kelvin'],
+  ['g/L','grams per liter'],['g/mL','grams per milliliter'],['L/mol','liters per mole'],['[A]₀','the starting concentration of A'],['VSEPR','vesper'],['Hund’s','Hunds'],['nylon-6,6','nylon six six'],['Nylon-6,6','Nylon six six'],['q₁q₂ ÷ r²','q 1 q 2 divided by r squared']];
+ const ABBR={pKa:'P K A',Ka:'K A',Kb:'K B',Kw:'K W',Ksp:'K S P',Kc:'K C',Kp:'K P',pOH:'P O H',DP:'D P',HDPE:'H D P E',LDPE:'L D P E',PES:'P E S',PET:'P E T',STP:'S T P',Tg:'T G',ln:'the natural log of',Ea:'E A',Hz:'hertz',AP:'A P'};
+ const INAME={Cl:'chlorine',Ga:'gallium',U:'uranium',Th:'thorium',Pa:'protactinium',C:'carbon',N:'nitrogen',B:'boron',I:'iodine',Br:'bromine',Cu:'copper',Mg:'magnesium',Ne:'neon'};
+ const UNIT={mL:'milliliters',L:'liters',atm:'atmospheres',K:'kelvin',kJ:'kilojoules',J:'joules',M:'molar',mM:'millimolar',V:'volts',u:'atomic mass units',g:'grams',mol:'moles',min:'minutes',s:'seconds',A:'amps',nm:'nanometers',C:'coulombs',days:'days'};
+ const sup2d=x=>x.split('').map(c=>SUPD.indexOf(c)).join('');
  function clean(t){
   t=String(t).replace(/<[^>]*>/g,' ');
-  t=t.replace(/10²³/g,'10 to the 23rd').replace(/°C/g,' degrees Celsius').replace(/g\/mol/g,'grams per mole').replace(/\bpH\b/g,'P H')
-   .replace(/→/g,' makes ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/(\d) = /g,'$1 equals ').replace(/ = /g,' equals ').replace(/−(?=\d)/g,'minus ').replace(/\(\+\)/g,'(plus)').replace(/\(−\)/g,'(minus)').replace(/[−–—]/g,', ');
+  for(const [a,b] of SPHR)t=t.split(a).join(' '+b+' ');
+  t=t.replace(/(\d)\.(?=\)|\s+[a-z(])/g,'$1').replace(/=\s*\?/g,' equals what?').replace(/\blog\(/g,'log of (').replace(/\bHA\b/g,'H A').replace(/(\d)\/\s*/g,'$1 over ').replace(/(\d\.\d+) A\b/g,'$1 amps');
+  if(/\bMw\b/.test(t))t=t.replace(/\bM([nw])\b/g,'M $1');
+  t=t.replace(/\b(pKa|Ka|Kb|Kw|Ksp|Kc|Kp|pOH|DP|HDPE|LDPE|PES|PET|STP|Tg|ln|Ea|Hz|AP)\b/g,m=>ABBR[m]);
+  t=t.replace(/\[(He|Ne|Ar|Kr)\]/g,(m,a)=>'the '+{He:'helium',Ne:'neon',Ar:'argon',Kr:'krypton'}[a]+' core');
+  t=t.replace(/\bsp([²³])(d?)([²]?)|\bsp\b/g,(m,a,d,b)=>'S P'+(a?' '+sup2d(a):'')+(d?' D':'')+(b?' '+sup2d(b):''));
+  t=t.replace(/\b(\d)([spdf])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m,n,l,e)=>n+' '+l.toUpperCase()+' '+sup2d(e)).replace(/\b(\d)([spdf])\b/g,(m,n,l)=>n+' '+l.toUpperCase());
+  t=t.replace(/\b([A-Z][a-z]?)-(\d{1,3})\b/g,(m,e,n)=>INAME[e]?INAME[e]+' '+n:m);
+  t=t.replace(/10([⁻]?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(m,mi,e)=>'10 to the '+(mi?'minus ':'')+sup2d(e));
+  t=t.replace(/([A-Za-z])–([A-Z])/g,'$1 $2').replace(/\bk\[/g,'k times [');
+  t=t.replace(/\]([²³]?)\[/g,']$1 times [').replace(/\[([^\]]+)\]([²³]?)/g,(m,a,p)=>' the concentration of '+a+(p==='²'?' squared':p==='³'?' cubed':'')+' ');
+  t=t.replace(/([A-Za-z₀-₉⁺⁻)])\((aq|s|l|g)\)/g,(m,a,b)=>a+' '+{aq:'aqueous',s:'solid',l:'liquid',g:'gas'}[b]);
+  t=t.replace(/°C/g,' degrees Celsius').replace(/(\d)°/g,'$1 degrees').replace(/([A-Za-zΔ])°/g,'$1 naught')
+   .replace(/Δ/g,' delta ').replace(/λ/g,' lambda ').replace(/ν/g,' nu ').replace(/ε/g,' epsilon ').replace(/√/g,' the square root of ').replace(/½/g,' half').replace(/⇌/g,' is in equilibrium with ').replace(/•/g,' dot ');
+  t=t.replace(/g\/mol/g,'grams per mole').replace(/\bpH\b/g,'P H')
+   .replace(/(\d) (mL|L|atm|K|kJ|J|M|mM|V|u|g|mol|min|s|nm|C)(?![A-Za-z₀-₉⁺⁻(]| \d)/g,(m,n,u)=>n+' '+UNIT[u]);
+  t=t.replace(/→/g,' makes ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/(\d) = /g,'$1 equals ').replace(/ = /g,' equals ').replace(/−(?=[\d(a-zA-Z√])/g,'minus ').replace(/\+(?=\d)/g,'plus ').replace(/\(\+\)/g,'(plus)').replace(/\(−\)/g,'(minus)').replace(/ − /g,' minus ').replace(/[−–—]/g,', ');
+  t=t.replace(/(\S)\/(\S)/g,'$1 over $2');
+  t=t.replace(/([A-Za-z₀-₉])=([A-Z][a-z]?) (?:double )?bond/g,'$1 $2 double bond').replace(/([A-Za-z₀-₉])=([A-Z])/g,'$1 double bond $2');
   t=t.replace(/\d*[A-Z][A-Za-z₀-₉]*[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]?/g,sayFormula);
-  t=t.replace(/ \+ /g,' plus ').replace(/\s+/g,' ').trim();
+  t=t.replace(/\b(Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Fe|Cu|Zn|Ag|Pb|Br|Th|Xe|Se|Mn|Ba|Cr|Co|Ni|Sn|Au|Hg|Ra|Rn|Pa|Sr|Cs|Kr|Ga|Li)\b/g,m=>m[0]+' '+m[1].toUpperCase());
+  t=t.replace(/([A-Za-z])⁻/g,'$1 minus').replace(/([A-Za-z])⁺/g,'$1 plus').replace(/([₀-₉]+)/g,m=>' '+m.split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('')+' ');
+  t=t.replace(/ \+ /g,' plus ').replace(/[²]/g,' squared').replace(/ ,/g,',').replace(/\s+/g,' ').trim();
   return t}
  // ---------- recorded voice clips (natural voices made ahead of time), device speech as backup
  let VIDX=null,vidxP=null,idxDone=false,idxWait=0;const PACKS={},DEC=new Map();
@@ -875,7 +902,7 @@ const AU=(()=>{
   const pr=loadPack(VIDX.p[c[0]]).then(buf=>{if(!buf||!ac)return null;const sl=buf.slice(c[1],c[1]+c[2]);
    return new Promise(res=>{let d=false;const ok=b=>{if(!d){d=true;res(b)}},no=()=>{if(!d){d=true;res(null)}};try{const r=ac.decodeAudioData(sl,ok,no);if(r&&r.then)r.then(ok,no)}catch(e){no()}})});
   DEC.set(k,pr);if(DEC.size>80)DEC.delete(DEC.keys().next().value);return pr}
- function prefetch(z){loadIdx().then(j=>{if(!j)return;const n=j.z&&j.z[z];(n||[]).forEach(loadPack)})}
+ function prefetch(z){loadIdx().then(j=>{if(!j)return;const L=typeof LEVEL==='string'&&LEVEL!=='gs'?LEVEL+':':'';const n=j.z&&(j.z[L+z]||j.z[z]);(n||[]).forEach(loadPack)})}
  const DEVP={quiz:[1,1],flick:[1.3,1.05],murk:[.92,1],boss:[.86,.95]};
  let Q=[],speaking=null,gen=0,cancelAt=0,pumpT=0,wd=0,src=null;
  function hush(){Q.length=0;gen++;if(src){try{src.onended=null;src.stop()}catch(e){}src=null}
@@ -883,7 +910,7 @@ const AU=(()=>{
  function duck(on){if(ducked!==on){ducked=on;musicLevel()}}
  function items(who,text){const id=PROF[who]?who:'quiz';const parts=Array.isArray(text)?text:[text];const out=[];
   for(const p of parts){if(p&&p.opt){const t=clean(p.opt).replace(/[.!?]+$/,'');if(t)out.push({id,text:t+'.',opt:1});continue}
-   for(const s of (clean(p).match(/[^.!?]+[.!?]*["”’)]*\s*/g)||[]).map(s=>s.trim()))if(/[a-z0-9]/i.test(s))out.push({id,text:s})}
+   for(const s of (clean(p).match(/(?:[^.!?]|[.!?]+(?!["”’)]*(?:\s|$)))+[.!?]*["”’)]*\s*/g)||[]).map(s=>s.trim()))if(/[a-z0-9]/i.test(s))out.push({id,text:s})}
   return out}
  function speak(who,text,mode){
   if(!voiceOn()||!text)return;
@@ -942,10 +969,10 @@ const AU=(()=>{
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const SAVEKEY='keepers-vale-v1';
+let SAVEKEY='keepers-vale-v1';
 let T=40,DPR=1,VW=300,VH=300,NOW=0,S=null,started=false;
 genWorld();
-const fresh=()=>({v:1,music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
+const fresh=()=>({v:1,lvl:typeof LEVEL==='string'?LEVEL:'gs',music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
 function loadSave(){try{const r=localStorage.getItem(SAVEKEY);const o=r?JSON.parse(r):null;return o&&o.v===1?o:null}catch(e){return null}}
 function save(){if(!S)return;S.x=P.x;S.y=P.y;S.dir=P.dir;try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
 const lvl=()=>1+Math.floor(S.xp/100);
@@ -1220,7 +1247,7 @@ function finishMini(z,replay){
   who(d.t.id,d.t.name,`A Murkling guards the road to ${nextName}. It will test you on ${d.title.toLowerCase()}, so remember what you learned!`),
   flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! I'll point the way with the yellow arrow.`)],()=>gainXP(50));
 }
-function startMini(z,replay){AU.who=ZD[z].t.id;({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
+function startMini(z,replay){AU.who=ZD[z].t.id;if(LEVEL!=='gs')return runLab(z,!!replay);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
 function showNotes(z){const d=ZD[z];openModal(d.title,`${d.t.name}'s notes`,`<div class="les"><ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul></div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
 
 // ---------- 1. Atom Forge
@@ -1467,6 +1494,615 @@ function battle(o){AU.who='quiz';
  hud();ask();
 }
 
+// ===== Levels: Grade school (the original lands), High school and College labs =====
+let LEVEL='gs';
+const LVNAME={gs:'Grade school',hs:'High school',col:'College'};
+const LVKEY={gs:'keepers-vale-v1',hs:'keepers-vale-hs-v1',col:'keepers-vale-col-v1'};
+const ZDG={};for(const z of ORDER){const d=ZD[z];ZDG[z]={title:d.title,topic:d.topic,chal:d.chal,lesson:d.lesson,recap:d.recap}}
+const LVDATA={};   // filled by hs.js and col.js: {zones:{z:{title,topic,kname,chal,lesson,recap,lab}},qb:{topic:[...]},ending:'...'}
+function useLevel(L){
+ LEVEL=(L==='hs'||L==='col')&&LVDATA[L]?L:'gs';SAVEKEY=LVKEY[LEVEL];
+ for(const z of ORDER){const src=LEVEL==='gs'?ZDG[z]:LVDATA[LEVEL].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=src[k]??ZDG[z][k];d.lab=LEVEL==='gs'?null:src.lab}
+ if(LEVEL!=='gs')Object.assign(QB,LVDATA[LEVEL].qb);
+}
+// ---- lab runner: a lab is a list of steps; each step draws into #lab and calls next()
+let LABAUTO=null;   // used by the automated tests to finish an interactive step
+function runLab(z,rep){
+ const d=ZD[z];const steps=d.lab();let i=0;
+ openModal(d.chal,`${LVNAME[LEVEL]} lab ${ORDER.indexOf(z)+1}: ${d.title}`,`<div class="task" id="tk"></div><div id="lab"></div><div id="fb" class="fb"></div><div id="mcq"></div>`,d.key);
+ const next=()=>{LABAUTO=null;fb('');$('#lab').innerHTML='';$('#mcq').innerHTML='';
+  if(i<steps.length){steps[i++](next);$('#sheet').scrollTop=0;return}
+  $('#tk').innerHTML=`Lab complete!<small>${d.t.name} signs your lab notebook.</small>`;
+  $('#mcq').innerHTML='<button class="btn wide" id="lok">Claim the Keystone</button>';$('#lok').onclick=()=>finishMini(z,rep)};
+ next();
+}
+const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||c).join('');
+const fx=(v,n)=>Number(v).toFixed(n);
+const sig=(v,n)=>{const s=Number(v).toPrecision(n);return /e/.test(s)?Number(s).toString():s};
+// multiple-choice step, with an optional figure drawn first
+const MC=(task,qs,fig)=>next=>{$('#tk').innerHTML=task;if(fig)$('#lab').innerHTML=fig;mcRun($('#mcq'),qs,next)};
+// a single computed question: options are unique strings
+const Q=(q,a,w,why)=>({q,a,w:[...new Set(w.filter(x=>x!==a))].slice(0,3),why});
+// ---- shared SVG helpers
+function plotSVG(series,o){o=o||{};const W=320,H=190,L=44,B=30,T=12,R=12;
+ const xs=series.flatMap(s=>s.pts.map(p=>p[0])),ys=series.flatMap(s=>s.pts.map(p=>p[1]));
+ const x0=o.x0??Math.min(...xs),x1=o.x1??Math.max(...xs),y0=o.y0??Math.min(0,...ys),y1=o.y1??(Math.max(...ys)*1.08||1);
+ const X=x=>L+(x-x0)/(x1-x0||1)*(W-L-R),Y=y=>H-B-(y-y0)/(y1-y0||1)*(H-B-T);
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="plot" style="width:100%;max-width:360px;display:block;margin:4px auto;background:#fff;border-radius:12px">`;
+ s+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#333"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#333"/>`;
+ const tk=(a,b,n)=>{const out=[];for(let k=0;k<=n;k++)out.push(a+(b-a)*k/n);return out};
+ for(const v of tk(x0,x1,4))s+=`<text x="${X(v)}" y="${H-B+14}" font-size="10" text-anchor="middle">${+v.toFixed(o.xd??1)}</text>`;
+ for(const v of tk(y0,y1,4))s+=`<text x="${L-4}" y="${Y(v)+3}" font-size="10" text-anchor="end">${+v.toFixed(o.yd??2)}</text>`;
+ if(o.xl)s+=`<text x="${(L+W-R)/2}" y="${H-3}" font-size="11" text-anchor="middle" font-weight="700">${o.xl}</text>`;
+ if(o.yl)s+=`<text x="11" y="${(T+H-B)/2}" font-size="11" text-anchor="middle" font-weight="700" transform="rotate(-90 11 ${(T+H-B)/2})">${o.yl}</text>`;
+ for(const h of o.hl||[])s+=`<line x1="${L}" x2="${W-R}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.c||'#c33'}" stroke-dasharray="4 3"/>`;
+ for(const sr of series){const c=sr.c||'#1d7f74';
+  if(sr.line!==false&&sr.pts.length>1)s+=`<polyline fill="none" stroke="${c}" stroke-width="2" points="${sr.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  if(sr.dots)for(const p of sr.pts)s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="${c}"/>`;
+  if(sr.bars)for(const p of sr.pts)s+=`<rect x="${X(p[0])-5}" y="${Y(p[1])}" width="10" height="${H-B-Y(p[1])}" fill="${c}"/><text x="${X(p[0])}" y="${Y(p[1])-4}" font-size="10" text-anchor="middle">${p[2]||''}</text>`}
+ return s+'</svg>'}
+// ===== Interactive widgets =====
+const WG={};
+// Electron configurations: tap subshells in order of energy
+const SUBS=['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p'],CAPS={s:2,p:6,d:10};
+WG.config=(list)=>next=>{let k=0;
+ const one=()=>{const el=list[k];let fill={},left=el.z;
+  const cfg=()=>SUBS.filter(s=>fill[s]).map(s=>s+sup(fill[s])).join(' ')||'(empty)';
+  const draw=()=>{$('#tk').innerHTML=`Atom ${k+1} of ${list.length}: build the ground-state electron configuration of ${el.name} (${el.sym}, ${el.z} electrons).<small>Tap a subshell to fill it. Lowest energy first: 1s 2s 2p 3s 3p 4s 3d 4p.</small>`;
+   $('#lab').innerHTML=`<div class="big2" style="font-size:20px;text-align:center;margin:6px 0">${cfg()}</div><p class="note" style="text-align:center">Electrons left to place: ${left}</p><div class="bins" style="grid-template-columns:repeat(4,minmax(0,1fr))">${SUBS.slice(0,el.z>36?11:8).map(s=>`<button class="btn alt" data-s="${s}" ${fill[s]?'disabled':''}>${s}</button>`).join('')}</div>`;
+   $('#lab').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>tap(b.dataset.s))};
+  const tap=s=>{const want=SUBS.find(x=>!fill[x]);
+   if(s!==want){snd('bad');fb(`Not yet. ${want} is lower in energy, so it fills before ${s}.`,'bad');return}
+   const n=Math.min(CAPS[s[1]],left);fill[s]=n;left-=n;snd('pick');fb('');draw();
+   if(!left){const nmax=Math.max(...SUBS.filter(x=>fill[x]).map(x=>+x[0]));const val=SUBS.filter(x=>fill[x]&&+x[0]===nmax).reduce((a,x)=>a+fill[x],0);
+    snd('good');fb(`${el.name}: ${cfg()}. The outermost shell, n = ${nmax}, holds ${val} electron${val>1?'s':''}.${el.note?' '+el.note:''}`,'good');
+    $('#lab').querySelectorAll('[data-s]').forEach(b=>b.disabled=true);
+    $('#lab').insertAdjacentHTML('beforeend','<button class="btn wide" id="cfn" style="margin-top:10px">Next</button>');$('#cfn').onclick=()=>{k++;fb('');k<list.length?one():next()}}};
+  LABAUTO=()=>{while(left){tap(SUBS.find(x=>!fill[x]))}$('#cfn').click()};
+  draw()};
+ one()};
+// Mass spectrum: read the peaks, work out the average atomic mass
+const ISO={Cl:{name:'chlorine',iso:[[34.969,75.78],[36.966,24.22]]},B:{name:'boron',iso:[[10.013,19.9],[11.009,80.1]]},Cu:{name:'copper',iso:[[62.930,69.15],[64.928,30.85]]},Mg:{name:'magnesium',iso:[[23.985,78.99],[24.986,10.00],[25.983,11.01]]},Br:{name:'bromine',iso:[[78.918,50.69],[80.916,49.31]]}};
+WG.massSpec=(syms)=>syms.map(s=>{const e=ISO[s];const avg=e.iso.reduce((a,[m,p])=>a+m*p/100,0);const mean=e.iso.reduce((a,[m])=>a+m,0)/e.iso.length;
+ const top=e.iso.slice().sort((a,b)=>b[1]-a[1])[0][0];const rev=e.iso.reduce((a,[m],i)=>a+m*e.iso[e.iso.length-1-i][1]/100,0);
+ const fig=plotSVG([{pts:e.iso.map(([m,p])=>[m,p,p+'%']),bars:true,line:false,c:'#c0504d'}],{x0:Math.floor(e.iso[0][0])-1,x1:Math.ceil(e.iso[e.iso.length-1][0])+1,y0:0,y1:100,xl:'mass (u)',yl:'abundance (%)',xd:0,yd:0});
+ return MC(`Mass spectrometer: a sample of ${e.name} is ionized and sorted by mass.<small>Peaks: ${e.iso.map(([m,p])=>`${fx(m,3)} u at ${p}%`).join(', ')}.</small>`,
+  [Q(`What is the average atomic mass of ${e.name}?`,`${fx(avg,2)} u`,[`${fx(mean,2)} u`,`${fx(top,2)} u`,`${fx(rev,2)} u`,`${fx(avg+1,2)} u`],`Weight each isotope by its abundance: ${e.iso.map(([m,p])=>`(${p/100})(${fx(m,3)})`).join(' + ')} = ${fx(avg,2)} u. The answer sits closest to the most common isotope.`)],fig)});
+// Lewis structure figure for VSEPR questions
+function lewisSVG(m){const n=m.atoms.length+m.lp;const R=62,cx=110,cy=95;let s=`<svg viewBox="0 0 220 190" style="width:100%;max-width:240px;display:block;margin:0 auto;background:#fff;border-radius:12px">`;
+ const ang=k=>-Math.PI/2+k*2*Math.PI/n;let k=0;
+ for(const [a,b] of m.atoms){const t=ang(k++),x=cx+R*Math.cos(t),y=cy+R*Math.sin(t);const nx=-Math.sin(t)*3,ny=Math.cos(t)*3;
+  for(let j=0;j<b;j++){const o=(j-(b-1)/2)*2;s+=`<line x1="${cx+Math.cos(t)*14+nx*o}" y1="${cy+Math.sin(t)*14+ny*o}" x2="${x-Math.cos(t)*14+nx*o}" y2="${y-Math.sin(t)*14+ny*o}" stroke="#333" stroke-width="2"/>`}
+  s+=`<text x="${x}" y="${y+6}" font-size="18" font-weight="800" text-anchor="middle">${a}</text>`}
+ for(let j=0;j<m.lp;j++){const t=ang(k++),x=cx+26*Math.cos(t),y=cy+26*Math.sin(t),px=-Math.sin(t)*4,py=Math.cos(t)*4;s+=`<circle cx="${x+px}" cy="${y+py}" r="3" fill="#c0504d"/><circle cx="${x-px}" cy="${y-py}" r="3" fill="#c0504d"/>`}
+ return s+`<text x="${cx}" y="${cy+7}" font-size="20" font-weight="900" text-anchor="middle">${m.c}</text></svg><p class="note" style="text-align:center">Red dots are lone pairs on the central atom. Lone pairs on the outer atoms are not shown.</p>`}
+const SHAPES=['Linear','Trigonal planar','Tetrahedral','Trigonal pyramidal','Bent','Trigonal bipyramidal','Seesaw','T-shaped','Octahedral','Square planar'];
+const ANGLES=['180°','120°','109.5°','about 107°','about 104.5°','90° and 120°','90°'];
+WG.vsepr=(mols,hyb)=>mols.map(m=>{const qs=[Q(`How many electron domains surround the central ${m.c} atom in ${m.f}?`,String(m.dom),['2','3','4','5','6'],`Count each bonded atom once (a double bond is one domain) plus each lone pair: ${m.atoms.length} + ${m.lp} = ${m.dom}.`),
+  Q(`What is the molecular shape of ${m.f}?`,m.shape,shuffle(SHAPES),`${m.dom} domains with ${m.lp} lone pair${m.lp===1?'':'s'} gives a ${m.shape.toLowerCase()} shape. Lone pairs push but are not part of the shape.`),
+  Q(`What bond angle do you expect in ${m.f}?`,m.angle,shuffle(ANGLES),m.why)];
+ if(hyb)qs.push(Q(`What is the hybridization of the central ${m.c} atom?`,m.hyb,['sp','sp²','sp³','sp³d','sp³d²'],`${m.dom} electron domains need ${m.dom} hybrid orbitals: ${m.hyb}.`));
+ return MC(`Model kit: ${m.f}${m.name?', '+m.name:''}.<small>Look at the Lewis structure, then predict the shape.</small>`,qs,lewisSVG(m))});
+// Gas piston: change volume and temperature, read the pressure (P = nRT/V)
+WG.piston=(tasks)=>next=>{let V=6,T=250,k=0;const nR=0.1;const P=()=>nR*T/V;
+ const draw=()=>{const tk=tasks[k];$('#tk').innerHTML=`Task ${k+1} of ${tasks.length}: ${tk.t}<small>The cylinder holds 1.22 mol of gas (nR = 0.100 L·atm/K).</small>`;
+  const h=Math.min(130,8+V*4.2);
+  $('#lab').innerHTML=`<svg viewBox="0 0 220 170" style="width:100%;max-width:260px;display:block;margin:0 auto"><rect x="60" y="20" width="100" height="140" fill="#eef7f4" stroke="#333" stroke-width="3"/><rect x="62" y="${158-h}" width="96" height="${h}" fill="${T>400?'#ffd0b0':T<200?'#cfe8ff':'#e8f5ff'}"/><rect x="56" y="${150-h}" width="108" height="10" fill="#777"/><rect x="104" y="6" width="12" height="${150-h-4}" fill="#999"/><circle cx="185" cy="60" r="26" fill="#fff" stroke="#333" stroke-width="2"/><text x="185" y="64" text-anchor="middle" font-size="12" font-weight="800">${fx(P(),2)}</text><text x="185" y="100" text-anchor="middle" font-size="11">atm</text></svg>
+  <div class="read"><div><span>Volume</span><b>${V.toFixed(1)} L</b></div><div><span>Temperature</span><b>${T} K (${T-273} °C)</b></div><div><span>Pressure</span><b>${fx(P(),2)} atm</b></div></div>
+  <div class="bins" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button class="btn alt" id="vd">V −1</button><button class="btn alt" id="vu">V +1</button><button class="btn alt" id="td">T −25</button><button class="btn alt" id="tu">T +25</button></div>`;
+  $('#vd').onclick=()=>set(V-1,T);$('#vu').onclick=()=>set(V+1,T);$('#td').onclick=()=>set(V,T-25);$('#tu').onclick=()=>set(V,T+25)};
+ const set=(v,t)=>{V=Math.max(1,Math.min(30,v));T=Math.max(100,Math.min(600,t));draw();const tk=tasks[k];
+  if(T===tk.T&&Math.abs(P()-tk.P)<.005){snd('good');fb(tk.ok,'good');$('#lab').querySelectorAll('button').forEach(b=>b.disabled=true);
+   $('#lab').insertAdjacentHTML('beforeend','<button class="btn wide" id="gn" style="margin-top:10px">Next</button>');$('#gn').onclick=()=>{k++;fb('');k<tasks.length?draw():next()}}};
+ LABAUTO=()=>{const tk=tasks[k];while(T<tk.T)$('#tu').click();while(T>tk.T)$('#td').click();const v=nR*tk.T/tk.P;while(V<v-.01)$('#vu').click();while(V>v+.01)$('#vd').click();$('#gn').click()};
+ draw()};
+// Molecule mixer: 2 H2 + O2 -> 2 H2O, see what is left over
+WG.mixer=(tasks)=>next=>{let k=0,h=0,o=0,made=null;
+ const mol=(t,c,n)=>Array.from({length:n},()=>`<span class="chip" style="background:${c};margin:2px">${t}</span>`).join('');
+ const draw=()=>{const tk=tasks[k];$('#tk').innerHTML=`Task ${k+1} of ${tasks.length}: ${tk.t}<small>2 H₂ + O₂ → 2 H₂O</small>`;
+  $('#lab').innerHTML=`<div class="pond" style="border-radius:20px;height:auto;min-height:90px;flex-wrap:wrap;padding:8px;background:#f4fbff;border-color:#9bb">${made?mol('H₂O','#3a8fd0',made.w)+mol('H₂','#8a9aa8',made.h)+mol('O₂','#d04a3a',made.o):mol('H₂','#8a9aa8',h)+mol('O₂','#d04a3a',o)||'<span class="note">Empty flask</span>'}</div>
+  <div class="bins" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button class="btn alt" id="ah" ${tk.lock||made?'disabled':''}>Add H₂</button><button class="btn alt" id="ao" ${tk.lock||made?'disabled':''}>Add O₂</button><button class="btn alt" id="em" ${tk.lock?'disabled':''}>Empty</button><button class="btn" id="rx" ${made?'disabled':''}>React!</button></div>`;
+  $('#ah').onclick=()=>{if(h<12)h++;draw()};$('#ao').onclick=()=>{if(o<12)o++;draw()};$('#em').onclick=()=>{h=o=0;made=null;fb('');draw()};$('#rx').onclick=react};
+ const react=()=>{const tk=tasks[k];const e=Math.min(Math.floor(h/2),o);made={w:2*e,h:h-2*e,o:o-e};draw();
+  const lim=made.h<2&&made.o?'H₂':made.o===0&&made.h?'O₂':'neither';
+  const r=tk.check(h,o,made);snd(r.ok?'good':'bad');fb(`${made.w} H₂O made. Left over: ${made.h} H₂ and ${made.o} O₂. ${r.msg}`,r.ok?'good':'bad');
+  if(r.ok){$('#lab').insertAdjacentHTML('beforeend','<button class="btn wide" id="mn" style="margin-top:10px">Next</button>');$('#mn').onclick=()=>{k++;made=null;fb('');if(k<tasks.length){h=tasks[k].h0||0;o=tasks[k].o0||0;draw()}else next()}}
+  else{$('#rx').disabled=true}};
+ LABAUTO=()=>{const tk=tasks[k];if(!tk.lock){$('#em').click();while(h<tk.h)$('#ah').click();while(o<tk.o)$('#ao').click()}$('#rx').click();$('#mn').click()};
+ h=tasks[0].h0||0;o=tasks[0].o0||0;draw()};
+// Calorimeter: run the experiment, read the temperature curve
+WG.calor=(c)=>next=>{$('#tk').innerHTML=c.t+'<small>'+c.s+'</small>';
+ $('#lab').innerHTML=`<div id="cplot">${plotSVG([{pts:[[0,c.T0],[1,c.T0]]}],{x0:0,x1:5,y0:c.ylo,y1:c.yhi,xl:'time (min)',yl:'temperature (°C)',yd:1,xd:0})}</div><button class="btn wide" id="cgo">${c.go}</button>`;
+ $('#cgo').onclick=()=>{const pts=[];for(let t=0;t<=5.001;t+=.25){const r=t<1?c.T0:c.Tf-(c.Tf-c.T0)*Math.exp(-(t-1)*4)-(t>2?(t-2)*c.drift:0);pts.push([t,r])}
+  $('#cplot').innerHTML=plotSVG([{pts,dots:false}],{x0:0,x1:5,y0:c.ylo,y1:c.yhi,xl:'time (min)',yl:'temperature (°C)',yd:1,xd:0,hl:[{y:c.Tf}]});
+  snd('good');fb(`Highest temperature: ${fx(c.Tf,2)} °C. Starting temperature: ${fx(c.T0,2)} °C.`,'good');
+  $('#cgo').outerHTML='<button class="btn wide" id="cn" style="margin-top:8px">Record the data</button>';$('#cn').onclick=next};
+ LABAUTO=()=>{$('#cgo').click();$('#cn').click()};};
+// Titration: add base from a buret, watch the pH and the indicator
+WG.titr=(o)=>next=>{let v=0,pts=[[0,null]];const Va=o.Va,Ca=o.Ca,Cb=o.Cb,veq=Math.round(Ca*Va/Cb*100);
+ const pH=vh=>{const V=vh/100,a=Ca*Va,b=Cb*V,tot=Va+V;
+  if(!o.Ka){if(Math.abs(a-b)<1e-9)return 7;return b<a?-Math.log10((a-b)/tot):14+Math.log10((b-a)/tot)}
+  const Ka=o.Ka;if(b===0){const x=(-Ka+Math.sqrt(Ka*Ka+4*Ka*Ca))/2;return -Math.log10(x)}
+  if(b<a-1e-9){return -Math.log10(Ka)+Math.log10(b/(a-b))}
+  if(Math.abs(a-b)<1e-9){const Kb=1e-14/Ka,cc=a/tot;return 14+Math.log10(Math.sqrt(Kb*cc))}
+  return 14+Math.log10((b-a)/tot)};
+ pts=[[0,pH(0)]];
+ const color=p=>p>=8.2?`rgba(230,60,160,${Math.min(.85,.25+(p-8.2)*.2)})`:'rgba(220,235,255,.6)';
+ const draw=()=>{const p=pH(v);$('#tk').innerHTML=`${o.t}<small>Add ${fx(Cb,3)} M NaOH from the buret. Phenolphthalein turns pink at the endpoint. Stop at the first drop that stays pink.</small>`;
+  $('#lab').innerHTML=`<div style="display:flex;gap:10px;align-items:center;justify-content:center"><svg viewBox="0 0 90 150" style="width:90px"><rect x="38" y="4" width="14" height="70" fill="#eef" stroke="#333"/><rect x="39" y="${5+Math.min(68,v/100/50*68)}" width="12" height="${68-Math.min(68,v/100/50*68)}" fill="#cde"/><path d="M15 90 L75 90 L85 145 L5 145 Z" fill="${color(p)}" stroke="#333" stroke-width="2"/></svg>
+  <div class="read" style="min-width:150px"><div><span>Base added</span><b>${fx(v/100,2)} mL</b></div><div><span>pH</span><b>${fx(p,2)}</b></div></div></div>${plotSVG([{pts,dots:true}],{x0:0,x1:Math.max(10,Math.ceil(veq/100*1.6/5)*5),y0:0,y1:14,xl:'NaOH added (mL)',yl:'pH',xd:0,yd:0})}
+  <div class="bins" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button class="btn alt" data-d="500">+5 mL</button><button class="btn alt" data-d="100">+1 mL</button><button class="btn alt" data-d="10">+0.1 mL</button><button class="btn alt" id="trs">Refill</button></div>`;
+  $('#lab').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>add(+b.dataset.d));$('#trs').onclick=()=>{v=0;pts=[[0,pH(0)]];fb('');draw()}};
+ const add=d=>{v+=d;const p=pH(v);pts.push([v/100,p]);draw();
+  if(p>=8.2){if(v-veq<=10){snd('good');fb(`Pink! Endpoint at ${fx(v/100,2)} mL. ${o.ok}`,'good');$('#lab').querySelectorAll('.bins button').forEach(b=>b.disabled=true);
+    $('#lab').insertAdjacentHTML('beforeend','<button class="btn wide" id="tn" style="margin-top:10px">Record the endpoint</button>');$('#tn').onclick=next}
+   else{snd('bad');fb('Too far past the endpoint: the flask is bright pink. Tap Refill and try again, going drop by drop near the end.','bad')}}
+  else if(v>=veq-100)fb('The pink flashes and fades. You are close: go drop by drop.')};
+ LABAUTO=()=>{while(v+500<=veq-100)add(500);while(v+100<=veq-50)add(100);while(pH(v)<8.2)add(10);$('#tn').click()};
+ draw()};
+// Galvanic cell: pick the anode and cathode, read the voltmeter
+const EMF={Mg:-2.37,Zn:-0.76,Fe:-0.44,Pb:-0.13,Cu:0.34,Ag:0.80};const ION={Mg:'Mg²⁺',Zn:'Zn²⁺',Fe:'Fe²⁺',Pb:'Pb²⁺',Cu:'Cu²⁺',Ag:'Ag⁺'};
+WG.cell=(tasks)=>next=>{let k=0,an=null,ca=null;
+ const draw=()=>{const tk=tasks[k];const E=an&&ca?EMF[ca]-EMF[an]:null;
+  $('#tk').innerHTML=`Task ${k+1} of ${tasks.length}: ${tk.t}<small>Standard reduction potentials: ${tk.m.map(m=>`${ION[m]}/${m} ${EMF[m]>0?'+':''}${fx(EMF[m],2)} V`).join(', ')}.</small>`;
+  $('#lab').innerHTML=`<svg viewBox="0 0 260 120" style="width:100%;max-width:320px;display:block;margin:0 auto"><rect x="20" y="50" width="80" height="60" fill="#e8f2ff" stroke="#333"/><rect x="160" y="50" width="80" height="60" fill="#e8f2ff" stroke="#333"/><path d="M80 60 L80 40 L180 40 L180 60" fill="none" stroke="#999" stroke-width="8"/><rect x="50" y="30" width="10" height="70" fill="${an?'#888':'#ddd'}"/><rect x="200" y="30" width="10" height="70" fill="${ca?'#c87':'#ddd'}"/><line x1="55" y1="30" x2="55" y2="12" stroke="#333"/><line x1="205" y1="30" x2="205" y2="12" stroke="#333"/><line x1="55" y1="12" x2="205" y2="12" stroke="#333"/><circle cx="130" cy="12" r="11" fill="#fff" stroke="#333"/><text x="130" y="16" text-anchor="middle" font-size="9" font-weight="800">${E===null?'--':fx(E,2)}</text><text x="55" y="118" font-size="10" text-anchor="middle">anode: ${an||'?'}</text><text x="205" y="118" font-size="10" text-anchor="middle">cathode: ${ca||'?'}</text></svg>
+  <p class="note">Anode (oxidation, left):</p><div class="bins" style="grid-template-columns:repeat(${tk.m.length},minmax(0,1fr))">${tk.m.map(m=>`<button class="btn ${an===m?'':'alt'}" data-a="${m}">${m}</button>`).join('')}</div>
+  <p class="note">Cathode (reduction, right):</p><div class="bins" style="grid-template-columns:repeat(${tk.m.length},minmax(0,1fr))">${tk.m.map(m=>`<button class="btn ${ca===m?'':'alt'}" data-c="${m}">${m}</button>`).join('')}</div>
+  <button class="btn wide" id="clk" style="margin-top:10px" ${E===null?'disabled':''}>Close the switch</button>`;
+  $('#lab').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{an=b.dataset.a;fb('');draw()});$('#lab').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ca=b.dataset.c;fb('');draw()});
+  $('#clk').onclick=check};
+ const check=()=>{const tk=tasks[k];const E=EMF[ca]-EMF[an];
+  if(an===ca){snd('bad');return fb('The two electrodes must be different metals.','bad')}
+  if(E<0){snd('bad');return fb(`The meter reads ${fx(E,2)} V. A negative cell potential means this setup is not spontaneous. Swap the electrodes.`,'bad')}
+  if(!tk.ok(an,ca)){snd('bad');return fb(`E° cell = ${fx(EMF[ca],2)} − (${fx(EMF[an],2)}) = ${fx(E,2)} V. ${tk.miss}`,'bad')}
+  snd('good');fb(`E° cell = E° cathode − E° anode = ${fx(EMF[ca],2)} − (${fx(EMF[an],2)}) = ${fx(E,2)} V. ${an} is oxidized and ${ION[ca]} is reduced.`,'good');
+  $('#clk').outerHTML='<button class="btn wide" id="cn2" style="margin-top:10px">Next</button>';$('#cn2').onclick=()=>{k++;an=ca=null;fb('');k<tasks.length?draw():next()}};
+ LABAUTO=()=>{const tk=tasks[k];[an,ca]=tk.best;draw();$('#clk').click();$('#cn2').click()};
+ draw()};
+// Radioactive decay: watch a sample shrink, one half-life at a time
+WG.decay=(o)=>next=>{let n=o.n0,t=0,hist=[[0,o.n0]];const alive=Array(o.n0).fill(1);
+ const draw=()=>{$('#tk').innerHTML=`${o.t}<small>Half-life of ${o.iso}: ${o.half} ${o.unit}. Each tap waits one half-life.</small>`;
+  $('#lab').innerHTML=`<svg viewBox="0 0 200 100" style="width:100%;max-width:300px;display:block;margin:0 auto;background:#111;border-radius:10px">${alive.map((a,i)=>`<circle cx="${6+(i%40)*4.8}" cy="${6+Math.floor(i/40)*9.6}" r="1.9" fill="${a?'#ffd24a':'#444'}"/>`).join('')}</svg>
+  <div class="read"><div><span>Time</span><b>${t} ${o.unit}</b></div><div><span>${o.iso} atoms left</span><b>${n} of ${o.n0}</b></div></div>${plotSVG([{pts:hist,dots:true}],{x0:0,x1:o.half*o.steps,y0:0,y1:o.n0,xl:'time ('+o.unit+')',yl:'atoms left',xd:0,yd:0})}
+  <button class="btn wide" id="dw" ${hist.length>o.steps?'disabled':''}>Wait ${o.half} ${o.unit}</button>`;
+  $('#dw').onclick=step};
+ const step=()=>{for(let i=0;i<alive.length;i++)if(alive[i]&&Math.random()<.5)alive[i]=0;n=alive.reduce((a,b)=>a+b,0);t+=o.half;hist.push([t,n]);draw();snd('pick');
+  fb(`About half decayed: ${n} left. Expected: ${Math.round(o.n0/2**(hist.length-1))}.`);
+  if(hist.length>o.steps){snd('good');fb(`After ${o.steps} half-lives, about 1/${2**o.steps} of the sample remains: ${n} of ${o.n0} atoms. Each decay is random, but the half-life is not.`,'good');
+   $('#dw').outerHTML='<button class="btn wide" id="dn">Next</button>';$('#dn').onclick=next}};
+ LABAUTO=()=>{while($('#dw'))$('#dw').click();$('#dn').click()};
+ draw()};
+// Kinetics: plot the data three ways and find the straight line
+WG.kin=(o)=>next=>{const pts=o.t.map((t,i)=>[t,o.c[i]]);let picked=null;
+ const tr={'[A]':c=>c,'ln[A]':c=>Math.log(c),'1/[A]':c=>1/c};
+ const draw=g=>{$('#tk').innerHTML=`${o.title}<small>Plot the data each way. The graph that makes a straight line tells you the order.</small>`;
+  const ys=pts.map(p=>tr[g||'[A]'](p[1]));
+  $('#lab').innerHTML=`<table class="dt" style="width:100%;font-size:13px;text-align:center"><tr><th>t (${o.unit})</th>${o.t.map(t=>`<td>${t}</td>`).join('')}</tr><tr><th>[A] (M)</th>${o.c.map(c=>`<td>${fx(c,3)}</td>`).join('')}</tr></table>
+  ${plotSVG([{pts:pts.map((p,i)=>[p[0],ys[i]]),dots:true}],{x0:0,y0:Math.min(0,...ys),y1:Math.max(...ys)*(Math.max(...ys)>0?1.1:.9),xl:'t ('+o.unit+')',yl:g||'[A]',xd:0,yd:2})}
+  <div class="bins">${Object.keys(tr).map(k=>`<button class="btn ${g===k?'':'alt'}" data-g="${k}">Plot ${k}</button>`).join('')}</div>
+  <p class="note">Which plot is a straight line?</p><div class="bins">${['Zero order: [A]','First order: ln[A]','Second order: 1/[A]'].map((k,i)=>`<button class="btn alt" data-o="${i}">${k}</button>`).join('')}</div>`;
+  $('#lab').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>draw(b.dataset.g));
+  $('#lab').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(+b.dataset.o===o.order){snd('good');fb(o.ok,'good');$('#lab').querySelectorAll('button').forEach(x=>x.disabled=true);
+   $('#lab').insertAdjacentHTML('beforeend','<button class="btn wide" id="kn" style="margin-top:10px">Next</button>');$('#kn').onclick=next}else{snd('bad');fb('Check that plot again: are the points curved?','bad')}})};
+ LABAUTO=()=>{$(`[data-o="${o.order}"]`).click();$('#kn').click()};
+ draw()};
+// Polymer reactor: chain growth (initiate, propagate, terminate) or step growth (alternate monomers, lose water)
+WG.poly=(o)=>next=>{let chain=[],stage=0,water=0;
+ const draw=()=>{$('#tk').innerHTML=`${o.t}<small>${o.s}</small>`;
+  $('#lab').innerHTML=`<div class="task" style="background:#fff;font-family:monospace;font-size:14px;overflow-wrap:anywhere;min-height:44px">${chain.join('–')||'(empty reactor)'}</div>${o.step?`<p class="note">Water released: ${water}</p>`:''}
+  <div class="bins" style="grid-template-columns:repeat(${o.btns.length},minmax(0,1fr))">${o.btns.map((b,i)=>`<button class="btn alt" data-b="${i}">${b.l}</button>`).join('')}</div>`;
+  $('#lab').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>press(o.btns[+b.dataset.b]))};
+ const press=b=>{const r=b.f({chain,stage,water});if(r.err){snd('bad');fb(r.err,'bad');return}chain=r.chain;stage=r.stage??stage;water=r.water??water;snd('pick');fb(r.msg||'');draw();
+  if(r.done){snd('good');fb(r.msg,'good');$('#lab').querySelectorAll('button').forEach(x=>x.disabled=true);$('#lab').insertAdjacentHTML('beforeend','<button class="btn wide" id="pn" style="margin-top:10px">Next</button>');$('#pn').onclick=next}};
+ LABAUTO=()=>{for(const i of o.auto)press(o.btns[i]);$('#pn').click()};
+ draw()};
+
+// ===== High school level: a full-year general chemistry course, with a lab in each land =====
+LVDATA.hs={ending:'The Vale is in order. Atomic structure, bonding and shape, gases, stoichiometry, energy and rates, equilibrium and titrations, electrochemistry and nuclear decay. That is a full year of general chemistry, Keeper.',
+zones:{
+village:{title:'Atomic Structure',topic:'hs_atom',kname:'Keystone of Atoms',chal:'Spectrometer Lab',
+ lesson:['Welcome back, Keeper. Same atoms as before, but now we look inside them the way a chemist does.',
+ 'Atoms of one element always have the same number of protons. Isotopes have different numbers of neutrons, so their masses differ but they react the same way.',
+ 'A mass spectrometer turns atoms into ions and sorts them by mass. The atomic mass on the periodic table is the weighted average of all the isotopes.',
+ 'Electrons sit in orbitals, and each orbital holds two electrons with opposite spins. The s, p, d and f subshells hold 2, 6, 10 and 14 electrons.',
+ 'Electrons fill the lowest energy subshells first: 1s, 2s, 2p, 3s, 3p, 4s, then 3d. Within a subshell they spread out one to an orbital before pairing up. That is Hund’s rule.',
+ 'When an electron drops to a lower level, it gives off light. The photon energy is E = hν, and wavelength and frequency are linked by c = λν. Shorter waves carry more energy.',
+ 'In my Spectrometer Lab you will read mass spectra, build electron configurations and work with the light that atoms give off.'],
+ recap:['Protons set the element. Isotopes differ only in neutrons.','Average atomic mass = sum of (isotope mass × fractional abundance).','Subshells hold s 2, p 6, d 10 and f 14 electrons. Each orbital holds 2, with opposite spins.','Fill order: 1s 2s 2p 3s 3p 4s 3d 4p. Hund’s rule: spread out before pairing.','E = hν and c = λν, so E = hc/λ. Shorter wavelength means more energy.'],
+ lab:()=>[...WG.massSpec(shuffle(['Cl','B','Cu','Mg']).slice(0,2)),
+  WG.config([{name:'Oxygen',sym:'O',z:8},{name:'Phosphorus',sym:'P',z:15},{name:'Iron',sym:'Fe',z:26,note:'Notice that 4s filled before 3d.'}]),
+  MC('Emission lab: a hydrogen lamp glows red, at a wavelength of 656 nm.<small>Use c = 3.00 × 10⁸ m/s and h = 6.63 × 10⁻³⁴ J·s.</small>',[
+   Q('What is the frequency of this red light?','4.57 × 10¹⁴ Hz',['1.97 × 10² Hz','2.19 × 10⁻¹⁵ Hz','4.57 × 10⁵ Hz'],'ν = c/λ = (3.00 × 10⁸ m/s) ÷ (656 × 10⁻⁹ m) = 4.57 × 10¹⁴ Hz. Remember to turn nanometers into meters.'),
+   Q('What is the energy of one photon of this light?','3.03 × 10⁻¹⁹ J',['1.45 × 10⁻⁴⁸ J','3.03 × 10⁻²⁸ J','1.83 × 10⁵ J'],'E = hν = (6.63 × 10⁻³⁴)(4.57 × 10¹⁴) = 3.03 × 10⁻¹⁹ J for one photon. A whole mole of photons would carry 1.83 × 10⁵ J.'),
+   Q('Hydrogen also glows blue-green at 486 nm. Compared with the red light, each blue-green photon has:','More energy',['Less energy','The same energy','No energy'],'Shorter wavelength means higher frequency and more energy, since E = hc/λ.')])]},
+woods:{title:'Bonding and Molecular Shape',topic:'hs_bond',kname:'Keystone of Order',chal:'VSEPR Lab',
+ lesson:['Welcome back. Atoms bond to reach a stable set of electrons, and the shape of the molecule they make controls how it behaves.',
+ 'Electronegativity is how hard an atom pulls on shared electrons. It rises across a period and up a group, so fluorine pulls hardest of all.',
+ 'A big electronegativity difference gives an ionic bond. A small one gives a polar covalent bond, and equal sharing gives a nonpolar bond.',
+ 'VSEPR theory: the electron domains around a central atom push as far apart as they can. Two domains make a line, three a flat triangle and four a tetrahedron.',
+ 'Lone pairs count as domains but do not show in the shape. They push harder than bonds, so water bends to about 104.5°.',
+ 'A molecule is polar when its bond dipoles do not cancel. CO₂ is linear, so it is nonpolar. Water is bent, so it is polar.',
+ 'Across a period atoms shrink and hold their electrons tighter. Down a group they grow and let go more easily. Build some molecules with me in the VSEPR Lab.'],
+ recap:['Electronegativity rises across a period and up a group. Fluorine is highest.','Domains (bonded atoms plus lone pairs): 2 linear 180°, 3 trigonal planar 120°, 4 tetrahedral 109.5°.','Four domains with one lone pair: trigonal pyramidal, about 107°. With two: bent, about 104.5°.','A polar molecule has bond dipoles that do not cancel.','Atomic radius grows down a group and shrinks across a period. Ionization energy does the opposite.'],
+ lab:()=>[...WG.vsepr(shuffle(MOLS.hs).slice(0,3)),
+  MC('Trends lab: compare atoms from the periodic table.',[
+   Q('Which atom has the largest radius?','K',['Na','Cl','Ar'],'Radius grows down a group, as shells are added, and shrinks across a period, as more protons pull in. Potassium is lowest and farthest left.'),
+   Q('Which element has the highest first ionization energy?','F',['O','C','Li'],'Ionization energy climbs across period 2. Fluorine, near the right side, holds its electrons tightest of these four.'),
+   Q('Which bond is the most polar?','H–F',['H–Cl','H–Br','C–H'],'Fluorine is the most electronegative element, so the H–F bond has the biggest electronegativity difference.'),
+   Q('Why is CO₂ nonpolar even though each C=O bond is polar?','Its two bond dipoles point opposite ways and cancel',['Carbon and oxygen share electrons equally','It has lone pairs on the carbon','It is an ionic compound'],'CO₂ is linear, so the two equal dipoles cancel out.')])]},
+lake:{title:'Gases',topic:'hs_gas',kname:'Keystone of Change',chal:'Gas Law Lab',
+ lesson:['Ahoy, Keeper. Gas particles are far apart and always moving. Their pressure comes from bumping into the walls.',
+ 'In gas laws, temperature is always in kelvin: add 273 to the Celsius temperature. At 0 K the particles would stop moving.',
+ 'Boyle’s law: at steady temperature, pressure times volume stays constant. Charles’s law: at steady pressure, volume grows in step with kelvin temperature.',
+ 'Put them together and you get the ideal gas law: PV = nRT, with R = 0.08206 L·atm/(mol·K).',
+ 'In a mixture, each gas pushes as if it were alone. Dalton’s law: the total pressure is the sum of the partial pressures.',
+ 'Real gases stray from ideal at high pressure and low temperature, when the particles crowd together and pull on each other.',
+ 'Come aboard my Gas Law Lab. There is a piston and a heater, and you will make the gauge read what I ask.'],
+ recap:['Use kelvin: K = °C + 273.','Boyle: P₁V₁ = P₂V₂. Charles: V₁/T₁ = V₂/T₂.','Ideal gas law: PV = nRT, R = 0.08206 L·atm/(mol·K). One mole fills 22.4 L at STP.','Dalton: total pressure = sum of partial pressures. Partial pressure = mole fraction × total.','Gases are least ideal at high pressure and low temperature.'],
+ lab:()=>[WG.piston([{t:'Set the gas to 300 K, then change the volume until the gauge reads 3.00 atm.',T:300,P:3,ok:'P = nRT/V = (0.100)(300) ÷ 10 = 3.00 atm at 10 L.'},
+   {t:'Keep it at 300 K. Squeeze the gas until the pressure doubles to 6.00 atm.',T:300,P:6,ok:'Boyle’s law: half the volume, 5 L, gives double the pressure.'},
+   {t:'Now heat it to 450 K. Find the volume that brings the pressure back to 3.00 atm.',T:450,P:3,ok:'Charles’s law: at steady pressure, volume grows with temperature. 10 L × 450/300 = 15 L.'}]),
+  MC('Gas problems from the lab bench.',[
+   Q('A 2.00 L balloon at 1.00 atm is squeezed to 0.500 L at the same temperature. The new pressure is:','4.00 atm',['0.250 atm','1.00 atm','2.00 atm'],'Boyle: P₂ = P₁V₁ ÷ V₂ = (1.00)(2.00) ÷ 0.500 = 4.00 atm.'),
+   Q('How many moles of gas fill 24.5 L at 1.00 atm and 298 K?','1.00 mol',['0.0410 mol','24.5 mol','2.00 mol'],'n = PV ÷ RT = (1.00)(24.5) ÷ (0.08206 × 298) = 1.00 mol.'),
+   Q('A flask holds N₂ at 0.60 atm, O₂ at 0.30 atm and Ar at 0.10 atm. What is the mole fraction of O₂?','0.30',['0.10','0.60','0.50'],'Total pressure is 1.00 atm, so the mole fraction of O₂ is 0.30 ÷ 1.00 = 0.30.')])]},
+caves:{title:'Stoichiometry',topic:'hs_stoich',kname:'Keystone of Bonds',chal:'Reaction Yield Lab',
+ lesson:['Welcome, Keeper. Stoichiometry is the bookkeeping of chemistry: how much of each thing reacts, and how much you make.',
+ 'A balanced equation gives mole ratios. In 2 H₂ + O₂ → 2 H₂O, two moles of hydrogen react with one mole of oxygen.',
+ 'Chemists count by the mole: 6.022 × 10²³ particles. Molar mass turns grams into moles: moles = grams ÷ molar mass.',
+ 'To solve a problem, go from grams to moles, use the mole ratio, then go from moles back to grams.',
+ 'The limiting reactant runs out first and decides how much product forms. The other one is left over, in excess.',
+ 'Percent yield = actual ÷ theoretical × 100. Molarity is moles of solute per liter of solution, and M₁V₁ = M₂V₂ for a dilution.',
+ 'Try my Reaction Yield Lab. Mix molecules, find the limiting reactant, then work it out in grams.'],
+ recap:['Coefficients in a balanced equation are mole ratios.','moles = mass ÷ molar mass, and 1 mol = 6.022 × 10²³ particles.','Grams to moles, mole ratio, moles to grams.','The limiting reactant runs out first. Percent yield = actual ÷ theoretical × 100.','Molarity = mol ÷ L. Dilution: M₁V₁ = M₂V₂.'],
+ lab:()=>[WG.mixer([
+   {t:'Make water with nothing left over. Put in 4 H₂ and just enough O₂, then react.',h:4,o:2,check:(h,o)=>h===4&&o===2?{ok:1,msg:'Perfect: 2 H₂ for every O₂.'}:h!==4?{msg:'Use exactly 4 H₂. Tap Empty and try again.'}:{msg:'Something was left over. The ratio must be 2 H₂ to 1 O₂. Tap Empty and try again.'}},
+   {t:'Now use 6 H₂. Add exactly the O₂ they need.',h:6,o:3,check:(h,o)=>h===6&&o===3?{ok:1,msg:'Right: 6 H₂ need 3 O₂.'}:h!==6?{msg:'Use exactly 6 H₂. Tap Empty and try again.'}:{msg:'Not quite. Half as many O₂ as H₂. Tap Empty and try again.'}},
+   {t:'This flask already holds 4 H₂ and 5 O₂. React it and see which one runs out.',h0:4,o0:5,lock:1,check:()=>({ok:1,msg:'H₂ is the limiting reactant: it ran out first, and 3 O₂ are in excess.'})}]),
+  MC('Now in grams: N₂ + 3 H₂ → 2 NH₃.<small>You start with 28.0 g of N₂ (28.0 g/mol) and 9.0 g of H₂ (2.02 g/mol).</small>',[
+   Q('Which reactant is limiting?','N₂',['H₂','Neither; they are balanced','NH₃'],'1.00 mol N₂ needs 3.00 mol H₂, and you have 4.46 mol H₂. So N₂ runs out first.'),
+   Q('How many grams of NH₃ can form (17.03 g/mol)?','34.1 g',['17.0 g','37.0 g','51.1 g'],'1.00 mol N₂ makes 2.00 mol NH₃, and 2.00 × 17.03 = 34.1 g.'),
+   Q('You collect 27.3 g of NH₃. What is the percent yield?','80.2%',['125%','73.8%','27.3%'],'27.3 ÷ 34.06 × 100 = 80.2%.'),
+   Q('You dissolve 0.500 mol of NaCl in water to make 250. mL of solution. What is the molarity?','2.00 M',['0.125 M','0.500 M','125 M'],'M = mol ÷ L = 0.500 ÷ 0.250 = 2.00 M. Turn milliliters into liters first.')])]},
+ember:{title:'Energy and Reaction Rates',topic:'hs_energy',kname:'Keystone of Fire',chal:'Calorimetry and Rates Lab',
+ lesson:['Hah, back at my forge! Every reaction trades energy with its surroundings, and every reaction runs at its own speed.',
+ 'The enthalpy change, ΔH, is the heat at constant pressure. Exothermic means ΔH is negative and things warm up. Endothermic means ΔH is positive.',
+ 'A calorimeter measures heat: q = m c ΔT. For water, c = 4.18 J per gram per degree.',
+ 'Hess’s law: ΔH is the same whatever path you take, so you can add reactions and add their ΔH values.',
+ 'Rates depend on concentration, temperature, surface area and catalysts. Particles must collide with enough energy, the activation energy, and facing the right way.',
+ 'A rate law, like rate = k[A]²[B], comes from experiments, not from the balanced equation. Compare trials where only one concentration changes.',
+ 'Step up to my Calorimetry and Rates Lab.'],
+ recap:['Negative ΔH is exothermic. Positive ΔH is endothermic.','q = m c ΔT. For water, c = 4.18 J/(g·°C).','Hess’s law: reverse a reaction and flip the sign of ΔH. Double it and double ΔH.','A catalyst lowers the activation energy without being used up.','Rate laws come from data. If doubling [A] makes the rate 4 times faster, the order in A is 2.'],
+ lab:()=>[WG.calor({t:'Coffee-cup calorimeter: mix 50.0 mL of 1.0 M HCl with 50.0 mL of 1.0 M NaOH.',s:'Both start at 22.00 °C. Tap Mix and watch the thermometer.',T0:22,Tf:28.7,drift:.05,ylo:20,yhi:30,go:'Mix'}),
+  MC('Work out the heat of neutralization.<small>The solution is 100. g with c = 4.18 J/(g·°C). The temperature rose by 6.70 °C.</small>',[
+   Q('How much heat did the reaction release?','2.80 kJ',['0.280 kJ','28.0 kJ','1.40 kJ'],'q = m c ΔT = (100.)(4.18)(6.70) = 2800 J = 2.80 kJ.'),
+   Q('That heat came from 0.0500 mol of water forming. What is ΔH for H⁺ + OH⁻ → H₂O?','−56.0 kJ/mol',['+56.0 kJ/mol','−2.80 kJ/mol','−140 kJ/mol'],'The solution warmed, so heat left the reaction and ΔH is negative. 2.80 kJ ÷ 0.0500 mol = 56.0 kJ/mol.')]),
+  MC('Rates lab: initial rates of A + B → products.',[
+   Q('From trials 1 and 2, what is the order in A?','2',['1','0','4'],'Doubling [A] while [B] stays the same made the rate 4 times faster, and 2² = 4. So the order in A is 2.'),
+   Q('From trials 1 and 3, what is the rate law?','rate = k[A]²[B]',['rate = k[A][B]','rate = k[A][B]²','rate = k[A]²[B]²'],'Doubling [B] doubled the rate, so B is first order. With A second order, rate = k[A]²[B].'),
+   Q('What is the value of k?','2.0 M⁻² s⁻¹',['0.20 M⁻² s⁻¹','0.020 M⁻² s⁻¹','20 M⁻² s⁻¹'],'k = rate ÷ ([A]²[B]) = 2.0 × 10⁻³ ÷ (0.10² × 0.10) = 2.0.')],
+   `<table class="dt"><tr><th>Trial</th><th>[A] (M)</th><th>[B] (M)</th><th>Rate (M/s)</th></tr><tr><td>1</td><td>0.10</td><td>0.10</td><td>2.0 × 10⁻³</td></tr><tr><td>2</td><td>0.20</td><td>0.10</td><td>8.0 × 10⁻³</td></tr><tr><td>3</td><td>0.10</td><td>0.20</td><td>4.0 × 10⁻³</td></tr></table>`)]},
+marsh:{title:'Equilibrium, Acids and Bases',topic:'hs_eq',kname:'Keystone of Balance',chal:'Titration Lab',
+ lesson:['Hello again, Keeper. Many reactions do not finish. They run both ways until the forward and reverse rates match. That balance is equilibrium.',
+ 'The equilibrium constant K is products over reactants, each raised to its coefficient. A big K means mostly products.',
+ 'Le Chatelier’s principle: push on an equilibrium and it pushes back. Add a reactant and it shifts toward products. Heat an exothermic reaction and it shifts back toward reactants.',
+ 'Acids donate H⁺ and bases accept it. pH is minus the log of the hydrogen ion concentration, and pH + pOH = 14 at 25 °C.',
+ 'Strong acids like HCl ionize completely. Weak acids like acetic acid only partly ionize, and Ka tells you how much.',
+ 'A titration adds a base of known concentration until it exactly matches the acid. At the endpoint an indicator changes color, and the moles of acid equal the moles of base.',
+ 'My Titration Lab is set up: a buret of 0.100 M NaOH and an unknown acid. Go drop by drop near the end!'],
+ recap:['At equilibrium the forward and reverse rates are equal.','K = products over reactants, each raised to its coefficient. Solids and pure liquids are left out.','Le Chatelier: the system shifts to undo a change.','pH = −log[H⁺], and pH + pOH = 14 at 25 °C.','At the equivalence point of a 1 to 1 titration, moles of acid = moles of base: M acid × V acid = M base × V base.'],
+ lab:()=>{const Ca=shuffle([.08,.092,.064])[0],veq=Ca*25/.1;return[
+  WG.titr({t:'Find the concentration of an unknown HCl solution. The flask holds 25.00 mL of it, with a few drops of phenolphthalein.',Va:25,Ca,Cb:.1,ok:'Now work out the concentration.'}),
+  MC(`Your endpoint: ${fx(veq,2)} mL of 0.100 M NaOH for 25.00 mL of HCl.`,[
+   Q('What is the concentration of the HCl?',fx(Ca,4)+' M',[fx(.1*25/veq,4)+' M',fx(Ca*2,4)+' M',fx(veq*.1,3)+' M',fx(.1,4)+' M'],`Moles of NaOH = 0.100 × ${fx(veq/1000,5)} L = ${fx(veq/10000,5)} mol, which equals the moles of HCl. ${fx(veq/10000,5)} ÷ 0.02500 L = ${fx(Ca,4)} M.`),
+   Q('The pH of 0.100 M acetic acid (Ka = 1.8 × 10⁻⁵) is about:','2.87',['1.00','4.74','5.74'],'[H⁺] = √(Ka × C) = √(1.8 × 10⁻⁶) = 1.34 × 10⁻³ M, so pH = 2.87. A weak acid ionizes only a little, so its pH is higher than a strong acid’s.'),
+   Q('N₂ + 3 H₂ ⇌ 2 NH₃ is at equilibrium. You add more N₂. The system:','Shifts right, making more NH₃',['Shifts left','Does not change','Stops reacting'],'Le Chatelier: the system uses up some of the added N₂ by making more product.'),
+   Q('For 2 SO₂ + O₂ ⇌ 2 SO₃, the equilibrium expression is:','K = [SO₃]² ÷ ([SO₂]²[O₂])',['K = [SO₂]²[O₂] ÷ [SO₃]²','K = [SO₃] ÷ ([SO₂][O₂])','K = 2[SO₃] ÷ (2[SO₂][O₂])'],'Products over reactants, each raised to the power of its coefficient.')])]}},
+sky:{title:'Electrochemistry and Nuclear Chemistry',topic:'hs_echem',kname:'Keystone of Measure',chal:'Cell and Decay Lab',
+ lesson:['Welcome to the top of the tower, Keeper. Our last two subjects: electricity from chemistry, and the chemistry of the nucleus.',
+ 'Redox reactions move electrons. Oxidation is loss of electrons and reduction is gain. Remember OIL RIG.',
+ 'A galvanic cell splits a redox reaction into two halves joined by a wire. Oxidation happens at the anode and reduction at the cathode.',
+ 'Each half-reaction has a standard reduction potential, E°. The cell voltage is E° of the cathode minus E° of the anode. A positive voltage means the reaction runs by itself, and ΔG° = −nFE°.',
+ 'Electrolysis runs the other way: a power supply forces a reaction that would not go by itself, like plating copper or splitting water.',
+ 'Unstable nuclei decay. Alpha decay loses 2 protons and 2 neutrons. Beta decay turns a neutron into a proton. Gamma rays carry off extra energy.',
+ 'Each isotope has a half-life, the time for half of a sample to decay. After 3 half-lives, one eighth is left. Try my Cell and Decay Lab.'],
+ recap:['Oxidation is loss of electrons, reduction is gain: OIL RIG.','Anode: oxidation. Cathode: reduction. Electrons flow from anode to cathode.','E° cell = E° cathode − E° anode. Positive means spontaneous, and ΔG° = −nFE°.','Alpha: mass number −4, atomic number −2. Beta: atomic number +1. Gamma: neither changes.','After n half-lives, (1/2) to the power n of the sample is left.'],
+ lab:()=>[WG.cell([{t:'Build a working cell from zinc and copper.',m:['Zn','Cu'],ok:(a,c)=>a==='Zn'&&c==='Cu',best:['Zn','Cu'],miss:''},
+   {t:'Pick the two metals that give the biggest voltage.',m:['Mg','Zn','Fe','Cu','Ag'],ok:(a,c)=>a==='Mg'&&c==='Ag',best:['Mg','Ag'],miss:'That works, but another pair gives more. Pair the most negative E° with the most positive.'}]),
+  WG.decay({t:'Decay chamber: a sample of iodine-131, which doctors use to treat thyroid disease.',iso:'I-131',half:8,unit:'days',n0:160,steps:3}),
+  MC('Cell and decay problems.<small>Faraday constant F = 96,485 C per mole of electrons.</small>',[
+   Q('The zinc and copper cell has E° = 1.10 V, with 2 electrons moved. What is ΔG°?','−212 kJ',['+212 kJ','−106 kJ','−0.212 kJ'],'ΔG° = −nFE° = −(2)(96,485)(1.10) = −212,000 J = −212 kJ. Negative, so it is spontaneous.'),
+   Q('An 80.0 g sample of I-131 (half-life 8.0 days) sits for 32 days. How much is left?','5.00 g',['10.0 g','20.0 g','2.50 g'],'32 days is 4 half-lives: 80 → 40 → 20 → 10 → 5.00 g.'),
+   Q('U-238 gives off an alpha particle. What does it become?','Th-234',['U-234','Pa-238','Th-238'],'Alpha decay removes 2 protons and 2 neutrons: atomic number 92 − 2 = 90, which is thorium, and mass number 238 − 4 = 234.'),
+   Q('C-14 undergoes beta decay. The product is:','N-14',['B-14','C-13','N-15'],'A neutron becomes a proton, so the atomic number goes from 6 to 7, which is nitrogen. The mass number stays 14.')])]}},
+qb:{
+hs_atom:[
+{q:'How many neutrons are in an atom of chlorine-37 (17 protons)?',a:'20',w:['17','37','54'],why:'Neutrons = mass number − protons = 37 − 17 = 20.'},
+{q:'Which ground-state configuration is correct for sulfur (16 electrons)?',a:'1s² 2s² 2p⁶ 3s² 3p⁴',w:['1s² 2s² 2p⁶ 3s² 3p⁶','1s² 2s² 2p⁶ 3s⁶','1s² 2s⁶ 2p⁸'],why:'Fill 1s, 2s, 2p and 3s with 12 electrons, then the last 4 go in 3p.'},
+{q:'Which subshell fills right after 4s?',a:'3d',w:['4p','4d','3p'],why:'3d is just above 4s in energy, so it fills next, before 4p.'},
+{q:'How many unpaired electrons does a nitrogen atom have (2p³)?',a:'3',w:['1','0','5'],why:'Hund’s rule: the three 2p electrons spread out, one in each p orbital, before any pair up.'},
+{q:'Gallium is 60.1% Ga-69 (68.93 u) and 39.9% Ga-71 (70.92 u). Its average atomic mass is:',a:'69.72 u',w:['70.00 u','69.00 u','70.32 u'],why:'(0.601)(68.93) + (0.399)(70.92) = 69.72 u, closer to the more common Ga-69.'},
+{q:'As the wavelength of light gets shorter, the energy of each photon:',a:'Increases',w:['Decreases','Stays the same','Drops to zero'],why:'E = hc/λ, so energy goes up as wavelength goes down. Violet light carries more energy than red.'},
+{q:'What is the most electrons the n = 3 shell can hold?',a:'18',w:['8','9','32'],why:'2n² = 2 × 3² = 18: 2 in 3s, 6 in 3p and 10 in 3d.'},
+{q:'Which particle has the same electron configuration as neon?',a:'Na⁺',w:['Na','Cl⁻','Mg'],why:'Sodium loses its single 3s electron to become Na⁺, with 10 electrons, just like neon.'}],
+hs_bond:[
+{q:'What is the shape of NH₃?',a:'Trigonal pyramidal',w:['Trigonal planar','Tetrahedral','Bent'],why:'Four domains, one of them a lone pair: the three H atoms form a pyramid.'},
+{q:'What is the bond angle in CO₂?',a:'180°',w:['120°','109.5°','104.5°'],why:'Two domains and no lone pairs on carbon: a straight line.'},
+{q:'Which molecule is polar?',a:'H₂O',w:['CO₂','CH₄','BF₃'],why:'Water is bent, so its two O–H dipoles do not cancel. The others are symmetric.'},
+{q:'Which atom has the largest radius?',a:'Cs',w:['Li','F','Na'],why:'Cesium is lowest in its group, with the most electron shells.'},
+{q:'Across a period from left to right, first ionization energy generally:',a:'Increases',w:['Decreases','Stays the same','Drops to zero'],why:'More protons pull on electrons in the same shell, so they are harder to remove.'},
+{q:'Which compound has ionic bonds?',a:'NaCl',w:['Cl₂','CH₄','H₂O'],why:'The electronegativity difference is 3.16 − 0.93 = 2.23, so sodium hands its electron to chlorine.'},
+{q:'How many lone pairs sit on the oxygen atom in water?',a:'2',w:['0','1','3'],why:'Oxygen has 6 valence electrons. Two go into bonds and four make two lone pairs.'},
+{q:'Which element is the most electronegative?',a:'Fluorine',w:['Oxygen','Chlorine','Cesium'],why:'Fluorine sits at the top right, ignoring the noble gases. It pulls hardest on shared electrons.'}],
+hs_gas:[
+{q:'At constant temperature, doubling the pressure on a gas makes its volume:',a:'Half as big',w:['Twice as big','Unchanged','Four times as big'],why:'Boyle’s law: PV stays constant, so double P means half V.'},
+{q:'What is 25 °C in kelvin?',a:'298 K',w:['25 K','−248 K','273 K'],why:'Add 273: 25 + 273 = 298 K.'},
+{q:'What volume does 1.00 mol of ideal gas fill at STP (0 °C and 1 atm)?',a:'22.4 L',w:['1.00 L','24.5 L','8.31 L'],why:'V = nRT/P = (1.00)(0.08206)(273) ÷ 1.00 = 22.4 L.'},
+{q:'A sealed gas at 300 K is heated to 600 K at constant volume. Its pressure:',a:'Doubles',w:['Halves','Stays the same','Is four times as big'],why:'At constant volume, pressure is proportional to kelvin temperature.'},
+{q:'Which gas moves out through a tiny hole fastest at the same temperature?',a:'H₂',w:['O₂','CO₂','Cl₂'],why:'Lighter molecules move faster. Graham’s law: rate is proportional to 1 ÷ √(molar mass).'},
+{q:'Gases behave least like ideal gases at:',a:'High pressure and low temperature',w:['Low pressure and high temperature','Room conditions','Any conditions; gases are always ideal'],why:'Squeezed and cold, the particles are close and attract each other, and their own size matters.'},
+{q:'What is the density of CO₂ at STP (44.0 g/mol)?',a:'1.96 g/L',w:['0.509 g/L','44.0 g/L','22.4 g/L'],why:'One mole, 44.0 g, fills 22.4 L: 44.0 ÷ 22.4 = 1.96 g/L.'},
+{q:'Air at 1.00 atm is 21% O₂ by moles. The partial pressure of O₂ is:',a:'0.21 atm',w:['0.79 atm','1.00 atm','21 atm'],why:'Partial pressure = mole fraction × total = 0.21 × 1.00 atm.'}],
+hs_stoich:[
+{q:'How many moles are in 36.0 g of water (18.0 g/mol)?',a:'2.00 mol',w:['0.500 mol','36.0 mol','648 mol'],why:'36.0 ÷ 18.0 = 2.00 mol.'},
+{q:'Balance: C₃H₈ + ? O₂ → 3 CO₂ + 4 H₂O. The coefficient of O₂ is:',a:'5',w:['3','4','10'],why:'The right side has 6 + 4 = 10 O atoms, so 5 O₂ molecules.'},
+{q:'How many molecules are in 0.250 mol of CO₂?',a:'1.51 × 10²³',w:['6.02 × 10²³','2.41 × 10²⁴','0.250'],why:'0.250 × 6.022 × 10²³ = 1.51 × 10²³.'},
+{q:'What is the molar mass of CaCO₃ (Ca 40.08, C 12.01, O 16.00)?',a:'100.09 g/mol',w:['68.09 g/mol','56.08 g/mol','116.09 g/mol'],why:'40.08 + 12.01 + 3 × 16.00 = 100.09 g/mol.'},
+{q:'A compound is 40.0% C, 6.7% H and 53.3% O by mass. Its empirical formula is:',a:'CH₂O',w:['CHO','C₂H₄O','CH₄O'],why:'In 100 g: 3.33 mol C, 6.6 mol H and 3.33 mol O, a 1 to 2 to 1 ratio.'},
+{q:'The limiting reactant is the one that:',a:'Runs out first and sets the amount of product',w:['Has the smallest mass','Has the biggest coefficient','Is left over at the end'],why:'Once it is used up, the reaction stops. Smallest mass is not enough to decide; you must compare moles.'},
+{q:'How many mL of 2.00 M HCl contain 0.100 mol of HCl?',a:'50.0 mL',w:['200. mL','20.0 mL','0.050 mL'],why:'V = mol ÷ M = 0.100 ÷ 2.00 = 0.0500 L = 50.0 mL.'},
+{q:'You dilute 50.0 mL of 6.00 M HCl to 300. mL. The new concentration is:',a:'1.00 M',w:['36.0 M','0.167 M','6.00 M'],why:'M₂ = M₁V₁ ÷ V₂ = (6.00)(50.0) ÷ 300. = 1.00 M.'}],
+hs_energy:[
+{q:'In an exothermic reaction, ΔH is:',a:'Negative, and heat flows out to the surroundings',w:['Positive, and heat flows in','Zero','Always more than 100 kJ'],why:'The system loses heat, so its enthalpy goes down.'},
+{q:'How much heat warms 200. g of water by 5.00 °C (c = 4.18 J/(g·°C))?',a:'4.18 kJ',w:['1.05 kJ','0.836 kJ','41.8 kJ'],why:'q = (200.)(4.18)(5.00) = 4180 J = 4.18 kJ.'},
+{q:'If A → B has ΔH = −100 kJ, then 2 B → 2 A has ΔH equal to:',a:'+200 kJ',w:['−200 kJ','+100 kJ','−50 kJ'],why:'Reverse it and the sign flips. Double it and ΔH doubles.'},
+{q:'Bond energies: H–H 436, Cl–Cl 242, H–Cl 431 kJ/mol. ΔH for H₂ + Cl₂ → 2 HCl is about:',a:'−184 kJ',w:['+184 kJ','−431 kJ','+247 kJ'],why:'Bonds broken minus bonds made: (436 + 242) − 2(431) = −184 kJ.'},
+{q:'A catalyst speeds up a reaction by:',a:'Lowering the activation energy',w:['Raising the temperature','Making ΔH more negative','Shifting the equilibrium'],why:'It offers a new path with a lower energy hill. ΔH and K do not change.'},
+{q:'For rate = k[A]², tripling [A] makes the rate:',a:'9 times faster',w:['3 times faster','6 times faster','27 times faster'],why:'3² = 9.'},
+{q:'Why does raising the temperature speed up reactions?',a:'More collisions have enough energy to react',w:['The activation energy disappears','Molecules get heavier','The products become more stable'],why:'Hotter particles move faster, so more collisions clear the activation energy.'},
+{q:'The standard enthalpy of formation of O₂ gas is:',a:'0 kJ/mol',w:['−286 kJ/mol','+1 kJ/mol','Different every day'],why:'An element in its standard state has ΔHf = 0 by definition.'}],
+hs_eq:[
+{q:'What is the pH of 0.010 M HCl?',a:'2.00',w:['0.010','12.00','1.00'],why:'HCl ionizes completely, so [H⁺] = 0.010 = 10⁻² M and pH = 2.00.'},
+{q:'A solution has [OH⁻] = 1.0 × 10⁻³ M. Its pH is:',a:'11.00',w:['3.00','7.00','10.00'],why:'pOH = 3.00, so pH = 14.00 − 3.00 = 11.00.'},
+{q:'Which is a weak acid?',a:'Acetic acid',w:['HCl','HNO₃','H₂SO₄'],why:'Acetic acid only partly ionizes. The other three are strong acids.'},
+{q:'At the equivalence point of a strong acid with a strong base, the pH is:',a:'7',w:['Below 7','Above 7','14'],why:'The products are water and a neutral salt, like NaCl.'},
+{q:'K is much larger than 1. At equilibrium the mixture is mostly:',a:'Products',w:['Reactants','Equal amounts of each','Catalyst'],why:'K is products over reactants, so a big K means products win.'},
+{q:'For an exothermic reaction at equilibrium, raising the temperature:',a:'Shifts it toward reactants',w:['Shifts it toward products','Has no effect','Turns it endothermic'],why:'Treat heat as a product. Adding heat pushes the reaction back toward reactants, and K gets smaller.'},
+{q:'What is the conjugate base of NH₄⁺?',a:'NH₃',w:['NH₄OH','NH₂⁻','H₃O⁺'],why:'Take away one H⁺: NH₄⁺ becomes NH₃.'},
+{q:'A buffer is made of:',a:'A weak acid and its conjugate base',w:['A strong acid and a strong base','Pure water','A strong acid and its conjugate base'],why:'The weak acid soaks up added base, and its conjugate base soaks up added acid.'}],
+hs_echem:[
+{q:'Oxidation is:',a:'Loss of electrons',w:['Gain of electrons','Gain of protons','Loss of neutrons'],why:'OIL RIG: oxidation is loss, reduction is gain.'},
+{q:'In a galvanic cell, oxidation happens at the:',a:'Anode',w:['Cathode','Salt bridge','Voltmeter'],why:'An ox and a red cat: anode oxidation, cathode reduction.'},
+{q:'E° values: Ag⁺/Ag +0.80 V and Cu²⁺/Cu +0.34 V. The standard voltage of a copper and silver cell is:',a:'0.46 V',w:['1.14 V','0.80 V','−0.46 V'],why:'Silver is reduced at the cathode: 0.80 − 0.34 = 0.46 V.'},
+{q:'A positive E° cell means the reaction is:',a:'Spontaneous, with ΔG° negative',w:['Not spontaneous','At equilibrium','Endothermic'],why:'ΔG° = −nFE°, so a positive E° gives a negative ΔG°.'},
+{q:'Which radiation gets through the most material?',a:'Gamma rays',w:['Alpha particles','Beta particles','Visible light'],why:'Alpha is stopped by paper and beta by thin metal, but gamma needs thick lead or concrete.'},
+{q:'After 3 half-lives, what fraction of a radioactive sample is left?',a:'1/8',w:['1/3','1/6','1/16'],why:'1/2 × 1/2 × 1/2 = 1/8.'},
+{q:'In beta decay, a neutron turns into a proton and an electron. The atomic number:',a:'Goes up by 1',w:['Goes down by 1','Stays the same','Goes down by 2'],why:'One more proton means the next element up.'},
+{q:'In electrolysis, electrical energy is used to:',a:'Drive a reaction that would not go by itself',w:['Make a battery last forever','Split atomic nuclei','Cool a solution'],why:'A power supply pushes electrons uphill, as in plating metals or splitting water.'}]}};
+const MOLS={hs:[
+ {f:'CO₂',name:'carbon dioxide',c:'C',atoms:[['O',2],['O',2]],lp:0,dom:2,shape:'Linear',angle:'180°',hyb:'sp',why:'Two domains point opposite ways, 180° apart.'},
+ {f:'BF₃',name:'boron trifluoride',c:'B',atoms:[['F',1],['F',1],['F',1]],lp:0,dom:3,shape:'Trigonal planar',angle:'120°',hyb:'sp²',why:'Three domains spread out flat, 120° apart.'},
+ {f:'CH₄',name:'methane',c:'C',atoms:[['H',1],['H',1],['H',1],['H',1]],lp:0,dom:4,shape:'Tetrahedral',angle:'109.5°',hyb:'sp³',why:'Four domains point to the corners of a tetrahedron, 109.5° apart.'},
+ {f:'NH₃',name:'ammonia',c:'N',atoms:[['H',1],['H',1],['H',1]],lp:1,dom:4,shape:'Trigonal pyramidal',angle:'about 107°',hyb:'sp³',why:'The lone pair pushes harder than a bond, so the angles squeeze from 109.5° to about 107°.'},
+ {f:'H₂O',name:'water',c:'O',atoms:[['H',1],['H',1]],lp:2,dom:4,shape:'Bent',angle:'about 104.5°',hyb:'sp³',why:'Two lone pairs squeeze the angle even more, to about 104.5°.'}],
+col:[
+ {f:'SF₄',name:'sulfur tetrafluoride',c:'S',atoms:[['F',1],['F',1],['F',1],['F',1]],lp:1,dom:5,shape:'Seesaw',angle:'90° and 120°',hyb:'sp³d',why:'Five domains make a trigonal bipyramid. The lone pair takes a flat, equatorial spot, so the angles are a little under 90° and 120°.'},
+ {f:'PCl₅',name:'phosphorus pentachloride',c:'P',atoms:[['Cl',1],['Cl',1],['Cl',1],['Cl',1],['Cl',1]],lp:0,dom:5,shape:'Trigonal bipyramidal',angle:'90° and 120°',hyb:'sp³d',why:'Three equatorial atoms sit 120° apart, and the two axial atoms are 90° from them.'},
+ {f:'ClF₃',name:'chlorine trifluoride',c:'Cl',atoms:[['F',1],['F',1],['F',1]],lp:2,dom:5,shape:'T-shaped',angle:'90°',hyb:'sp³d',why:'Two lone pairs take equatorial spots, leaving a T with angles of about 90°.'},
+ {f:'SF₆',name:'sulfur hexafluoride',c:'S',atoms:[['F',1],['F',1],['F',1],['F',1],['F',1],['F',1]],lp:0,dom:6,shape:'Octahedral',angle:'90°',hyb:'sp³d²',why:'Six domains point along the x, y and z axes, 90° apart.'},
+ {f:'XeF₄',name:'xenon tetrafluoride',c:'Xe',atoms:[['F',1],['F',1],['F',1],['F',1]],lp:2,dom:6,shape:'Square planar',angle:'90°',hyb:'sp³d²',why:'Two lone pairs sit opposite each other, leaving four F atoms in a flat square, 90° apart.'},
+ {f:'NH₃',name:'ammonia',c:'N',atoms:[['H',1],['H',1],['H',1]],lp:1,dom:4,shape:'Trigonal pyramidal',angle:'about 107°',hyb:'sp³',why:'Four domains, one a lone pair, which squeezes the angles to about 107°.'}]};
+
+// ===== College level: the full AP Chemistry course, plus intro organic and polymer chemistry =====
+function pesSVG(peaks){const W=320,H=170;let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:360px;display:block;margin:4px auto;background:#fff;border-radius:12px"><line x1="20" y1="${H-30}" x2="${W-10}" y2="${H-30}" stroke="#333"/>`;
+ peaks.forEach((p,i)=>{const x=W-50-i*((W-90)/(peaks.length-1||1)),h=p.n*17;s+=`<rect x="${x-12}" y="${H-30-h}" width="24" height="${h}" fill="#5b7fd0"/><text x="${x}" y="${H-34-h}" font-size="10" text-anchor="middle">${p.n} e⁻</text><text x="${x}" y="${H-16}" font-size="10" text-anchor="middle">${p.e}</text>`});
+ return s+`<text x="${W/2}" y="${H-2}" font-size="11" text-anchor="middle" font-weight="700">binding energy (MJ/mol), highest on the left</text></svg>`}
+LVDATA.col={ending:'The Vale is in order. Every unit of AP Chemistry, from atoms and bonding through kinetics, thermodynamics, equilibrium and electrochemistry, and on into organic and polymer chemistry. You are ready for the exam, Keeper.',
+zones:{
+village:{title:'Atomic Structure and Periodicity',topic:'col_atom',chal:'Spectroscopy Lab',
+ lesson:['Welcome, Keeper. This is the full course now, the way a college chemist learns it. We start with how electrons are arranged, and how we know.',
+ 'Photoelectron spectroscopy, PES, knocks electrons out with high-energy light. Each peak is a subshell. Its position is the binding energy, and its height is the number of electrons.',
+ 'Coulomb’s law explains almost every trend: attraction grows with charge and shrinks with distance. Inner electrons shield the outer ones, so outer electrons feel a smaller effective nuclear charge.',
+ 'Across a period, effective nuclear charge rises, so atoms shrink and ionization energy climbs. Down a group, new shells make atoms larger and easier to ionize.',
+ 'Watch for exceptions. Oxygen’s first ionization energy is below nitrogen’s, because its fourth 2p electron is paired and pushed by its partner. Chromium and copper borrow a 4s electron to half-fill or fill 3d.',
+ 'Transition metals lose their 4s electrons before 3d when they form ions, so Fe²⁺ is [Ar] 3d⁶.',
+ 'Mass spectra give isotope masses and abundances, and percent composition gives empirical formulas. You will use both in my Spectroscopy Lab.'],
+ recap:['PES: peak position = binding energy, peak height = number of electrons.','Coulomb: attraction grows with charge and falls with distance. Inner electrons shield outer ones.','Effective nuclear charge rises across a period: smaller radius, higher ionization energy.','Exceptions: N is above O in ionization energy. Cr is [Ar] 4s¹ 3d⁵ and Cu is [Ar] 4s¹ 3d¹⁰.','Transition metal ions lose 4s electrons first: Fe²⁺ is [Ar] 3d⁶.'],
+ lab:()=>[MC('PES lab: here is the photoelectron spectrum of an unknown element.<small>Peaks at 104, 6.84, 3.67 and 0.50 MJ/mol.</small>',[
+   Q('Which element made this spectrum?','Sodium',['Neon','Magnesium','Lithium'],'Peak heights 2, 2, 6 and 1 give 1s² 2s² 2p⁶ 3s¹: 11 electrons, which is sodium.'),
+   Q('Which peak belongs to the 3s electron?','The one at 0.50 MJ/mol',['The one at 104 MJ/mol','The one at 6.84 MJ/mol','The one at 3.67 MJ/mol'],'The 3s electron is farthest from the nucleus and best shielded, so it takes the least energy to remove.'),
+   Q('Why is the 1s peak at such a high energy?','Those electrons are closest to the nucleus and barely shielded',['They are the outermost electrons','They have the most neutrons','They are in a p orbital'],'By Coulomb’s law, small distance and nearly the full nuclear charge make them very hard to pull off.')],pesSVG([{n:2,e:'104'},{n:2,e:'6.84'},{n:6,e:'3.67'},{n:1,e:'0.50'}])),
+  ...WG.massSpec(['Br']),
+  MC('Bromine is diatomic.<small>The mass spectrum of Br₂ molecules shows peaks for each pair of isotopes.</small>',[Q('How many peaks does Br₂ show?','3',['2','4','1'],'Br-79 with Br-79, Br-79 with Br-81, and Br-81 with Br-81: masses 158, 160 and 162, in about a 1 to 2 to 1 ratio.')]),
+  WG.config([{name:'Selenium',sym:'Se',z:34},{name:'Iron',sym:'Fe',z:26,note:'When iron forms ions, the 4s electrons leave first.'}]),
+  MC('Ions and lattices.',[
+   Q('What is the electron configuration of Fe²⁺?','[Ar] 3d⁶',['[Ar] 4s² 3d⁴','[Ar] 4s² 3d⁶','[Ar] 3d⁸'],'Iron loses its two 4s electrons first, leaving [Ar] 3d⁶.'),
+   Q('Which compound has the largest lattice energy?','MgO',['NaCl','NaF','KBr'],'Coulomb’s law: Mg²⁺ and O²⁻ have double charges and small radii, so they attract far more strongly.')])]},
+woods:{title:'Molecular Structure and Forces',topic:'col_bond',chal:'Hybridization Lab',
+ lesson:['Welcome back. Now we connect Lewis structures to shapes, to orbitals, and to the forces between molecules.',
+ 'Draw the Lewis structure first. The best one keeps formal charges near zero, with any negative charge on the most electronegative atom. When several structures are equally good, the real molecule is a blend of them, called resonance.',
+ 'VSEPR goes up to five and six domains: trigonal bipyramidal and octahedral, with seesaw, T-shaped and square planar shapes when lone pairs take some of the spots.',
+ 'Hybridization matches the domain count: 2 is sp, 3 is sp², 4 is sp³, 5 is sp³d and 6 is sp³d². A single bond is one sigma bond. A double bond adds a pi bond, and a triple bond adds two.',
+ 'Between molecules: London dispersion forces act in everything and grow with the size of the electron cloud. Polar molecules add dipole forces. Hydrogen bonds form when H is bonded to N, O or F.',
+ 'Stronger forces mean higher boiling points and lower vapor pressures. Ionic, metallic and network covalent solids are held by real bonds, so they melt much higher.',
+ 'Build some molecules with me in the Hybridization Lab.'],
+ recap:['Best Lewis structure: formal charges near zero, negative charge on the most electronegative atom.','Formal charge = valence electrons − lone pair electrons − half the bonding electrons.','5 domains: trigonal bipyramidal family, sp³d. 6 domains: octahedral family, sp³d².','Single bond: 1 sigma. Double: 1 sigma + 1 pi. Triple: 1 sigma + 2 pi.','London dispersion (all molecules, grows with size), dipole forces, hydrogen bonds (H on N, O or F).'],
+ lab:()=>[...WG.vsepr(shuffle(MOLS.col).slice(0,3),true),
+  MC('Resonance and forces.',[
+   Q('Nitrate, NO₃⁻, has three resonance structures. What is the average N–O bond order?','4/3',['1','2','3/2'],'One double and two single bonds are shared over three positions: 4 bonds ÷ 3 = 4/3.'),
+   Q('In the best Lewis structure of SCN⁻, which atom carries the −1 formal charge?','N',['S','C','None of them'],'In [S=C=N]⁻ all three atoms have octets, and the negative charge sits on nitrogen, the most electronegative atom.'),
+   Q('Which has the highest boiling point?','H₂O',['H₂S','CH₄','Ne'],'Water molecules form strong hydrogen bonds with each other. H₂S is heavier but cannot.'),
+   Q('Why does I₂ boil higher than F₂?','Its larger electron cloud gives stronger London dispersion forces',['It forms hydrogen bonds','It is ionic','It has a dipole'],'Both are nonpolar. Bigger, more polarizable electron clouds attract more strongly.')])]},
+lake:{title:'Solutions, Gases and Reactions',topic:'col_soln',chal:'Beer’s Law Lab',
+ lesson:['Ahoy again. Out on the water we study solutions, gases, and the reactions that happen in them.',
+ 'Concentration in molarity is moles per liter. To dilute, M₁V₁ = M₂V₂. Like dissolves like: polar solvents dissolve polar and ionic solutes.',
+ 'A spectrophotometer measures how much light a solution absorbs. Beer’s law, A = εbc, says absorbance is proportional to concentration, so a line of standards becomes a ruler for unknowns.',
+ 'For reactions in water, write the net ionic equation: split strong electrolytes into ions, then cross out the spectator ions that appear on both sides.',
+ 'Three big reaction types: precipitation, acid-base and redox. In redox, track oxidation numbers. The one that goes up is oxidized.',
+ 'Gas particles at one temperature have a spread of speeds. Lighter or hotter gases move faster. Use PV = nRT, or 22.4 L per mole at STP, to link gas volumes to moles.',
+ 'Come aboard my Beer’s Law Lab.'],
+ recap:['Molarity = mol ÷ L. Dilution: M₁V₁ = M₂V₂.','Beer’s law: A = εbc. Absorbance is proportional to concentration.','Net ionic equations leave out spectator ions.','Redox: oxidation number up is oxidized, down is reduced.','PV = nRT. Lighter and hotter gas particles move faster on average.'],
+ lab:()=>[MC('Beer’s law lab: you measure the absorbance of four standard dye solutions in a 1.00 cm cell.<small>An unknown sample reads A = 0.36.</small>',[
+   Q('What is the concentration of the unknown?','0.24 mM',['0.36 mM','0.54 mM','0.12 mM'],'The slope is 1.5 per mM, so c = A ÷ slope = 0.36 ÷ 1.5 = 0.24 mM.'),
+   Q('What is the slope of the line, which equals εb?','1.5 per mM',['0.67 per mM','0.15 per mM','15 per mM'],'From the standards: 0.60 ÷ 0.40 mM = 1.5 per mM, or ε = 1500 per molar per centimeter.'),
+   Q('You made the 0.10 mM standard from 1.00 mM stock in a 50.00 mL flask. How much stock did you use?','5.00 mL',['0.500 mL','10.0 mL','50.0 mL'],'V₁ = M₂V₂ ÷ M₁ = (0.10)(50.00) ÷ 1.00 = 5.00 mL.'),
+   Q('Why measure at the wavelength where the dye absorbs the most?','Absorbance changes most with concentration there, so the readings are most sensitive',['The light is brightest there','Beer’s law only works at one wavelength','It makes the cell shorter'],'A steeper calibration line means a small change in concentration gives a big change in absorbance.')],
+   plotSVG([{pts:[[0,0],[.1,.15],[.2,.3],[.3,.45],[.4,.6]],dots:true}],{x0:0,x1:.4,y0:0,y1:.7,xl:'concentration (mM)',yl:'absorbance',xd:2,yd:2,hl:[{y:.36}]})),
+  MC('Reactions in water and gases.',[
+   Q('You mix AgNO₃(aq) with NaCl(aq). The net ionic equation is:','Ag⁺(aq) + Cl⁻(aq) → AgCl(s)',['Na⁺(aq) + NO₃⁻(aq) → NaNO₃(s)','AgNO₃ + NaCl → AgCl + NaNO₃','Ag(s) + Cl₂(g) → AgCl(s)'],'Na⁺ and NO₃⁻ are spectators. Only the silver and chloride ions combine into a solid.'),
+   Q('Zn + 2 HCl → ZnCl₂ + H₂. How many liters of H₂ at STP form from 0.500 mol of zinc?','11.2 L',['22.4 L','5.60 L','44.8 L'],'One mole of zinc gives one mole of H₂: 0.500 × 22.4 = 11.2 L.'),
+   Q('At the same temperature, which gas has the highest average molecular speed?','He',['N₂','CO₂','Ar'],'All gases at one temperature have the same average kinetic energy, so the lightest particles move fastest.')])]},
+caves:{title:'Kinetics',topic:'col_kin',chal:'Kinetics Lab',
+ lesson:['Down in the crystal caves we measure speed. Kinetics asks how fast a reaction goes, and through what steps.',
+ 'A rate law, like rate = k[A]²[B], comes only from experiment. The order for each reactant tells you how the rate responds when you change that concentration.',
+ 'Integrated rate laws show the order with a straight line: [A] against time for zero order, ln[A] against time for first order, and 1/[A] against time for second order.',
+ 'First-order reactions have a constant half-life: t½ = 0.693/k. Radioactive decay is first order.',
+ 'A mechanism is a series of elementary steps. The slowest step controls the overall rate, and its rate law comes straight from its own reactants. An intermediate is made in one step and used up in a later one.',
+ 'Arrhenius: k = A e^(−Ea/RT). Higher temperature or a lower activation energy makes k larger. A catalyst gives a new path with a lower Ea.',
+ 'Plot real data in my Kinetics Lab.'],
+ recap:['Rate laws come from experiment. Orders are 0, 1 or 2 in most AP problems.','Straight line: [A] vs t zero order, ln[A] vs t first order, 1/[A] vs t second order.','First order: t½ = 0.693/k, independent of concentration.','The slow step of a mechanism sets the rate law. Intermediates are made, then used up.','Arrhenius: k = A e^(−Ea/RT). Catalysts lower Ea.'],
+ lab:()=>[WG.kin({title:'Kinetics lab: you follow the decay of reactant A over time.',unit:'min',t:[0,15,30,45,60,90],c:[.8,.566,.4,.283,.2,.1],order:1,ok:'ln[A] against time is a straight line, so the reaction is first order. The slope equals −k.'}),
+  MC('Read the kinetics data.',[
+   Q('What is the half-life?','30 min',['15 min','45 min','60 min'],'[A] falls from 0.800 to 0.400 M in 30 min, and from 0.400 to 0.200 M in the next 30 min. A constant half-life means first order.'),
+   Q('What is the rate constant k?','0.0231 per min',['0.0333 per min','30.0 per min','0.693 per min'],'k = 0.693 ÷ t½ = 0.693 ÷ 30 min = 0.0231 per min.'),
+   Q('What will [A] be at 120 min?','0.0500 M',['0.0250 M','0.100 M','0 M'],'120 min is 4 half-lives: 0.800 ÷ 16 = 0.0500 M.')]),
+  MC('Mechanism: NO₂ + CO → NO + CO₂.<small>Step 1 (slow): NO₂ + NO₂ → NO₃ + NO. Step 2 (fast): NO₃ + CO → NO₂ + CO₂.</small>',[
+   Q('What rate law does this mechanism predict?','rate = k[NO₂]²',['rate = k[NO₂][CO]','rate = k[CO]','rate = k[NO₃][CO]'],'The slow first step sets the rate, and it has two NO₂ molecules colliding.'),
+   Q('In this mechanism, NO₃ is:','An intermediate',['A catalyst','A product','The activated complex'],'It is made in step 1 and used up in step 2.')])]},
+ember:{title:'Thermodynamics and Electrochemistry',topic:'col_thermo',chal:'Thermo and Electrolysis Lab',
+ lesson:['Back at the great forge! Now the deep question: why do reactions happen at all?',
+ 'Enthalpy, ΔH, is heat at constant pressure. Find it with calorimetry, Hess’s law, bond energies, or enthalpies of formation: products minus reactants.',
+ 'Entropy, S, measures how spread out energy and matter are. Gases have more than liquids, and liquids more than solids.',
+ 'Gibbs free energy decides: ΔG = ΔH − TΔS. A negative ΔG means thermodynamically favorable. ΔG° = −RT ln K links it to equilibrium.',
+ 'Electrochemistry joins in: ΔG° = −nFE°. A galvanic cell has a positive E° and runs downhill. An electrolytic cell is pushed uphill by a power supply.',
+ 'Faraday: one mole of electrons carries 96,485 coulombs. Current times time gives charge, charge gives moles of electrons, and the half-reaction gives moles of metal.',
+ 'To the Thermo and Electrolysis Lab, Keeper!'],
+ recap:['ΔH° = sum of ΔHf° of products − sum of ΔHf° of reactants.','ΔS is positive when gas moles increase or a solid melts or dissolves.','ΔG = ΔH − TΔS. ΔG° = −RT ln K = −nFE°.','Negative ΔH and positive ΔS: favorable at all temperatures. Opposite signs: the temperature decides.','Charge = current × time. One mole of electrons = 96,485 C.'],
+ lab:()=>[WG.calor({t:'Calorimetry: drop a 50.0 g block of an unknown metal, heated to 100.0 °C, into 100.0 g of water at 22.00 °C.',s:'Tap the button and watch the water temperature.',T0:22,Tf:25.43,drift:.01,ylo:20,yhi:28,go:'Drop the metal'}),
+  MC('Find the specific heat of the metal.<small>Water: c = 4.18 J/(g·°C). The final temperature was 25.43 °C.</small>',[
+   Q('How much heat did the water gain?','1.43 kJ',['14.3 kJ','0.143 kJ','3.13 kJ'],'q = (100.0)(4.18)(25.43 − 22.00) = 1434 J = 1.43 kJ.'),
+   Q('What is the specific heat of the metal?','0.385 J/(g·°C)',['4.18 J/(g·°C)','0.192 J/(g·°C)','0.770 J/(g·°C)'],'The metal lost the same heat: c = 1434 ÷ (50.0 × 74.57) = 0.385 J/(g·°C).'),
+   Q('Which metal is it?','Copper, 0.385',['Aluminum, 0.897','Iron, 0.449','Lead, 0.129'],'0.385 J/(g·°C) matches copper.')]),
+  MC('Free energy: CaCO₃(s) → CaO(s) + CO₂(g).<small>ΔH° = +178 kJ and ΔS° = +161 J/K.</small>',[
+   Q('What is ΔG° at 298 K?','+130 kJ',['−130 kJ','+226 kJ','+178 kJ'],'ΔG° = 178 − (298)(0.161) = +130 kJ. Remember to turn J/K into kJ/K.'),
+   Q('Above what temperature does the reaction become favorable?','1106 K',['298 K','1.11 K','906 K'],'ΔG = 0 when T = ΔH ÷ ΔS = 178 ÷ 0.161 = 1106 K. Lime kilns run hotter than that.')]),
+  MC('Electrolysis: plating copper from Cu²⁺(aq).<small>A current of 2.00 A runs for 965 s.</small>',[
+   Q('How much copper is plated (63.55 g/mol)?','0.636 g',['1.27 g','0.318 g','63.6 g'],'Charge = 2.00 × 965 = 1930 C = 0.0200 mol of electrons. Cu²⁺ needs 2 each, so 0.0100 mol Cu = 0.636 g.'),
+   Q('A galvanic cell has E° = +0.10 V. Its equilibrium constant K is:','Greater than 1',['Less than 1','Exactly 1','Zero'],'A positive E° gives a negative ΔG°, and ΔG° = −RT ln K, so ln K is positive.')])]},
+marsh:{title:'Equilibrium, Acids and Bases',topic:'col_eq',chal:'Weak Acid Titration Lab',
+ lesson:['Welcome back to the marsh. Equilibrium and acids are the heart of the AP exam, so we go slow and deep.',
+ 'Compare Q, the reaction quotient, with K. If Q is smaller than K, the reaction runs forward. If Q is larger, it runs in reverse.',
+ 'Solve equilibrium problems with an ICE table: initial, change, equilibrium. If K is small, the change x is small and you can often drop it next to the starting amount.',
+ 'For a weak acid, Ka is the hydrogen ion concentration times the conjugate base concentration, divided by the acid concentration. Conjugate pairs obey Ka × Kb = Kw = 1.0 × 10⁻¹⁴.',
+ 'A buffer of a weak acid and its conjugate base resists changes in pH. Henderson-Hasselbalch: pH = pKa + log of base over acid.',
+ 'In a weak acid titration, the pH equals pKa at the half-equivalence point, and the equivalence point lies above 7 because the conjugate base reacts with water.',
+ 'Solubility uses Ksp. A common ion lowers solubility, and when Q is larger than Ksp a precipitate forms. My Weak Acid Titration Lab is ready.'],
+ recap:['Q smaller than K: forward. Q larger than K: reverse.','ICE tables. For small K, assume x is small, then check it is under 5%.','Ka × Kb = Kw = 1.0 × 10⁻¹⁴ at 25 °C.','Buffer: pH = pKa + log([A⁻] ÷ [HA]). At half-equivalence, pH = pKa.','Ksp: a common ion lowers solubility. Q larger than Ksp means a precipitate.'],
+ lab:()=>[WG.titr({t:'Titrate 25.00 mL of 0.100 M acetic acid (Ka = 1.8 × 10⁻⁵) with 0.100 M NaOH.',Va:25,Ca:.1,Cb:.1,Ka:1.8e-5,ok:'Look at the shape of the curve: a slow rise, then a steep jump above 7.'}),
+  MC('Read the weak acid titration curve.',[
+   Q('What was the pH before any base was added?','2.87',['1.00','4.74','7.00'],'[H⁺] = √(1.8 × 10⁻⁵ × 0.100) = 1.34 × 10⁻³ M, so pH = 2.87.'),
+   Q('At 12.50 mL, halfway to equivalence, the pH equals:','pKa, 4.74',['7.00','2.87','8.72'],'Half the acid has become acetate, so [A⁻] = [HA] and pH = pKa = −log(1.8 × 10⁻⁵) = 4.74.'),
+   Q('The pH at equivalence is 8.72. Why is it above 7?','Acetate is a weak base and makes some OH⁻',['Too much base was added','Acetic acid is a strong acid','Water is basic'],'At equivalence the flask holds 0.0500 M acetate, and Kb = Kw ÷ Ka = 5.6 × 10⁻¹⁰.'),
+   Q('Which indicator suits this titration best?','Phenolphthalein, pH 8.2 to 10',['Methyl orange, pH 3.1 to 4.4','Methyl red, pH 4.4 to 6.2','Bromocresol green, pH 3.8 to 5.4'],'Pick an indicator that changes color near the equivalence pH, 8.72.')]),
+  MC('Buffers and solubility.',[
+   Q('A buffer is 0.20 M acetic acid and 0.40 M acetate (pKa 4.74). Its pH is:','5.04',['4.44','4.74','9.26'],'pH = 4.74 + log(0.40 ÷ 0.20) = 4.74 + 0.30 = 5.04.'),
+   Q('Ksp of AgCl is 1.8 × 10⁻¹⁰. What is its molar solubility?','1.3 × 10⁻⁵ M',['1.8 × 10⁻¹⁰ M','3.2 × 10⁻²⁰ M','9.0 × 10⁻¹¹ M'],'Ksp = s², so s = √(1.8 × 10⁻¹⁰) = 1.3 × 10⁻⁵ M.')])]},
+sky:{title:'Organic and Polymer Chemistry',topic:'col_org',chal:'Polymer Reactor Lab',
+ lesson:['At last, the top of the Archive Tower. Carbon builds most of the molecules of life and industry, so our final subject is organic and polymer chemistry.',
+ 'Carbon makes four bonds and links into chains and rings. Isomers have the same formula but different structures, like butane and isobutane.',
+ 'Functional groups decide how a molecule reacts: alcohols have OH, carboxylic acids COOH, amines NH₂, and alkenes a carbon-carbon double bond. Esters and amides join two pieces together.',
+ 'Four reaction types to know: addition across a double bond, substitution of one group for another, elimination that makes a double bond, and condensation that joins two molecules and releases water.',
+ 'Polymers are giant chains of repeat units. Chain-growth polymers, like polyethylene, grow by initiation, propagation and termination, often with radicals. Step-growth polymers, like nylon and polyester, build up by condensation between two functional groups.',
+ 'Chains come in many lengths, so we use averages: the number-average and weight-average molar masses, and dispersity, their ratio. For step growth, the Carothers equation says the degree of polymerization is 1 ÷ (1 − p), so long chains need very high conversion.',
+ 'Structure sets properties. Unbranched chains pack into crystals, so HDPE is stiffer than LDPE. Cross-links make thermosets, which do not melt. Run my Polymer Reactor Lab.'],
+ recap:['Isomers: same formula, different structure.','Groups: alcohol OH, carboxylic acid COOH, amine NH₂, ester COO, amide CONH, alkene C=C.','Reactions: addition, substitution, elimination, condensation.','Chain growth: initiation, propagation, termination. Step growth: condensation, often losing water.','Mn and Mw; dispersity = Mw ÷ Mn. Carothers: DP = 1 ÷ (1 − p). Cross-linked thermosets do not melt.'],
+ lab:()=>[WG.poly(POLY.chain),WG.poly(POLY.step),
+  MC('Functional groups and reactions.',[
+   Q('Which functional group is in CH₃CH₂OH?','Alcohol',['Ether','Ketone','Carboxylic acid'],'The OH group on a carbon chain makes ethanol an alcohol.'),
+   Q('CH₃COOCH₂CH₃ is an:','Ester',['Ether','Aldehyde','Amide'],'A COO link between two carbon pieces is an ester. This one is ethyl acetate.'),
+   Q('Ethylene plus Br₂ gives 1,2-dibromoethane. What kind of reaction is this?','Addition',['Substitution','Elimination','Condensation'],'The two bromine atoms add across the C=C double bond, which becomes a single bond.'),
+   Q('CH₃CH₂Br + OH⁻ → CH₃CH₂OH + Br⁻ is:','Substitution',['Addition','Elimination','Polymerization'],'The OH⁻ swaps in for the bromide.')]),
+  MC('Polymer numbers and properties.',[
+   Q('Polyethylene chains have a degree of polymerization of 1000 (repeat unit C₂H₄, 28.05 g/mol). The molar mass of a chain is:','28,050 g/mol',['28.05 g/mol','1028 g/mol','2,805,000 g/mol'],'Molar mass = DP × repeat unit mass = 1000 × 28.05 = 28,050 g/mol.'),
+   Q('A step-growth reaction reaches p = 0.99. By the Carothers equation, the degree of polymerization is:','100',['99','10','1000'],'DP = 1 ÷ (1 − 0.99) = 100. Even 99% conversion gives fairly short chains.'),
+   Q('A sample has Mw = 150,000 and Mn = 100,000 g/mol. Its dispersity is:','1.5',['0.67','50,000','250,000'],'Dispersity = Mw ÷ Mn = 1.5. A value of 1 would mean every chain is the same length.'),
+   Q('Why is HDPE stiffer and denser than LDPE?','Its chains are unbranched, so they pack into crystals',['Its chains are shorter','It is cross-linked into one network','It is made from a different monomer'],'Both are polyethylene. Branches in LDPE keep the chains from packing tightly.'),
+   Q('Which of these is a thermoset?','Epoxy',['Polyethylene','Nylon-6,6','Polystyrene'],'Epoxy cures into a cross-linked network that chars instead of melting. The others are thermoplastics.')])]}},
+qb:{
+col_atom:[
+{q:'Nitrogen’s first ionization energy is higher than oxygen’s. Why?',a:'Oxygen’s fourth 2p electron is paired, and the pair repel',w:['Oxygen has fewer protons','Nitrogen is larger','Nitrogen has a full 2p subshell'],why:'Removing the paired electron relieves the repulsion, so it takes a little less energy.'},
+{q:'Na⁺, F⁻, Mg²⁺ and Ne all have 10 electrons. Which is largest?',a:'F⁻',w:['Na⁺','Mg²⁺','Ne'],why:'Same electrons, fewest protons. F⁻ has only 9 protons, so it holds its electrons most loosely.'},
+{q:'Sodium’s second ionization energy is far bigger than its first because:',a:'The second electron comes from the filled 2p core',w:['Na⁺ is larger than Na','The first electron is a proton','Sodium is a gas'],why:'The core electrons are closer and far less shielded.'},
+{q:'Coulomb’s law says the attraction between two ions grows with:',a:'Larger charges and a smaller distance',w:['Smaller charges and a larger distance','Larger masses','Higher temperature'],why:'F is proportional to q₁q₂ ÷ r².'},
+{q:'What is the electron configuration of chromium (24 electrons)?',a:'[Ar] 4s¹ 3d⁵',w:['[Ar] 4s² 3d⁴','[Ar] 3d⁶','[Ar] 4s² 4p⁴'],why:'A half-filled 3d subshell is extra stable, so chromium is an exception.'},
+{q:'What is the mass of 3.01 × 10²³ carbon atoms?',a:'6.01 g',w:['12.0 g','3.01 g','24.0 g'],why:'That is 0.500 mol, and 0.500 × 12.01 = 6.01 g.'},
+{q:'A compound is 75.0% C and 25.0% H by mass. Its empirical formula is:',a:'CH₄',w:['CH₃','C₃H','C₂H₆'],why:'In 100 g: 6.24 mol C and 24.8 mol H, a 1 to 4 ratio.'},
+{q:'In a PES spectrum, the height of a peak tells you:',a:'How many electrons are in that subshell',w:['The energy of the electrons','The atomic mass','The number of neutrons'],why:'The position gives the binding energy, and the height counts electrons.'}],
+col_bond:[
+{q:'What is the hybridization of sulfur in SF₆?',a:'sp³d²',w:['sp³','sp³d','sp²'],why:'Six electron domains need six hybrid orbitals.'},
+{q:'What is the molecular shape of XeF₄?',a:'Square planar',w:['Tetrahedral','Seesaw','Octahedral'],why:'Six domains with two lone pairs opposite each other.'},
+{q:'How many sigma and pi bonds are in CO₂?',a:'2 sigma and 2 pi',w:['2 sigma and 0 pi','4 sigma','1 sigma and 3 pi'],why:'Each C=O double bond is one sigma plus one pi.'},
+{q:'Between neutral molecules of similar size, which force is strongest?',a:'Hydrogen bonding',w:['London dispersion','Dipole-induced dipole','Gravity'],why:'H bonded to N, O or F gives a very strong dipole attraction.'},
+{q:'Which molecule is nonpolar even though its bonds are polar?',a:'CCl₄',w:['CH₂Cl₂','NH₃','H₂O'],why:'The four C–Cl dipoles point to the corners of a tetrahedron and cancel.'},
+{q:'Which is a network covalent solid?',a:'Quartz, SiO₂',w:['Table salt, NaCl','Iron, Fe','Dry ice, CO₂'],why:'Every atom is covalently bonded into one giant network, so it melts very high.'},
+{q:'Why does NaCl conduct electricity when melted but not as a solid?',a:'Its ions can move only in the liquid',w:['Melting makes free electrons','Solid NaCl has no ions','Heat turns it into a metal'],why:'Charge needs mobile carriers. In the solid, ions are locked in the lattice.'},
+{q:'Formal charge = valence electrons − lone pair electrons − half the bonding electrons. For the central O in ozone:',a:'+1',w:['0','−1','+2'],why:'The central O has 6 − 2 − 3 = +1.'}],
+col_soln:[
+{q:'Which is a redox reaction?',a:'Zn + Cu²⁺ → Zn²⁺ + Cu',w:['HCl + NaOH → NaCl + H₂O','AgNO₃ + NaCl → AgCl + NaNO₃','CaCO₃ → CaO + CO₂'],why:'Zinc goes from 0 to +2 and copper from +2 to 0. The others change no oxidation numbers.'},
+{q:'What is the oxidation number of Mn in KMnO₄?',a:'+7',w:['+2','+4','−1'],why:'K is +1 and four O are −8, so Mn must be +7 for a neutral compound.'},
+{q:'Beer’s law, A = εbc, says absorbance is proportional to:',a:'Concentration',w:['Temperature','The square of concentration','1 ÷ concentration'],why:'Double the concentration, double the absorbance.'},
+{q:'What is the net ionic equation for HCl(aq) + NaOH(aq)?',a:'H⁺ + OH⁻ → H₂O',w:['Na⁺ + Cl⁻ → NaCl','HCl + NaOH → NaCl + H₂O','H₂ + O₂ → H₂O'],why:'Na⁺ and Cl⁻ are spectators.'},
+{q:'Which technique separates the dyes in ink by how strongly they stick to paper?',a:'Chromatography',w:['Distillation','Filtration','Titration'],why:'Dyes that stick less travel farther with the solvent.'},
+{q:'Which salt is insoluble in water?',a:'BaSO₄',w:['NaNO₃','KCl','NH₄Cl'],why:'Nitrates and the alkali metal and ammonium salts are soluble. Barium sulfate is not.'},
+{q:'How many grams of NaOH (40.00 g/mol) make 250.0 mL of 0.200 M solution?',a:'2.00 g',w:['8.00 g','0.0500 g','50.0 g'],why:'0.200 × 0.2500 L = 0.0500 mol, and 0.0500 × 40.00 = 2.00 g.'},
+{q:'A gas has a density of 1.25 g/L at STP. Its molar mass is about:',a:'28.0 g/mol',w:['17.9 g/mol','1.25 g/mol','56.0 g/mol'],why:'Molar mass = density × 22.4 L/mol = 28.0 g/mol, like N₂.'}],
+col_kin:[
+{q:'For a first-order reaction, the half-life:',a:'Does not depend on the starting concentration',w:['Doubles when the concentration doubles','Gets longer as the reaction goes on','Is always 1 minute'],why:'t½ = 0.693/k has no concentration in it.'},
+{q:'A reaction is second order in A. Which plot is a straight line?',a:'1/[A] against time',w:['[A] against time','ln[A] against time','[A]² against time'],why:'Second order: 1/[A] = kt + 1/[A]₀.'},
+{q:'What are the units of k for a first-order reaction?',a:'s⁻¹',w:['M s⁻¹','M⁻¹ s⁻¹','M⁻² s⁻¹'],why:'Rate in M/s divided by [A] in M leaves per second.'},
+{q:'An intermediate in a mechanism is:',a:'Made in one step and used up in a later one',w:['Present at the start and the end','The same as the activated complex','Always the slowest species'],why:'A catalyst is the opposite: used, then given back.'},
+{q:'Arrhenius: k = A e^(−Ea/RT). Raising Ea makes k:',a:'Smaller',w:['Larger','Unchanged','Negative'],why:'A bigger energy hill means fewer collisions get over it.'},
+{q:'Rate = k[A][B]. Doubling [A] and tripling [B] multiplies the rate by:',a:'6',w:['5','9','12'],why:'2 × 3 = 6.'},
+{q:'C-14 has a half-life of 5730 years. A bone has 25% of its original C-14. Its age is about:',a:'11,460 years',w:['5730 years','17,190 years','2865 years'],why:'25% is 2 half-lives: 2 × 5730 = 11,460 years.'},
+{q:'A catalyst changes which of these?',a:'The mechanism and the activation energy',w:['ΔH of the reaction','The equilibrium constant','Which products form'],why:'It speeds up both directions equally, so K and ΔH stay the same.'}],
+col_thermo:[
+{q:'Which process increases entropy?',a:'Ice melting',w:['Water freezing','Steam condensing','2 H₂(g) + O₂(g) → 2 H₂O(l)'],why:'A solid turning into a liquid spreads out matter and energy.'},
+{q:'A reaction with negative ΔH and positive ΔS is:',a:'Favorable at all temperatures',w:['Never favorable','Favorable only at high T','Favorable only at low T'],why:'ΔG = ΔH − TΔS is negative at every temperature.'},
+{q:'ΔG° = −RT ln K. If ΔG° is negative, K is:',a:'Greater than 1',w:['Less than 1','Equal to 1','Negative'],why:'Negative ΔG° makes ln K positive.'},
+{q:'ΔHf°: CO₂ −393.5, H₂O(l) −285.8, CH₄ −74.8 kJ/mol. ΔH° for CH₄ + 2 O₂ → CO₂ + 2 H₂O(l) is:',a:'−890.3 kJ',w:['−604.5 kJ','−1039.9 kJ','+890.3 kJ'],why:'Products − reactants: (−393.5 + 2 × −285.8) − (−74.8) = −890.3 kJ.'},
+{q:'In an electrolytic cell, the anode is:',a:'Where oxidation happens, joined to the + terminal',w:['Where reduction happens','Always made of copper','Where metal is plated'],why:'Oxidation is always at the anode, in any kind of cell.'},
+{q:'How much charge is one mole of electrons?',a:'96,485 C',w:['6.022 × 10²³ C','1 C','8.314 C'],why:'That is the Faraday constant.'},
+{q:'Why is breaking a bond always endothermic?',a:'Energy must be added to pull bonded atoms apart',w:['Bonds store heat that is released','Atoms want to be apart','It depends on the temperature'],why:'Bond making releases energy, and bond breaking takes it in.'},
+{q:'A cell has E° = +0.46 V with 2 electrons moved. ΔG° is about:',a:'−88.8 kJ',w:['+88.8 kJ','−44.4 kJ','−0.0888 kJ'],why:'ΔG° = −(2)(96,485)(0.46) = −88,800 J.'}],
+col_eq:[
+{q:'For A ⇌ B, K = 4.0. A mixture has Q = 0.5. The reaction:',a:'Runs forward, toward B',w:['Runs in reverse','Is at equilibrium','Stops'],why:'Q is smaller than K, so the reaction makes more product.'},
+{q:'For N₂O₄(g) ⇌ 2 NO₂(g), Kp = Kc × (RT) raised to Δn. What is Δn?',a:'1',w:['2','−1','0'],why:'2 moles of gas made from 1: Δn = 2 − 1 = 1.'},
+{q:'Adding NaCl to a saturated AgCl solution:',a:'Lowers the solubility of AgCl',w:['Raises its solubility','Has no effect','Changes Ksp'],why:'The common ion, Cl⁻, pushes the equilibrium back toward solid AgCl.'},
+{q:'What is the pH of 0.050 M NaOH?',a:'12.70',w:['1.30','12.00','13.30'],why:'pOH = −log(0.050) = 1.30, so pH = 14.00 − 1.30 = 12.70.'},
+{q:'Which acid is strongest?',a:'HClO₄',w:['HClO','HClO₂','HClO₃'],why:'More oxygen atoms pull electron density away and stabilize the anion.'},
+{q:'For a conjugate acid-base pair, Ka × Kb equals:',a:'Kw = 1.0 × 10⁻¹⁴',w:['1','Ka squared','14'],why:'That is why strong acids have very weak conjugate bases.'},
+{q:'Which pair makes the best buffer at pH 9.25?',a:'NH₃ and NH₄Cl, pKa 9.25',w:['Acetic acid and sodium acetate, pKa 4.74','HCl and NaCl','Carbonic acid and bicarbonate, pKa 6.35'],why:'Choose a weak acid with pKa near the target pH.'},
+{q:'At the half-equivalence point of a weak acid titration:',a:'pH = pKa',w:['pH = 7','pH = 14 − pKa','pH = 0'],why:'[A⁻] = [HA], so the log term in Henderson-Hasselbalch is zero.'}],
+col_org:[
+{q:'How many structural isomers have the formula C₄H₁₀?',a:'2',w:['1','3','4'],why:'Butane and isobutane (2-methylpropane).'},
+{q:'Which group makes a molecule an amine?',a:'NH₂',w:['OH','COOH','CHO'],why:'Amines are nitrogen bonded to carbon, like methylamine, CH₃NH₂.'},
+{q:'Nylon and proteins both contain which linkage?',a:'Amide',w:['Ester','Ether','Glycosidic'],why:'The CONH amide bond is the peptide bond in proteins.'},
+{q:'Polystyrene forms by which mechanism?',a:'Chain-growth (addition) polymerization',w:['Step-growth (condensation)','Nuclear fission','Hydrolysis'],why:'Styrene’s C=C opens up and links, with no small molecule lost.'},
+{q:'PET polyester forms from a diol and a diacid, releasing water. This is:',a:'Step-growth (condensation) polymerization',w:['Radical chain growth','Addition with no by-product','Elimination only'],why:'Each ester bond forms with the loss of one water molecule.'},
+{q:'Above its glass transition temperature, an amorphous polymer becomes:',a:'Soft and rubbery instead of hard and glassy',w:['Crystalline','A gas','Cross-linked'],why:'The chains gain enough energy to slide and wiggle past each other.'},
+{q:'As polymer chains get longer, strength and melting point:',a:'Rise, then level off',w:['Fall steadily','Stay exactly the same','Drop to zero'],why:'Longer chains tangle more, until the effect saturates at high molar mass.'},
+{q:'Which has the higher boiling point?',a:'Ethanol, CH₃CH₂OH',w:['Dimethyl ether, CH₃OCH₃','Ethane, CH₃CH₃','Methane, CH₄'],why:'Same formula as dimethyl ether, but ethanol can hydrogen bond.'}]}};
+// polymer reactor recipes
+const POLY={
+chain:{t:'Make polyethylene by radical chain growth.',s:'Initiate first, add ethylene units, then terminate.',auto:[0,1,1,1,1,2],btns:[
+ {l:'Initiate',f:s=>s.stage!==0?{err:'The chain already has a radical end. Add monomer or terminate it.'}:{chain:['R','•'],stage:1,msg:'Initiation: a peroxide splits into radicals, R•, and one attacks an ethylene molecule.'}},
+ {l:'Add CH₂=CH₂',f:s=>s.stage===0?{err:'Nothing can start the chain yet. Initiate first.'}:s.stage===2?{err:'This chain has ended.'}:{chain:[...s.chain.slice(0,-1),'CH₂–CH₂','•'],msg:'Propagation: the radical opens a C=C double bond and adds one more unit.'}},
+ {l:'Terminate',f:s=>s.stage!==1?{err:s.stage===0?'There is no chain to end yet.':'This chain has already ended.'}:s.chain.length<6?{err:'Let it grow first: add at least 4 units.'}:{chain:[...s.chain.slice(0,-1),'R'],stage:2,done:1,msg:'Termination: two radicals meet and pair up. Real chains grow thousands of units long before this happens.'}}]},
+step:{t:'Make nylon-6,6 by step growth.',s:'Join a diamine and a diacid in turn. Each new amide bond releases one water molecule.',step:1,auto:[0,1,0,1,0,1],btns:[
+ {l:'Add diamine',f:s=>s.stage===1?{err:'Two amine ends cannot react with each other. Add a diacid.'}:{chain:[...s.chain,'NH(CH₂)₆NH'],stage:1,water:s.chain.length?s.water+1:0,msg:s.chain.length?'An amide bond forms, and one H₂O is released.':'Hexamethylenediamine goes in.',done:s.chain.length>=5}},
+ {l:'Add diacid',f:s=>s.stage===2||!s.chain.length?{err:s.chain.length?'Two acid ends cannot react with each other. Add a diamine.':'Start with the diamine.'}:{chain:[...s.chain,'CO(CH₂)₄CO'],stage:2,water:s.water+1,msg:'An amide bond forms, and one H₂O is released.',done:s.chain.length>=5}}]}};
+POLY.step.btns.forEach(b=>{const f=b.f;b.f=s=>{const r=f(s);if(r.done)r.msg='Each amide bond formed with the loss of a water molecule. That is condensation, or step-growth, polymerization.';return r}});
+
 // ===== Satchel, ending, input, loop, boot =====
 function openSatchel(tab){
  tab=tab||'quests';
@@ -1505,13 +2141,15 @@ function showTab(t){
    <button class="btn alt wide" id="ovoi">Voices: ${onoff('voice')}</button>${AU.canSpeak?'':'<p class="note">This device or browser cannot read aloud, so voices are off.</p>'}
    <button class="btn alt wide" id="osnd">Sound effects: ${S.sound?'on':'off'}</button>
    <button class="btn alt wide" id="ohelp">How to play</button>
+   <button class="btn alt wide" id="olvl">Level: ${LVNAME[LEVEL]}. Change level</button>
    <button class="btn alt wide" id="onew">Start over</button><div id="oconf"></div></div>
-   <p class="note" style="margin-top:12px">Your quest saves by itself on this device.</p>`;
+   <p class="note" style="margin-top:12px">Your quest saves by itself on this device. Each level keeps its own save.</p>`;
   $('#osnd').onclick=()=>{S.sound=!S.sound;save();$('#osnd').textContent=`Sound effects: ${S.sound?'on':'off'}`;snd('good');updAud()};
   $('#omus').onclick=()=>{AU.unlock();S.music=S.music===false;save();AU.musicLevel();$('#omus').textContent=`Music: ${onoff('music')}`;updAud()};
   $('#ovoi').onclick=()=>{AU.unlock();S.voice=S.voice===false;save();if(!S.voice)AU.hush();else AU.speak('quiz','Voices are on.','replace');$('#ovoi').textContent=`Voices: ${onoff('voice')}`;updAud()};
   $('#ohelp').onclick=()=>{closeModal();say(helpPages())};
-  $('#onew').onclick=()=>{$('#oconf').innerHTML='<div class="fb bad">This erases your keystones, shards and level.</div><button class="btn wide" id="oyes" style="background:var(--bad)">Yes, start over</button>';
+  $('#olvl').onclick=()=>{save();closeModal();toTitle()};
+  $('#onew').onclick=()=>{$('#oconf').innerHTML=`<div class="fb bad">This erases your ${LVNAME[LEVEL].toLowerCase()} keystones, shards and level. Your other levels stay as they are.</div>`+'<button class="btn wide" id="oyes" style="background:var(--bad)">Yes, start over</button>';
    $('#oyes').onclick=()=>{try{localStorage.removeItem(SAVEKEY)}catch(e){}closeModal();newGame()}};
  }
 }
@@ -1524,7 +2162,7 @@ function winGame(){
  const n=Object.keys(S.shards).length;
  say([who('boss','The Muddle','No! No, no! Everything is so… clear. Bah! I’m fizzling out!'),
   flick('You did it! The seven Keystones are glowing on the Great Table again!'),
-  who('tock','Archivist Tock','The Vale is in order. Atoms, the table, states of matter, bonds, reactions, acids and bases, and the mole. That is real high school chemistry, Keeper.')],
+  who('tock','Archivist Tock',LEVEL==='gs'?'The Vale is in order. Atoms, the table, states of matter, bonds, reactions, acids and bases, and the mole. That is real high school chemistry, Keeper.':LVDATA[LEVEL].ending)],
   ()=>{openModal('The Vale is saved!','Victory',`<div class="end"><svg viewBox="0 0 200 120" style="width:220px;max-width:70%">${ORDER.map((z,i)=>{const a=Math.PI+i/6*Math.PI;return `<circle cx="${100+Math.cos(a)*70}" cy="${105+Math.sin(a)*70}" r="13" fill="${ZD[z].key}" stroke="#fff" stroke-width="3"/>`}).join('')}<text x="100" y="104" text-anchor="middle" font-size="34" font-weight="900" fill="#103b3c">7/7</text></svg>
    <div class="big2">Level ${lvl()}</div><p>You restored the Great Table of Elements and beat the Muddle.</p><p><b>${n} of 21</b> element shards found.${n<21?' The rest are still hidden around the Vale.':' You found every one!'}</p>
    <button class="btn wide" id="kex">Keep exploring</button></div>`,'#c79a2a',false);
@@ -1578,15 +2216,30 @@ function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;place
  else banner(ZD[zoneAt(P.x,P.y)].name,'Welcome back, Keeper');
 }
 function newGame(){S=fresh();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
-function start(hot){
- const sv=hot&&hot.S&&hot.S.v===1?hot.S:loadSave();
- resize();requestAnimationFrame(loop);
- S=sv||fresh();
- if(sv){$('#bcont').hidden=false;$('#bnew').classList.add('alt')}
+const LVINFO={gs:['Grade school','Ages 8 to 13. Atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole.'],
+ hs:['High school','A full year of general chemistry, with a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.'],
+ col:['College','The whole AP Chemistry course at full depth, plus intro organic and polymer chemistry. Built to get you ready for a 5.']};
+function lvProgress(L){try{const o=JSON.parse(localStorage.getItem(LVKEY[L])||'null');if(o&&o.v===1)return o.won?'Finished':`${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}catch(e){}return ''}
+function pickScreen(){
+ $('#tsub').textContent='Choose your level. Each level keeps its own save.';
+ $('#tbx').innerHTML=['gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='gs'?'':' alt'} lvb" id="l${L}"><b>${LVINFO[L][0]}</b>${p?` <small>(${p})</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
+ for(const L of ['gs','hs','col'])$('#l'+L).onclick=()=>{snd('pick');levelScreen(L)};
+}
+function levelScreen(L){
+ useLevel(L);const sv=loadSave();S=sv||fresh();
+ $('#tsub').textContent=LVINFO[L][0]+': '+LVINFO[L][1];
+ $('#tbx').innerHTML=`${sv?'<button class="btn" id="bcont">Continue your quest</button>':''}<button class="btn${sv?' alt':''}" id="bnew">Start a new quest</button><button class="btn alt" id="bback">Choose another level</button>`;
  let armed=false;
- $('#bcont').onclick=()=>{snd('good');begin()};
- $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase your save and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
- if(hot&&hot.started&&sv)begin();
+ if(sv)$('#bcont').onclick=()=>{snd('good');begin()};
+ $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase this level’s save and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
+ $('#bback').onclick=pickScreen;
+}
+function toTitle(){AU.hush();started=false;path=[];pending=null;held=[];$('#hud').classList.remove('on');$('#goal').classList.remove('on');$('#dlg').hidden=true;$('#title').hidden=false;pickScreen()}
+function start(hot){
+ const hs=hot&&hot.S&&hot.S.v===1?hot.S:null;
+ resize();requestAnimationFrame(loop);
+ useLevel(hs&&hs.lvl||'gs');S=hs||fresh();
+ if(hs&&hot.started){begin()}else pickScreen();
  setTimeout(resize,200);
 }
 window.claude?.hot?.snapshot?.(()=>({S:S&&started?(save(),S):null,started}));

@@ -36,13 +36,15 @@ function showTab(t){
    <button class="btn alt wide" id="ovoi">Voices: ${onoff('voice')}</button>${AU.canSpeak?'':'<p class="note">This device or browser cannot read aloud, so voices are off.</p>'}
    <button class="btn alt wide" id="osnd">Sound effects: ${S.sound?'on':'off'}</button>
    <button class="btn alt wide" id="ohelp">How to play</button>
+   <button class="btn alt wide" id="olvl">Level: ${LVNAME[LEVEL]}. Change level</button>
    <button class="btn alt wide" id="onew">Start over</button><div id="oconf"></div></div>
-   <p class="note" style="margin-top:12px">Your quest saves by itself on this device.</p>`;
+   <p class="note" style="margin-top:12px">Your quest saves by itself on this device. Each level keeps its own save.</p>`;
   $('#osnd').onclick=()=>{S.sound=!S.sound;save();$('#osnd').textContent=`Sound effects: ${S.sound?'on':'off'}`;snd('good');updAud()};
   $('#omus').onclick=()=>{AU.unlock();S.music=S.music===false;save();AU.musicLevel();$('#omus').textContent=`Music: ${onoff('music')}`;updAud()};
   $('#ovoi').onclick=()=>{AU.unlock();S.voice=S.voice===false;save();if(!S.voice)AU.hush();else AU.speak('quiz','Voices are on.','replace');$('#ovoi').textContent=`Voices: ${onoff('voice')}`;updAud()};
   $('#ohelp').onclick=()=>{closeModal();say(helpPages())};
-  $('#onew').onclick=()=>{$('#oconf').innerHTML='<div class="fb bad">This erases your keystones, shards and level.</div><button class="btn wide" id="oyes" style="background:var(--bad)">Yes, start over</button>';
+  $('#olvl').onclick=()=>{save();closeModal();toTitle()};
+  $('#onew').onclick=()=>{$('#oconf').innerHTML=`<div class="fb bad">This erases your ${LVNAME[LEVEL].toLowerCase()} keystones, shards and level. Your other levels stay as they are.</div>`+'<button class="btn wide" id="oyes" style="background:var(--bad)">Yes, start over</button>';
    $('#oyes').onclick=()=>{try{localStorage.removeItem(SAVEKEY)}catch(e){}closeModal();newGame()}};
  }
 }
@@ -55,7 +57,7 @@ function winGame(){
  const n=Object.keys(S.shards).length;
  say([who('boss','The Muddle','No! No, no! Everything is so… clear. Bah! I’m fizzling out!'),
   flick('You did it! The seven Keystones are glowing on the Great Table again!'),
-  who('tock','Archivist Tock','The Vale is in order. Atoms, the table, states of matter, bonds, reactions, acids and bases, and the mole. That is real high school chemistry, Keeper.')],
+  who('tock','Archivist Tock',LEVEL==='gs'?'The Vale is in order. Atoms, the table, states of matter, bonds, reactions, acids and bases, and the mole. That is real high school chemistry, Keeper.':LVDATA[LEVEL].ending)],
   ()=>{openModal('The Vale is saved!','Victory',`<div class="end"><svg viewBox="0 0 200 120" style="width:220px;max-width:70%">${ORDER.map((z,i)=>{const a=Math.PI+i/6*Math.PI;return `<circle cx="${100+Math.cos(a)*70}" cy="${105+Math.sin(a)*70}" r="13" fill="${ZD[z].key}" stroke="#fff" stroke-width="3"/>`}).join('')}<text x="100" y="104" text-anchor="middle" font-size="34" font-weight="900" fill="#103b3c">7/7</text></svg>
    <div class="big2">Level ${lvl()}</div><p>You restored the Great Table of Elements and beat the Muddle.</p><p><b>${n} of 21</b> element shards found.${n<21?' The rest are still hidden around the Vale.':' You found every one!'}</p>
    <button class="btn wide" id="kex">Keep exploring</button></div>`,'#c79a2a',false);
@@ -109,15 +111,30 @@ function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;place
  else banner(ZD[zoneAt(P.x,P.y)].name,'Welcome back, Keeper');
 }
 function newGame(){S=fresh();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
-function start(hot){
- const sv=hot&&hot.S&&hot.S.v===1?hot.S:loadSave();
- resize();requestAnimationFrame(loop);
- S=sv||fresh();
- if(sv){$('#bcont').hidden=false;$('#bnew').classList.add('alt')}
+const LVINFO={gs:['Grade school','Ages 8 to 13. Atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole.'],
+ hs:['High school','A full year of general chemistry, with a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.'],
+ col:['College','The whole AP Chemistry course at full depth, plus intro organic and polymer chemistry. Built to get you ready for a 5.']};
+function lvProgress(L){try{const o=JSON.parse(localStorage.getItem(LVKEY[L])||'null');if(o&&o.v===1)return o.won?'Finished':`${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}catch(e){}return ''}
+function pickScreen(){
+ $('#tsub').textContent='Choose your level. Each level keeps its own save.';
+ $('#tbx').innerHTML=['gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='gs'?'':' alt'} lvb" id="l${L}"><b>${LVINFO[L][0]}</b>${p?` <small>(${p})</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
+ for(const L of ['gs','hs','col'])$('#l'+L).onclick=()=>{snd('pick');levelScreen(L)};
+}
+function levelScreen(L){
+ useLevel(L);const sv=loadSave();S=sv||fresh();
+ $('#tsub').textContent=LVINFO[L][0]+': '+LVINFO[L][1];
+ $('#tbx').innerHTML=`${sv?'<button class="btn" id="bcont">Continue your quest</button>':''}<button class="btn${sv?' alt':''}" id="bnew">Start a new quest</button><button class="btn alt" id="bback">Choose another level</button>`;
  let armed=false;
- $('#bcont').onclick=()=>{snd('good');begin()};
- $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase your save and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
- if(hot&&hot.started&&sv)begin();
+ if(sv)$('#bcont').onclick=()=>{snd('good');begin()};
+ $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase this level’s save and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
+ $('#bback').onclick=pickScreen;
+}
+function toTitle(){AU.hush();started=false;path=[];pending=null;held=[];$('#hud').classList.remove('on');$('#goal').classList.remove('on');$('#dlg').hidden=true;$('#title').hidden=false;pickScreen()}
+function start(hot){
+ const hs=hot&&hot.S&&hot.S.v===1?hot.S:null;
+ resize();requestAnimationFrame(loop);
+ useLevel(hs&&hs.lvl||'gs');S=hs||fresh();
+ if(hs&&hot.started){begin()}else pickScreen();
  setTimeout(resize,200);
 }
 window.claude?.hot?.snapshot?.(()=>({S:S&&started?(save(),S):null,started}));

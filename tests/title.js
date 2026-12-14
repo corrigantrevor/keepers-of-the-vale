@@ -3,7 +3,7 @@ process.env.STUBS='1';
 const {win,R,errs}=require('./run.js');const $=s=>win.document.querySelector(s);
 const tick=n=>{for(let i=0;i<n;i++)R('typeof loop==="function"&&0')};
 setTimeout(()=>{
- console.log('continue shown',!$('#bcont').hidden);
+ console.log('picker:',$('#tbx').textContent.replace(/\s+/g,' '));$('#lgs').click();console.log('continue shown',!!$('#bcont'));
  $('#bnew').click();console.log('first tap text:',$('#bnew').textContent);$('#bnew').click();
  const sv=JSON.parse(win.localStorage.getItem('keepers-vale-v1'));
  console.log('pos',R('[P.x,P.y]'),'START',R('START'),'saved',[sv.x,sv.y],'won',sv.won,'done',JSON.stringify(sv.done),'xp',sv.xp);

@@ -141,6 +141,8 @@ svg.big{width:100%;max-width:300px;display:block;margin:0 auto}
 #title p{margin:0 0 14px;font-weight:700;font-size:17px;color:#e9f3ef}
 #title .tb{display:grid;gap:10px}
 #title .note{color:#bcd7d1}
+.lvb{display:block;text-align:left;line-height:1.25}.lvb small{font-weight:700;opacity:.85}.lvb .lvd{display:block;font-size:13px;margin-top:3px}
+.dt{border-collapse:collapse;margin:6px auto;font-size:13px;text-align:center}.dt td,.dt th{border:1px solid var(--line);padding:3px 6px}
 .end{text-align:center}
 .end .big2{color:var(--teal)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -166,11 +168,8 @@ svg.big{width:100%;max-width:300px;display:block;margin:0 auto}
    <div class="tc">
     <h1>Keepers of the Vale</h1>
     <p>The Great Table of Elements is shattered. Learn real chemistry from the masters of seven lands, win back the Keystones, and outsmart the Muddle.</p>
-    <div class="tb">
-     <button class="btn" id="bcont" hidden>Continue your quest</button>
-     <button class="btn" id="bnew">Start a new quest</button>
-     <span class="note">Ages 8 to 14. Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>
-    </div>
+    <p id="tsub" style="font-size:15px"></p>
+    <div class="tb" id="tbx"></div>
    </div>
   </div>
  </main>

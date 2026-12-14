@@ -1,10 +1,10 @@
 // Random play of each puzzle and battle to gather the lines they speak
-process.env.STUBS='1';process.env.VOLOG=process.env.VOLOG||require('path').join(__dirname,'..','tools','lines.jsonl');
+process.env.STUBS='1';process.env.VOLOG=process.env.VOLOG||'/home/user/tts/lines.jsonl';
 const {win,R}=require('./run.js');const $=s=>win.document.querySelector(s);
 const seed=+process.env.SEED||1;let x=seed*9301+49297;const rnd=()=>(x=(x*9301+49297)%233280)/233280;
 R(`Math.random=(()=>{let s=${seed*7+3};return()=>(s=(s*16807)%2147483647)/2147483647})()`);
 const steps=+process.env.STEPS||400;
-R('S=fresh();S.intro=true;begin();DQ=null;$("#dlg").hidden=true');
+if(process.env.LV)R(`useLevel('${process.env.LV}')`);R('S=fresh();S.intro=true;begin();DQ=null;$("#dlg").hidden=true');
 const zones=R('ORDER');
 const startAt=z=>{const st=R(`(()=>{const g=ents.find(e=>e.role==='teacher'&&e.zone==='${z}');return [g.x,g.y+1]})()`);R(`P.x=P.fx=${st[0]};P.y=P.fy=${st[1]}`)};
 for(const z of zones){
