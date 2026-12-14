@@ -2,7 +2,7 @@
 
 A fantasy exploration RPG that teaches high school chemistry ideas to grade school and middle school students. The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and beats a riddle battle to open the road to the next land. In the end the Keeper restores the Table and faces the Muddle.
 
-- **Play it:** https://claude.ai/artifact/J8JcgBWEihwMPeMvatQ9yv
+- **Play it:** the Cloudflare Pages address goes here once the site is set up (see Hosting below). Preview copy: https://claude.ai/artifact/J8JcgBWEihwMPeMvatQ9yv
 - **Ages:** 8 to 14 (about grades 3 to 8). Reading is short and every line is read aloud.
 - **Devices:** iPhone and iPad (Safari), and any desktop browser. Tap to walk, or use the arrow keys.
 - **Length:** about 1 to 2 hours for a full playthrough.
@@ -102,14 +102,30 @@ Progress saves on the device. **Start over** is in Satchel > Options and on the 
 
 ## Sound and voices
 
-Every land has its own original music, made in the browser with the Web Audio API. The lines spoken by the guides, the quiz narrator and the monsters were recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open text-to-speech model (Apache 2.0). Each character has a different voice. If a recording is missing, the game falls back to the device's own speech, and prefers Premium or Enhanced voices when they are installed.
+Every land has its own original music, made in the browser with the Web Audio API. The lines spoken by the guides, the quiz narrator and the monsters are recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open text-to-speech model (Apache 2.0), and served from `public/voice/`. Each character has a different voice. Until the recordings are in, or if one is missing, the game falls back to the device's own speech, and prefers Premium or Enhanced voices when they are installed.
+
+## Hosting (Cloudflare Pages)
+
+The site is the `public/` folder. It is plain static files with no build step, and every file is kept under Cloudflare's 25 MiB limit.
+
+Cloudflare settings for this repo:
+
+| Setting | Value |
+| --- | --- |
+| Framework preset | None |
+| Build command | leave blank (or `exit 0` if the form insists) |
+| Build output directory | `public` |
+| Root directory | leave as the repository root |
+| Production branch | `main` |
+
+Every push to `main` redeploys the site within a minute or two. The repo stays private, but the `pages.dev` site can be opened by anyone who has the link.
 
 ## Building from source
 
 The game is one HTML file built from plain JavaScript parts. No libraries are needed to run it.
 
 ```
-python3 build.py        # writes index.html and game.js from shell.html and the .js parts
+python3 build.py        # writes public/index.html (and game.js for the tests) from shell.html and the .js parts
 ```
 
 | File | What it holds |
@@ -121,7 +137,7 @@ python3 build.py        # writes index.html and game.js from shell.html and the 
 | `engine.js` | Movement, dialog, saving and the world loop |
 | `minis.js` | The seven challenges and the riddle battles |
 | `menu.js` | Satchel, title screen, input and the ending |
-| `voice/` | Recorded voice clips packed per land, plus `index.json` |
+| `public/` | The website itself: `index.html`, and `voice/` with the recorded clips packed per land plus `index.json` |
 | `tools/` | Scripts that collect the spoken lines and record them |
 | `tests/` | Headless playthrough tests (Node and jsdom) |
 
