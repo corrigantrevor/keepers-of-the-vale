@@ -352,3 +352,9 @@ python3 build.py        # writes public/index.html (and game.js for the tests) f
 | `tests/` | Headless playthrough tests (Node and jsdom) |
 
 To re-record the voices after changing any text, run the line collection tests in `tests/`, then `tools/gen.py` (see the notes at the top of each file).
+
+## License
+
+The code is licensed under the [MIT License](LICENSE). The lesson and story content, the original music, the recorded voices and the art are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-CONTENT). Third-party material keeps its own license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Copyright (c) 2026 Trevor J. Corrigan.
