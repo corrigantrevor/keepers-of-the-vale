@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keepers of the Vale</title>
+<meta name="claude:search" content="Keepers of the Vale is a top-down fantasy exploration RPG that teaches high school chemistry to kids about 8 to 14. Players walk through seven lands, learn from their masters, and solve chemistry puzzles: building atoms, rebuilding the periodic table, states of matter, bonding, balancing equations, pH and moles, then answer quiz battles against goo monsters. Drawn tile art, touch and keyboard controls, progress saved in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--house:#103b3c;--house2:#0a2a2b;--panel:#fffbf2;--ink:#1d2827;--soft:#566664;--teal:#13a090;--coral:#f2603c;--line:#e6dfcc;--good:#1f9d55;--bad:#d4442e;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--house);color:var(--ink);font:16px/1.45 Nunito,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--house2);color:#f4f1e6;border-bottom:3px solid #0d4d4c}
+#zname{font-weight:900;font-size:17px;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvl{font-weight:800;font-size:14px;background:#12524f;border-radius:999px;padding:3px 10px;white-space:nowrap}
+#aud{background:#12524f;color:#f4f1e6;border:0;border-radius:12px;min-height:40px;min-width:44px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+#hud:not(.on) #aud{visibility:hidden}
+#por{cursor:pointer}
+#bag{background:#f4c542;color:#2a2105;border:0;border-radius:12px;font-weight:900;padding:0 14px;min-height:40px}
+#row2{display:flex;gap:10px;align-items:center;width:100%;justify-content:space-between}
+#hearts,#keys{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+#hearts svg{width:20px;height:18px}
+@media(max-width:420px){#hearts svg{width:16px;height:15px}#row2{gap:6px}}
+#hud:not(.on) #row2,#hud:not(.on) #lvl,#hud:not(.on) #bag,#goal:not(.on){visibility:hidden}
+.ks{width:14px;height:14px;transform:rotate(45deg);border-radius:3px;border:2px solid rgba(255,255,255,.35);background:transparent}
+.ks.on{border-color:#fff;box-shadow:0 0 8px currentColor}
+#stage{position:relative;flex:1;overflow:hidden;background:#173f2c}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#goal{position:absolute;left:10px;right:10px;top:8px;margin:auto;max-width:560px;background:rgba(10,42,43,.86);color:#fff;border:0;border-radius:12px;padding:7px 12px;font-size:14px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
+#goal b{color:#ffd24a}
+#banner{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s}
+#banner.show{opacity:1}
+#banner span{display:inline-block;font:900 clamp(26px,6vw,44px)/1.05 "Cinzel Decorative",Georgia,serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px rgba(0,0,0,.4);padding:0 16px}
+#banner small{display:block;font:800 15px Nunito,sans-serif;color:#ffe8a8;margin-top:6px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#toast{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fffbf2;color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1}
+#dlg{position:absolute;left:0;right:0;bottom:0;padding:10px max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:5}
+#dlg .box{max-width:720px;margin:0 auto;background:var(--panel);border:3px solid #2b4f4c;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;gap:12px;padding:12px;align-items:flex-start}
+#por{width:76px;height:76px;flex:none;border-radius:14px;background:#d9efe9}
+#dwho{display:block;font-weight:900;color:#0d6e64}
+#dtext{margin:2px 0 8px;font-size:17px;line-height:1.45}
+#dch{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:0;border-radius:12px;background:var(--coral);color:#fff;font-weight:900;padding:10px 18px;min-height:44px;box-shadow:0 3px 0 #b8432a}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8432a}
+.btn.alt{background:#e4f1ee;color:var(--ink);box-shadow:0 3px 0 #b9d2cc}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.5}
+#modal{position:fixed;inset:0;z-index:10;background:rgba(6,24,25,.72);display:flex;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#modal[hidden],#dlg[hidden],#title[hidden]{display:none}
+.sheet{background:var(--panel);width:100%;max-width:680px;max-height:100%;overflow:auto;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);-webkit-user-select:none;user-select:none}
+.mh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--k,#13a090);color:#fff;position:sticky;top:0;z-index:2}
+.mh div{flex:1}
+.mh small{font-weight:800;opacity:.9}
+.mh h2{margin:0;font:900 22px/1.1 "Cinzel Decorative",Georgia,serif}
+.mh .x{background:rgba(0,0,0,.22);border:0;border-radius:10px;color:#fff;font-weight:800;min-height:40px;padding:0 12px}
+.mb{padding:14px 16px 18px}
+.task{background:#eef7f4;border-radius:14px;padding:10px 12px;font-weight:800;margin-bottom:10px}
+.task small{display:block;font-weight:700;color:var(--soft)}
+.fb{min-height:24px;font-weight:800;margin:10px 0;color:var(--soft)}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.ctr{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:8px 0}
+.cnt{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 8px}
+.cnt .lab{font-weight:800;flex:1 1 auto;line-height:1.2;overflow-wrap:anywhere}
+.cnt button,.cnt b{flex:none}
+.cnt button{width:44px;height:44px;border-radius:12px;border:0;background:#e4f1ee;font-weight:900;font-size:22px}
+.cnt b{min-width:26px;text-align:center;font-size:20px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:4px;border:1px solid rgba(0,0,0,.25)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.read{display:grid;gap:4px;font-weight:700}
+.read div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read b{font-size:18px}
+svg.big{width:100%;max-width:300px;display:block;margin:0 auto}
+#bsv{max-width:340px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;text-align:left;font-weight:800;min-height:48px}
+.opt.right{border-color:var(--good);background:#e5f6ec}
+.opt.wrong{border-color:var(--bad);background:#fbe9e5}
+.q{font-size:18px;font-weight:800;margin:4px 0}
+.why{background:#fff4d6;border-radius:12px;padding:9px 12px;margin-top:10px;font-weight:700}
+.ptab{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:8px 0}
+.cell{aspect-ratio:1;border-radius:8px;border:2px dashed #c9c0a8;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(13px,3.6vw,18px);line-height:1;padding:0}
+.cell small{font-size:11px;font-weight:800;opacity:.75}
+.cell.gap{visibility:hidden}
+.cell.filled{border-style:solid;border-color:rgba(0,0,0,.15)}
+.cell.glow{border-color:#f4a52a;box-shadow:0 0 0 3px #ffd98a}
+.cell.dim{opacity:.35}
+.cards{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.card{width:54px;height:58px;border-radius:10px;border:2px solid #2b4f4c;background:#fff;font-weight:900;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.card small{font-size:12px}
+.card.sel{background:#ffe28a;transform:translateY(-3px)}
+.tally{width:100%;border-collapse:collapse;margin-top:8px;font-weight:800}
+.tally td,.tally th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+.tally td:first-child,.tally th:first-child{text-align:left}
+.pill{border-radius:999px;padding:2px 9px;font-size:13px;color:#fff;background:var(--bad);white-space:nowrap}
+.pill.ok{background:var(--good)}
+.eq{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:6px;margin:10px 0}
+.sp{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px}
+.sp .f{font-size:22px;font-weight:900}
+.sp .co{display:flex;align-items:center;gap:4px}
+.sp .co button{width:40px;height:40px;border-radius:10px;border:0;background:#e4f1ee;font-weight:900;font-size:20px}
+.sp .co b{font-size:22px;min-width:20px;text-align:center;color:var(--coral)}
+.arrow,.plus{font-size:24px;font-weight:900;padding-bottom:30px}
+.phbar{height:26px;border-radius:13px;position:relative;margin:26px 4px 6px;background:linear-gradient(90deg,#d6204e,#e0457b 21%,#a45bb5 36%,#7b5cc4 50%,#3f6fd1 57%,#2f9fa8 64%,#3cb45a 75%,#d8d23a 93%)}
+.phbar i{position:absolute;top:-24px;transform:translateX(-50%);font-style:normal;font-weight:900;background:var(--ink);color:#fff;border-radius:8px;padding:1px 7px;font-size:13px;transition:left .4s}
+.phlab{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--soft);padding:0 4px}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pond{height:120px;border-radius:50%/40%;margin:8px auto;max-width:320px;border:6px solid #6b5a3a;transition:background .5s;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:26px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.wts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wt{border:0;border-radius:14px;background:#fff;border:2px solid var(--line);min-height:56px;font-weight:900;font-size:18px;line-height:1.1}
+.wt small{display:block;font-size:12px;color:var(--soft)}
+.pan{min-height:64px;background:#f3ead2;border-radius:0 0 60px 60px;border:3px solid #a8894d;border-top:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;padding:8px;margin:0 auto 4px;max-width:360px}
+.chip{border-radius:999px;padding:3px 9px;font-weight:900;color:#fff;font-size:14px}
+.big2{font-size:28px;font-weight:900;text-align:center}
+.bt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.hp{height:14px;border-radius:7px;background:#e8e1cf;overflow:hidden;margin-top:4px}
+.hp i{display:block;height:100%;background:var(--bad);transition:width .35s}
+#bcv{width:100%;height:170px;display:block;border-radius:14px;background:#cfe7df}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tabs button{border:0;border-radius:999px;padding:8px 14px;background:#e4f1ee;font-weight:800;white-space:nowrap;min-height:40px}
+.tabs button.on{background:var(--ink);color:#fff}
+.ql{display:grid;gap:8px}
+.qi{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:9px 12px}
+.qi .ks{flex:none;border-color:rgba(0,0,0,.2)}
+.qi div{flex:1}
+.qi small{display:block;color:var(--soft);font-weight:700}
+.st{font-size:13px;font-weight:900;border-radius:999px;padding:2px 9px;background:#eee;white-space:nowrap}
+.fact{background:#fff4d6;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:700}
+.les h3{margin:14px 0 4px;font-size:17px}
+.les ul{margin:0;padding-left:20px}
+.les li{margin:3px 0}
+.note{font-size:13px;color:var(--soft);font-weight:700}
+#title{position:absolute;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;padding:16px max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(8,30,31,0) 25%,rgba(8,30,31,.85) 70%)}
+#title .tc{max-width:520px;width:100%;text-align:center;color:#fff}
+#title h1{font:900 clamp(34px,9vw,56px)/1 "Cinzel Decorative",Georgia,serif;margin:0 0 8px;text-shadow:0 4px 0 #0a2a2b,0 0 30px rgba(0,0,0,.5);color:#ffe6a3}
+#title p{margin:0 0 14px;font-weight:700;font-size:17px;color:#e9f3ef}
+#title .tb{display:grid;gap:10px}
+#title .note{color:#bcd7d1}
+.end{text-align:center}
+.end .big2{color:var(--teal)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:8px}.two svg.big{max-width:190px}.read{font-size:14px;gap:0}.read b{font-size:15px;text-align:right}.read div{padding:2px 0;gap:4px}.mb{padding:12px 12px 16px}#bsv{max-width:250px}.cnt{padding:4px 8px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="hud">
+  <span id="zname">Hearthmoor Village</span>
+  <span id="lvl">Level 1</span>
+  <button id="aud" aria-label="Turn sound off"></button>
+  <button id="bag" aria-label="Open satchel">Satchel</button>
+  <div id="row2"><span id="hearts" aria-label="Hearts"></span><span id="keys" aria-label="Keystones"></span></div>
+ </header>
+ <main id="stage">
+  <canvas id="cv" aria-label="Game world. Tap where you want to walk."></canvas>
+  <button id="goal">Goal</button>
+  <div id="banner"><span id="bantxt"></span></div>
+  <div id="toast"></div>
+  <div id="dlg" hidden><div class="box"><canvas id="por" width="152" height="152"></canvas><div style="flex:1"><b id="dwho"></b><p id="dtext"></p><div id="dch"></div></div></div></div>
+  <div id="title">
+   <div class="tc">
+    <h1>Keepers of the Vale</h1>
+    <p>The Great Table of Elements is shattered. Learn real chemistry from the masters of seven lands, win back the Keystones, and outsmart the Muddle.</p>
+    <div class="tb">
+     <button class="btn" id="bcont" hidden>Continue your quest</button>
+     <button class="btn" id="bnew">Start a new quest</button>
+     <span class="note">Ages 8 to 14. Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>
+    </div>
+   </div>
+  </div>
+ </main>
+</div>
+<div id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>

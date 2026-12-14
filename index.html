@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keepers of the Vale</title>
+<meta name="claude:search" content="Keepers of the Vale is a top-down fantasy exploration RPG that teaches high school chemistry to kids about 8 to 14. Players walk through seven lands, learn from their masters, and solve chemistry puzzles: building atoms, rebuilding the periodic table, states of matter, bonding, balancing equations, pH and moles, then answer quiz battles against goo monsters. Drawn tile art, touch and keyboard controls, progress saved in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--house:#103b3c;--house2:#0a2a2b;--panel:#fffbf2;--ink:#1d2827;--soft:#566664;--teal:#13a090;--coral:#f2603c;--line:#e6dfcc;--good:#1f9d55;--bad:#d4442e;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--house);color:var(--ink);font:16px/1.45 Nunito,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--house2);color:#f4f1e6;border-bottom:3px solid #0d4d4c}
+#zname{font-weight:900;font-size:17px;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvl{font-weight:800;font-size:14px;background:#12524f;border-radius:999px;padding:3px 10px;white-space:nowrap}
+#aud{background:#12524f;color:#f4f1e6;border:0;border-radius:12px;min-height:40px;min-width:44px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+#hud:not(.on) #aud{visibility:hidden}
+#por{cursor:pointer}
+#bag{background:#f4c542;color:#2a2105;border:0;border-radius:12px;font-weight:900;padding:0 14px;min-height:40px}
+#row2{display:flex;gap:10px;align-items:center;width:100%;justify-content:space-between}
+#hearts,#keys{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+#hearts svg{width:20px;height:18px}
+@media(max-width:420px){#hearts svg{width:16px;height:15px}#row2{gap:6px}}
+#hud:not(.on) #row2,#hud:not(.on) #lvl,#hud:not(.on) #bag,#goal:not(.on){visibility:hidden}
+.ks{width:14px;height:14px;transform:rotate(45deg);border-radius:3px;border:2px solid rgba(255,255,255,.35);background:transparent}
+.ks.on{border-color:#fff;box-shadow:0 0 8px currentColor}
+#stage{position:relative;flex:1;overflow:hidden;background:#173f2c}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#goal{position:absolute;left:10px;right:10px;top:8px;margin:auto;max-width:560px;background:rgba(10,42,43,.86);color:#fff;border:0;border-radius:12px;padding:7px 12px;font-size:14px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
+#goal b{color:#ffd24a}
+#banner{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s}
+#banner.show{opacity:1}
+#banner span{display:inline-block;font:900 clamp(26px,6vw,44px)/1.05 "Cinzel Decorative",Georgia,serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px rgba(0,0,0,.4);padding:0 16px}
+#banner small{display:block;font:800 15px Nunito,sans-serif;color:#ffe8a8;margin-top:6px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#toast{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fffbf2;color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1}
+#dlg{position:absolute;left:0;right:0;bottom:0;padding:10px max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:5}
+#dlg .box{max-width:720px;margin:0 auto;background:var(--panel);border:3px solid #2b4f4c;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;gap:12px;padding:12px;align-items:flex-start}
+#por{width:76px;height:76px;flex:none;border-radius:14px;background:#d9efe9}
+#dwho{display:block;font-weight:900;color:#0d6e64}
+#dtext{margin:2px 0 8px;font-size:17px;line-height:1.45}
+#dch{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:0;border-radius:12px;background:var(--coral);color:#fff;font-weight:900;padding:10px 18px;min-height:44px;box-shadow:0 3px 0 #b8432a}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8432a}
+.btn.alt{background:#e4f1ee;color:var(--ink);box-shadow:0 3px 0 #b9d2cc}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.5}
+#modal{position:fixed;inset:0;z-index:10;background:rgba(6,24,25,.72);display:flex;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#modal[hidden],#dlg[hidden],#title[hidden]{display:none}
+.sheet{background:var(--panel);width:100%;max-width:680px;max-height:100%;overflow:auto;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);-webkit-user-select:none;user-select:none}
+.mh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--k,#13a090);color:#fff;position:sticky;top:0;z-index:2}
+.mh div{flex:1}
+.mh small{font-weight:800;opacity:.9}
+.mh h2{margin:0;font:900 22px/1.1 "Cinzel Decorative",Georgia,serif}
+.mh .x{background:rgba(0,0,0,.22);border:0;border-radius:10px;color:#fff;font-weight:800;min-height:40px;padding:0 12px}
+.mb{padding:14px 16px 18px}
+.task{background:#eef7f4;border-radius:14px;padding:10px 12px;font-weight:800;margin-bottom:10px}
+.task small{display:block;font-weight:700;color:var(--soft)}
+.fb{min-height:24px;font-weight:800;margin:10px 0;color:var(--soft)}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.ctr{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:8px 0}
+.cnt{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 8px}
+.cnt .lab{font-weight:800;flex:1 1 auto;line-height:1.2;overflow-wrap:anywhere}
+.cnt button,.cnt b{flex:none}
+.cnt button{width:44px;height:44px;border-radius:12px;border:0;background:#e4f1ee;font-weight:900;font-size:22px}
+.cnt b{min-width:26px;text-align:center;font-size:20px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:4px;border:1px solid rgba(0,0,0,.25)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.read{display:grid;gap:4px;font-weight:700}
+.read div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0}
+.read b{font-size:18px}
+svg.big{width:100%;max-width:300px;display:block;margin:0 auto}
+#bsv{max-width:340px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;text-align:left;font-weight:800;min-height:48px}
+.opt.right{border-color:var(--good);background:#e5f6ec}
+.opt.wrong{border-color:var(--bad);background:#fbe9e5}
+.q{font-size:18px;font-weight:800;margin:4px 0}
+.why{background:#fff4d6;border-radius:12px;padding:9px 12px;margin-top:10px;font-weight:700}
+.ptab{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:8px 0}
+.cell{aspect-ratio:1;border-radius:8px;border:2px dashed #c9c0a8;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(13px,3.6vw,18px);line-height:1;padding:0}
+.cell small{font-size:11px;font-weight:800;opacity:.75}
+.cell.gap{visibility:hidden}
+.cell.filled{border-style:solid;border-color:rgba(0,0,0,.15)}
+.cell.glow{border-color:#f4a52a;box-shadow:0 0 0 3px #ffd98a}
+.cell.dim{opacity:.35}
+.cards{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.card{width:54px;height:58px;border-radius:10px;border:2px solid #2b4f4c;background:#fff;font-weight:900;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.card small{font-size:12px}
+.card.sel{background:#ffe28a;transform:translateY(-3px)}
+.tally{width:100%;border-collapse:collapse;margin-top:8px;font-weight:800}
+.tally td,.tally th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+.tally td:first-child,.tally th:first-child{text-align:left}
+.pill{border-radius:999px;padding:2px 9px;font-size:13px;color:#fff;background:var(--bad);white-space:nowrap}
+.pill.ok{background:var(--good)}
+.eq{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:6px;margin:10px 0}
+.sp{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px}
+.sp .f{font-size:22px;font-weight:900}
+.sp .co{display:flex;align-items:center;gap:4px}
+.sp .co button{width:40px;height:40px;border-radius:10px;border:0;background:#e4f1ee;font-weight:900;font-size:20px}
+.sp .co b{font-size:22px;min-width:20px;text-align:center;color:var(--coral)}
+.arrow,.plus{font-size:24px;font-weight:900;padding-bottom:30px}
+.phbar{height:26px;border-radius:13px;position:relative;margin:26px 4px 6px;background:linear-gradient(90deg,#d6204e,#e0457b 21%,#a45bb5 36%,#7b5cc4 50%,#3f6fd1 57%,#2f9fa8 64%,#3cb45a 75%,#d8d23a 93%)}
+.phbar i{position:absolute;top:-24px;transform:translateX(-50%);font-style:normal;font-weight:900;background:var(--ink);color:#fff;border-radius:8px;padding:1px 7px;font-size:13px;transition:left .4s}
+.phlab{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--soft);padding:0 4px}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pond{height:120px;border-radius:50%/40%;margin:8px auto;max-width:320px;border:6px solid #6b5a3a;transition:background .5s;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:26px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.wts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wt{border:0;border-radius:14px;background:#fff;border:2px solid var(--line);min-height:56px;font-weight:900;font-size:18px;line-height:1.1}
+.wt small{display:block;font-size:12px;color:var(--soft)}
+.pan{min-height:64px;background:#f3ead2;border-radius:0 0 60px 60px;border:3px solid #a8894d;border-top:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;padding:8px;margin:0 auto 4px;max-width:360px}
+.chip{border-radius:999px;padding:3px 9px;font-weight:900;color:#fff;font-size:14px}
+.big2{font-size:28px;font-weight:900;text-align:center}
+.bt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.hp{height:14px;border-radius:7px;background:#e8e1cf;overflow:hidden;margin-top:4px}
+.hp i{display:block;height:100%;background:var(--bad);transition:width .35s}
+#bcv{width:100%;height:170px;display:block;border-radius:14px;background:#cfe7df}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tabs button{border:0;border-radius:999px;padding:8px 14px;background:#e4f1ee;font-weight:800;white-space:nowrap;min-height:40px}
+.tabs button.on{background:var(--ink);color:#fff}
+.ql{display:grid;gap:8px}
+.qi{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:9px 12px}
+.qi .ks{flex:none;border-color:rgba(0,0,0,.2)}
+.qi div{flex:1}
+.qi small{display:block;color:var(--soft);font-weight:700}
+.st{font-size:13px;font-weight:900;border-radius:999px;padding:2px 9px;background:#eee;white-space:nowrap}
+.fact{background:#fff4d6;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:700}
+.les h3{margin:14px 0 4px;font-size:17px}
+.les ul{margin:0;padding-left:20px}
+.les li{margin:3px 0}
+.note{font-size:13px;color:var(--soft);font-weight:700}
+#title{position:absolute;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;padding:16px max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(8,30,31,0) 25%,rgba(8,30,31,.85) 70%)}
+#title .tc{max-width:520px;width:100%;text-align:center;color:#fff}
+#title h1{font:900 clamp(34px,9vw,56px)/1 "Cinzel Decorative",Georgia,serif;margin:0 0 8px;text-shadow:0 4px 0 #0a2a2b,0 0 30px rgba(0,0,0,.5);color:#ffe6a3}
+#title p{margin:0 0 14px;font-weight:700;font-size:17px;color:#e9f3ef}
+#title .tb{display:grid;gap:10px}
+#title .note{color:#bcd7d1}
+.end{text-align:center}
+.end .big2{color:var(--teal)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:8px}.two svg.big{max-width:190px}.read{font-size:14px;gap:0}.read b{font-size:15px;text-align:right}.read div{padding:2px 0;gap:4px}.mb{padding:12px 12px 16px}#bsv{max-width:250px}.cnt{padding:4px 8px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="hud">
+  <span id="zname">Hearthmoor Village</span>
+  <span id="lvl">Level 1</span>
+  <button id="aud" aria-label="Turn sound off"></button>
+  <button id="bag" aria-label="Open satchel">Satchel</button>
+  <div id="row2"><span id="hearts" aria-label="Hearts"></span><span id="keys" aria-label="Keystones"></span></div>
+ </header>
+ <main id="stage">
+  <canvas id="cv" aria-label="Game world. Tap where you want to walk."></canvas>
+  <button id="goal">Goal</button>
+  <div id="banner"><span id="bantxt"></span></div>
+  <div id="toast"></div>
+  <div id="dlg" hidden><div class="box"><canvas id="por" width="152" height="152"></canvas><div style="flex:1"><b id="dwho"></b><p id="dtext"></p><div id="dch"></div></div></div></div>
+  <div id="title">
+   <div class="tc">
+    <h1>Keepers of the Vale</h1>
+    <p>The Great Table of Elements is shattered. Learn real chemistry from the masters of seven lands, win back the Keystones, and outsmart the Muddle.</p>
+    <div class="tb">
+     <button class="btn" id="bcont" hidden>Continue your quest</button>
+     <button class="btn" id="bnew">Start a new quest</button>
+     <span class="note">Ages 8 to 14. Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>
+    </div>
+   </div>
+  </div>
+ </main>
+</div>
+<div id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<script>
+{
+// ===== Data =====
+const EL=[null,['H','Hydrogen'],['He','Helium'],['Li','Lithium'],['Be','Beryllium'],['B','Boron'],['C','Carbon'],['N','Nitrogen'],['O','Oxygen'],['F','Fluorine'],['Ne','Neon'],['Na','Sodium'],['Mg','Magnesium'],['Al','Aluminum'],['Si','Silicon'],['P','Phosphorus'],['S','Sulfur'],['Cl','Chlorine'],['Ar','Argon'],['K','Potassium'],['Ca','Calcium']];
+const FE={z:26,s:'Fe',n:'Iron'};
+const SYMZ={};EL.forEach((e,i)=>{if(e)SYMZ[e[0]]=i});SYMZ.Fe=26;
+const FAM={H:'Nonmetal',He:'Noble gas',Li:'Alkali metal',Be:'Alkaline earth metal',B:'Metalloid',C:'Nonmetal',N:'Nonmetal',O:'Nonmetal',F:'Halogen',Ne:'Noble gas',Na:'Alkali metal',Mg:'Alkaline earth metal',Al:'Metal',Si:'Metalloid',P:'Nonmetal',S:'Nonmetal',Cl:'Halogen',Ar:'Noble gas',K:'Alkali metal',Ca:'Alkaline earth metal',Fe:'Transition metal'};
+const FAMC={'Nonmetal':'#8fd694','Noble gas':'#b9a7f2','Alkali metal':'#ff9f7a','Alkaline earth metal':'#ffd27a','Metalloid':'#9fd8e0','Halogen':'#f7a8d0','Metal':'#c9cfd6','Transition metal':'#e8b98a'};
+// atom colors (CPK-ish) for pictures
+const AC={H:'#ffffff',C:'#3a3a3a',N:'#3b6ff0',O:'#e8412f',Na:'#9b59d0',Cl:'#2fb14a',Fe:'#c4682b',Ca:'#7f8c8d',Mg:'#2c9c8a',Al:'#a7b1bd',K:'#8e44ad'};
+const FACTS={
+H:'The lightest element of all. Stars, including our Sun, are made mostly of hydrogen, and it is the most common element in the universe.',
+He:'Lighter than air, so helium balloons float. Scientists spotted helium in the light from the Sun in 1868, before anyone found it on Earth.',
+Li:'The lightest metal. It is so soft you could cut it with a butter knife, and it powers rechargeable batteries in phones and tablets.',
+Be:'A light, stiff metal. The giant mirrors of the James Webb Space Telescope are made of beryllium coated in gold. Emeralds contain beryllium too.',
+B:'Borax, a compound of boron, is what turns glue into stretchy slime.',
+C:'Diamonds and pencil "lead" (graphite) are both pure carbon. Only the way the atoms are linked is different. Every living thing is built around carbon.',
+N:'About 78% of the air you breathe is nitrogen gas.',
+O:'About 21% of the air is oxygen, and you need it to live. Oxygen is also the most common element in the Earth’s crust.',
+F:'The most reactive element of all. A little fluoride in toothpaste helps protect your teeth.',
+Ne:'Neon glows a bright red-orange when electricity runs through it, which is how classic neon signs work.',
+Na:'A soft, shiny metal that fizzes and races around when dropped in water. Joined with chlorine, it makes table salt.',
+Mg:'Burns with a dazzling white light, so it is used in fireworks and sparklers. Every chlorophyll molecule in a green leaf has a magnesium atom at its center.',
+Al:'The most common metal in the Earth’s crust. Foil and soda cans are made of it.',
+Si:'Most sand is mostly silicon dioxide, and silicon is used to make computer chips.',
+P:'Phosphorus is in your bones and your DNA. Red phosphorus is on the striking strip of a matchbox.',
+S:'A bright yellow element found near volcanoes. The rotten-egg smell comes from a sulfur compound called hydrogen sulfide.',
+Cl:'Helps keep swimming pools clean. Joined with sodium, it makes table salt.',
+Ar:'About 1% of the air is argon, a noble gas that almost never reacts. It was used inside old-style light bulbs.',
+K:'Bananas are a good source of potassium. Pure potassium reacts with water so fast it bursts into a lilac-colored flame.',
+Ca:'Your bones and teeth are full of calcium, and so are seashells and chalk.',
+Fe:'Iron in your blood carries oxygen around your body. The Earth’s core is mostly iron, and rust is iron joined with oxygen.'
+};
+// topics: question banks {q,a,w,why}
+const QB={
+atoms:[
+{q:'What is in the nucleus (the center) of an atom?',a:'Protons and neutrons',w:['Only electrons','Tiny drops of water','Light and heat'],why:'Protons and neutrons are packed into the nucleus. Electrons zoom around outside it.'},
+{q:'Which particle has a negative (−) charge?',a:'Electron',w:['Proton','Neutron','Nucleus'],why:'Electrons are negative, protons are positive, and neutrons have no charge.'},
+{q:'What decides which element an atom is?',a:'Its number of protons',w:['Its number of neutrons','Its color','How fast it moves'],why:'The number of protons is the atomic number. 6 protons always means carbon.'},
+{q:'An atom has 6 protons. Which element is it?',a:'Carbon',w:['Oxygen','Helium','Sodium'],why:'Carbon has atomic number 6.'},
+{q:'A neutral atom has 8 protons. How many electrons does it have?',a:'8',w:['0','4','16'],why:'In a neutral atom, electrons equal protons, so the charges cancel out.'},
+{q:'Helium-4 has 2 protons. How many neutrons does it have?',a:'2',w:['4','6','0'],why:'Mass number = protons + neutrons, so 4 − 2 = 2 neutrons.'},
+{q:'What charge does a neutron have?',a:'No charge',w:['Positive','Negative','It keeps changing'],why:'Neutrons are neutral, just like their name says.'},
+{q:'How many electrons fit in the first (innermost) shell?',a:'2',w:['8','1','18'],why:'The first shell holds up to 2 electrons. The next one holds up to 8.'},
+{q:'An atom loses one electron. What is its charge now?',a:'+1',w:['−1','0','+2'],why:'It now has one more proton than electrons, so it is a +1 ion.'}],
+table:[
+{q:'The periodic table lists elements in order of…',a:'Atomic number (number of protons)',w:['Alphabetical order','How shiny they are','The year they were found'],why:'Atomic number goes up by one each step: H is 1, He is 2, Li is 3, and so on.'},
+{q:'A row going across the periodic table is called a…',a:'Period',w:['Group','Shell','Nucleus'],why:'Rows are periods. Columns are groups, also called families.'},
+{q:'Elements in the same column (group) act alike because they…',a:'Have the same number of outer electrons',w:['Weigh the same','Were found the same year','Are all gases'],why:'Outer electrons decide how an element reacts, so a group behaves like a family.'},
+{q:'Helium, neon and argon hardly ever react. They are the…',a:'Noble gases',w:['Alkali metals','Halogens','Transition metals'],why:'Noble gases sit in group 18, on the far right, with full outer shells.'},
+{q:'Sodium and potassium are very reactive metals in group 1. They are the…',a:'Alkali metals',w:['Noble gases','Halogens','Metalloids'],why:'Group 1 metals (not counting hydrogen) are the alkali metals. They react with water!'},
+{q:'What is the chemical symbol for sodium?',a:'Na',w:['So','S','Sd'],why:'Na comes from natrium, an old Latin name for sodium.'},
+{q:'Which of these is a metal?',a:'Magnesium',w:['Oxygen','Neon','Sulfur'],why:'Magnesium sits on the left side of the table, where the metals are.'},
+{q:'Which element has atomic number 1?',a:'Hydrogen',w:['Helium','Oxygen','Carbon'],why:'Hydrogen has just 1 proton, so it comes first.'},
+{q:'What is the chemical symbol for potassium?',a:'K',w:['P','Po','Pt'],why:'K comes from kalium, its Latin name. P is phosphorus.'}],
+states:[
+{q:'In which state are particles packed tight, only wiggling in place?',a:'Solid',w:['Liquid','Gas','Steam'],why:'A solid keeps its shape because its particles are locked in place.'},
+{q:'Which state flows and takes the shape of its cup, but keeps the same volume?',a:'Liquid',w:['Solid','Gas','None of them'],why:'Liquid particles stay close together but slide past each other.'},
+{q:'Which state spreads out to fill its whole container?',a:'Gas',w:['Solid','Liquid','Ice'],why:'Gas particles zoom around far apart and fill any space.'},
+{q:'At sea level, pure water boils at…',a:'100 °C',w:['0 °C','37 °C','50 °C'],why:'100 °C is the same as 212 °F.'},
+{q:'Pure water freezes at…',a:'0 °C',w:['100 °C','−50 °C','10 °C'],why:'0 °C is the same as 32 °F.'},
+{q:'When you heat something up, its particles…',a:'Move faster',w:['Move slower','Stop moving','Disappear'],why:'Heat is energy. More energy means faster-moving particles.'},
+{q:'Ice turning into liquid water is called…',a:'Melting',w:['Freezing','Boiling','Condensing'],why:'Melting is solid to liquid. Freezing goes the other way.'},
+{q:'Water droplets forming on a cold glass is called…',a:'Condensation',w:['Evaporation','Melting','Freezing'],why:'Water vapor in the air cools down and turns back into a liquid.'},
+{q:'Dry ice (solid carbon dioxide) turns straight into a gas. That is called…',a:'Sublimation',w:['Melting','Condensation','Freezing'],why:'Sublimation skips the liquid step completely.'}],
+bonds:[
+{q:'In a covalent bond, two atoms…',a:'Share electrons',w:['Swap protons','Push each other away','Melt together'],why:'Sharing a pair of electrons holds the two atoms together.'},
+{q:'In an ionic bond, atoms…',a:'Give and take electrons',w:['Share protons','Share neutrons','Never touch'],why:'A metal gives electrons to a nonmetal, and the + and − ions stick together.'},
+{q:'How many covalent bonds does hydrogen usually make?',a:'1',w:['2','3','4'],why:'Hydrogen only needs 1 more electron to fill its shell, so it makes 1 bond.'},
+{q:'How many covalent bonds does carbon usually make?',a:'4',w:['1','2','3'],why:'Carbon has 4 outer electrons and needs 4 more, so it makes 4 bonds.'},
+{q:'Table salt (NaCl) is held together by…',a:'Ionic bonds',w:['Covalent bonds','Glue','Magnetism'],why:'Sodium gives an electron to chlorine, making Na⁺ and Cl⁻ ions.'},
+{q:'Water (H₂O) is held together by…',a:'Covalent bonds',w:['Ionic bonds','Metal bonds','No bonds at all'],why:'Oxygen shares electrons with two hydrogen atoms.'},
+{q:'Magnesium forms Mg²⁺ and chlorine forms Cl⁻. What is the formula?',a:'MgCl₂',w:['MgCl','Mg₂Cl','MgCl₃'],why:'Two Cl⁻ ions (−2) balance one Mg²⁺ ion (+2).'},
+{q:'In CO₂, each oxygen is joined to the carbon by a…',a:'Double bond',w:['Single bond','Triple bond','No bond'],why:'Carbon needs 4 bonds and each oxygen needs 2, so they share two pairs: O=C=O.'},
+{q:'Sodium gives away one electron. It becomes…',a:'Na⁺',w:['Na⁻','Na²⁻','Neon'],why:'Losing a negative electron leaves it with a +1 charge.'}],
+reactions:[
+{q:'In a chemical reaction, atoms are…',a:'Rearranged, never made or destroyed',w:['Destroyed','Created from nothing','Turned into different elements'],why:'This is the law of conservation of mass.'},
+{q:'In 2H₂O, how many hydrogen atoms are there?',a:'4',w:['2','3','6'],why:'2 molecules × 2 hydrogen atoms each = 4.'},
+{q:'In 2H₂O, how many oxygen atoms are there?',a:'2',w:['1','3','4'],why:'2 molecules × 1 oxygen atom each = 2.'},
+{q:'Balance it: __H₂ + O₂ → 2H₂O',a:'2',w:['1','3','4'],why:'2H₂ gives 4 H atoms, matching the 4 H atoms in 2H₂O.'},
+{q:'Balance it: N₂ + __H₂ → 2NH₃',a:'3',w:['1','2','6'],why:'2NH₃ has 6 H atoms, and 3H₂ gives 6 H atoms.'},
+{q:'Which is a sign that a chemical reaction happened?',a:'Bubbles of a new gas appear',w:['Ice melts','Paper is cut in half','Sugar is poured out'],why:'A new gas means a new substance was made. Melting and cutting are physical changes.'},
+{q:'In 3O₂, the big 3 in front is called the…',a:'Coefficient',w:['Subscript','Product','Element'],why:'Coefficients count molecules. Subscripts count atoms inside one molecule.'},
+{q:'CH₄ + 2O₂ → CO₂ + 2H₂O. What are the products?',a:'CO₂ and H₂O',w:['CH₄ and O₂','Only O₂','C and H'],why:'Products are on the right side of the arrow.'},
+{q:'To balance an equation, you are allowed to change…',a:'Only the big numbers in front',w:['The small subscripts','The element symbols','Nothing at all'],why:'Changing a subscript would change the substance itself.'}],
+acids:[
+{q:'A pH below 7 means the substance is…',a:'Acidic',w:['Basic','Neutral','Frozen'],why:'0 to just under 7 is acidic.'},
+{q:'Pure water has a pH of…',a:'7',w:['0','1','14'],why:'7 is neutral, right in the middle of the scale.'},
+{q:'A pH above 7 means the substance is…',a:'Basic (alkaline)',w:['Acidic','Neutral','Salty'],why:'Above 7 up to 14 is basic.'},
+{q:'Lemon juice is…',a:'Acidic',w:['Basic','Neutral','A gas'],why:'Lemon juice is around pH 2. Acids taste sour.'},
+{q:'Baking soda mixed into water is…',a:'Basic',w:['Acidic','Neutral','A metal'],why:'Baking soda in water is about pH 8 to 9.'},
+{q:'An acid mixed with a base makes…',a:'A salt and water',w:['More acid','Gold','Only gas'],why:'This is neutralization, like HCl + NaOH → NaCl + H₂O.'},
+{q:'Which is the most acidic?',a:'pH 2',w:['pH 5','pH 7','pH 10'],why:'Lower pH is more acidic. pH 2 is 1,000 times more acidic than pH 5.'},
+{q:'Red cabbage juice turns red-pink in…',a:'An acid',w:['A base','Pure water','Air'],why:'It turns purple in neutral water and green in a base.'},
+{q:'Soapy water is usually…',a:'Basic',w:['Acidic','Neutral','A solid'],why:'Soaps are bases, which is why they feel slippery.'}],
+moles:[
+{q:'In chemistry, a mole is…',a:'A counting number: 6.022 × 10²³ things',w:['Only a small furry animal','A unit of temperature','A kind of atom'],why:'Like a dozen means 12, a mole means 6.022 × 10²³.'},
+{q:'What is the molar mass of water, H₂O? (H = 1, O = 16)',a:'18 g/mol',w:['17 g/mol','16 g/mol','32 g/mol'],why:'1 + 1 + 16 = 18 grams per mole.'},
+{q:'What is the molar mass of O₂? (O = 16)',a:'32 g/mol',w:['16 g/mol','8 g/mol','48 g/mol'],why:'Two oxygen atoms: 16 + 16 = 32.'},
+{q:'What is the molar mass of CO₂? (C = 12, O = 16)',a:'44 g/mol',w:['28 g/mol','40 g/mol','56 g/mol'],why:'12 + 16 + 16 = 44.'},
+{q:'How much do 2 moles of water weigh?',a:'36 g',w:['18 g','9 g','20 g'],why:'2 × 18 g = 36 g.'},
+{q:'How many molecules are in 1 mole of water?',a:'6.022 × 10²³',w:['18','1,000','100'],why:'One mole of anything holds 6.022 × 10²³ particles.'},
+{q:'18 g of water is how many moles?',a:'1 mole',w:['18 moles','2 moles','Half a mole'],why:'Water’s molar mass is 18 g/mol, so 18 g is exactly 1 mole.'},
+{q:'Which has more particles: 1 mole of sand grains or 1 mole of elephants?',a:'The same number',w:['The sand grains','The elephants','Nobody can know'],why:'A mole is a count, so both have 6.022 × 10²³. That many elephants would weigh hundreds of times more than the Earth!'},
+{q:'One mole of carbon atoms weighs about…',a:'12 g',w:['1 g','6 g','24 g'],why:'Carbon’s molar mass is 12 g/mol.'}]
+};
+// people looks
+const LK={
+you:{robe:'#1f8f86',trim:'#f4c542',skin:'#f2c79b',hat:'hood',hood:'#1a6f69',hair:'#6b3e1f'},
+oona:{robe:'#8a4b2c',trim:'#d9d0c0',skin:'#c98d5f',hat:'bun',hair:'#c9c9c9',prop:'hammer',apron:'#5b4636'},
+rowan:{robe:'#3f7a3a',trim:'#c7e39a',skin:'#e8b98f',hat:'pointy',hood:'#2f5f2c',beard:'#e8e8e8',prop:'staff'},
+tull:{robe:'#3e6f9e',trim:'#eaf4ff',skin:'#f0c9a5',hat:'wide',hood:'#2c4f73',hair:'#3a2a1a',prop:'staff2'},
+ziva:{robe:'#6d4aa8',trim:'#7ff0ff',skin:'#a8714a',hat:'hood',hood:'#4b2f80',hair:'#1a1a1a',prop:'gem'},
+brann:{robe:'#9e3a2a',trim:'#f2b03c',skin:'#e0a77a',hat:'goggles',hair:'#d86b2a',beard:'#d86b2a',prop:'hammer'},
+wren:{robe:'#5a6b2c',trim:'#e6c35a',skin:'#f1cda8',hat:'pointy',hood:'#3d4a1d',hair:'#8b2f2f',prop:'flask'},
+tock:{robe:'#b08a3e',trim:'#6fd3ff',skin:'#c9b37a',hat:'bot',prop:'book'},
+pip:{robe:'#d97a8a',trim:'#fff',skin:'#f3cfa8',hat:'cap',hood:'#ffffff',hair:'#7a4a2a'},
+bram:{robe:'#7a5a3a',trim:'#c9a46a',skin:'#d9a27a',hat:'none',hair:'#2a1a0a',beard:'#2a1a0a'},
+juno:{robe:'#e05b7a',trim:'#fff',skin:'#8d5a3a',hat:'cap',hood:'#ffd24a',hair:'#1a1a1a'},
+gus:{robe:'#5a5a6a',trim:'#f4c542',skin:'#e7b48c',hat:'cap',hood:'#f4c542',hair:'#555',beard:'#777'},
+ash:{robe:'#4a4a4a',trim:'#ff8a3d',skin:'#f0c39a',hat:'none',hair:'#222'},
+ferd:{robe:'#4f6b5a',trim:'#a8d08d',skin:'#e9c3a0',hat:'wide',hood:'#3a4a2a',beard:'#cfcfcf'},
+lumi:{robe:'#2f5fa8',trim:'#ffe680',skin:'#f6d2b0',hat:'pointy',hood:'#1f3f7a',hair:'#f2e08a'}
+};
+const ORDER=['village','woods','lake','caves','ember','marsh','sky'];
+const ZD={
+village:{name:'Hearthmoor Village',topic:'atoms',title:'Atoms',key:'#ff7a45',kname:'Keystone of Atoms',chal:'Atom Forge',
+ t:{id:'oona',name:'Smith Oona'},
+ lesson:[
+ 'Welcome, young Keeper! Everything you can see, this anvil, your boots, even the air, is made of atoms.',
+ 'Atoms are tiny. Millions of them could line up across the dot on the letter i.',
+ 'Every atom has a center called the nucleus. It holds protons, which are positive (+), and neutrons, which have no charge.',
+ 'Around the nucleus zoom electrons, which are negative (−). They travel in layers called shells. The first shell holds 2 electrons, and the next holds up to 8.',
+ 'Here is the big secret: the number of protons decides what element an atom is. 1 proton is always hydrogen. 6 protons is always carbon.',
+ 'Two more rules. Mass number = protons + neutrons. And when protons equal electrons, the + and − cancel out, so the atom is neutral.'],
+ recap:['Atoms have a nucleus of protons (+) and neutrons (no charge).','Electrons (−) move around the nucleus in shells: 2 in the first, up to 8 in the next.','The number of protons (the atomic number) decides the element.','Mass number = protons + neutrons.','Equal protons and electrons means a neutral atom. Losing or gaining electrons makes an ion.'],
+ f:{id:'pip',name:'Pip the baker',lines:['Morning! The bubbles that make my bread rise come from yeast. It makes carbon dioxide gas, and that is a real chemical reaction!','Smith Oona is by her forge in the middle of the village. She knows everything about atoms.']},
+ sign:'Hearthmoor Village. The road west leads to the Whispering Woods.',
+ shards:['H','He','Li'],gateTo:'woods'},
+woods:{name:'Whispering Woods',topic:'table',title:'The Periodic Table',key:'#49c46a',kname:'Keystone of Order',chal:'Table Restoration',
+ t:{id:'rowan',name:'Sage Rowan'},
+ lesson:[
+ 'Ah, a Keeper! There are 118 known elements. Long ago they stood in perfect order on the Great Table. In your world, chemists call it the periodic table.',
+ 'A chemist named Dmitri Mendeleev arranged an early version in 1869. He even left gaps for elements nobody had found yet!',
+ 'Elements go in order of atomic number, the number of protons. Read it like a book: left to right, then down to the next row.',
+ 'A row is called a period. A column is called a group. Elements in the same group act alike, because they have the same number of outer electrons.',
+ 'Far left, group 1, are the alkali metals (hydrogen sits there too, but it is not a metal). Far right, group 18, are the noble gases, which hardly ever react.',
+ 'Metals sit on the left and in the middle. Nonmetals gather on the right. The Muddle scrambled my table. Will you put the stones back?'],
+ recap:['The periodic table orders elements by atomic number.','Rows are periods. Columns are groups.','Elements in a group share the same number of outer electrons, so they act alike.','Group 1: alkali metals. Group 18: noble gases.','Metals are on the left, nonmetals on the right.'],
+ f:{id:'bram',name:'Bram the woodcutter',lines:['These trees build their wood out of carbon. They pull it right out of the air, from carbon dioxide!','If you find a glowing shard, pick it up. Each one holds an element. Check your Satchel to read about it.']},
+ sign:'Whispering Woods. North lies Frostfall Lake.',
+ shards:['Be','B','C'],gateTo:'lake'},
+lake:{name:'Frostfall Lake',topic:'states',title:'States of Matter',key:'#4aa8ff',kname:'Keystone of States',chal:'Thermo Staff',
+ t:{id:'tull',name:'Ferryman Tull'},
+ lesson:[
+ 'Brr! Matter comes in three everyday states: solid, liquid and gas. A fourth state, plasma, glows in lightning and in the stars.',
+ 'In a solid, particles are packed tight and only wiggle in place. That is why a solid keeps its shape.',
+ 'In a liquid, particles stay close but slide past each other. It flows and takes the shape of its cup, but its volume stays the same.',
+ 'In a gas, particles zoom far apart and spread out to fill any space they are in.',
+ 'Heating makes particles move faster. Pure water melts at 0 °C and boils at 100 °C, at sea level.',
+ 'Take my Thermo Staff. It sets the temperature of anything you point it at. Let us set the lake right!'],
+ recap:['Solid: particles packed tight and wiggling. Keeps its shape.','Liquid: particles slide past each other. Takes the shape of its container.','Gas: particles spread out to fill any space.','Heating makes particles move faster.','Water melts at 0 °C and boils at 100 °C at sea level.','Melting, freezing, boiling, condensing and sublimation are changes of state.'],
+ f:{id:'juno',name:'Juno the skater',lines:['Ice floats because water spreads out a little when it freezes. Most things shrink when they freeze, but not water!','The ice here keeps melting and freezing since the Muddle came. Tull will know what to do.']},
+ sign:'Frostfall Lake. North, through the cliffs, are the Glimmer Caves.',
+ shards:['N','O','F'],gateTo:'caves'},
+caves:{name:'Glimmer Caves',topic:'bonds',title:'Chemical Bonds',key:'#a66bff',kname:'Keystone of Bonds',chal:'Bond Builder',
+ t:{id:'ziva',name:'Gemcutter Ziva'},
+ lesson:[
+ 'Welcome to my caves. Atoms rarely stay alone. They join together with bonds, and it all comes down to their outer electrons.',
+ 'Atoms are most stable with a full outer shell, usually 8 electrons. Hydrogen only needs 2.',
+ 'In a covalent bond, two atoms share a pair of electrons. Hydrogen makes 1 bond, oxygen makes 2, nitrogen makes 3, and carbon makes 4.',
+ 'In an ionic bond, a metal gives electrons away to a nonmetal. The metal becomes a + ion, the nonmetal becomes a − ion, and opposite charges stick together.',
+ 'Table salt, NaCl, is ionic. Water, H₂O, is covalent.',
+ 'The Muddle cracked my crystals apart. Help me build them again, atom by atom.'],
+ recap:['Bonds form so atoms can fill their outer shell.','Covalent bonds share electrons. H makes 1 bond, O 2, N 3, C 4.','Ionic bonds form when a metal gives electrons to a nonmetal.','In an ionic compound, the + and − charges add up to zero.','Two atoms can share two pairs at once: a double bond, like O=C=O.'],
+ f:{id:'gus',name:'Gus the miner',lines:['Diamonds and pencil lead are both pure carbon. The only difference is how the atoms are bonded together.','Ziva is deeper in, cutting crystals. Mind the sharp ones!']},
+ sign:'Glimmer Caves. East, the road climbs to Ember Peak.',
+ shards:['Ne','Na','Mg'],gateTo:'ember'},
+ember:{name:'Ember Peak',topic:'reactions',title:'Chemical Reactions',key:'#ff4d4d',kname:'Keystone of Change',chal:'Equation Forge',
+ t:{id:'brann',name:'Forgemaster Brann'},
+ lesson:[
+ 'Ha! Feel that heat? In a chemical reaction, atoms swap partners and make brand new substances.',
+ 'But atoms are never made or destroyed. They are only rearranged. Scientists call that conservation of mass.',
+ 'We write reactions as equations. The starting things, the reactants, go on the left. The new things, the products, go on the right of the arrow.',
+ 'Small numbers, called subscripts, count atoms in one molecule. H₂O has 2 H and 1 O. Never change those!',
+ 'Big numbers in front, called coefficients, count molecules. 2H₂O means two waters: 4 H and 2 O altogether.',
+ 'To balance an equation, change only the big numbers until every kind of atom is equal on both sides. To the forge!'],
+ recap:['Reactions rearrange atoms into new substances.','Atoms are never created or destroyed (conservation of mass).','Reactants → products.','Subscripts count atoms in one molecule. Coefficients count molecules.','Balance by changing coefficients only, using the smallest whole numbers.'],
+ f:{id:'ash',name:'Ash the apprentice',lines:['Rust is iron joined with oxygen. It is a slow reaction, but it is still a reaction!','Brann gets grumpy when equations are not balanced. Count every atom!']},
+ sign:'Ember Peak. Beware the lava. East lies Bitterbog Marsh.',
+ shards:['Al','Si','P'],gateTo:'marsh'},
+marsh:{name:'Bitterbog Marsh',topic:'acids',title:'Acids and Bases',key:'#c8e046',kname:'Keystone of Balance',chal:'Potion Tester',
+ t:{id:'wren',name:'Wren the herbalist'},
+ lesson:[
+ 'Careful where you step, dear. The pH scale runs from 0 to 14. It tells how acidic or basic something is.',
+ 'Below 7 is acidic, like lemon juice and vinegar. Acids taste sour. But never taste anything in a lab!',
+ '7 is neutral, like pure water. Above 7 is basic, like baking soda and soap. Bases often feel slippery.',
+ 'Each step on the scale is ten times stronger. pH 2 is ten times more acidic than pH 3.',
+ 'Mix an acid and a base and they cancel each other out. That is neutralization, and it makes a salt and water.',
+ 'Red cabbage juice is an indicator: red in an acid, purple when neutral, and green in a base. Let us test my potions!'],
+ recap:['pH runs from 0 to 14. Below 7 is acidic, 7 is neutral, above 7 is basic.','Each pH step is ten times stronger.','Acid + base → salt + water (neutralization).','Indicators like red cabbage juice change color with pH.','Never taste or mix chemicals without a grown-up.'],
+ f:{id:'ferd',name:'Old Ferd',lines:['Your stomach makes a strong acid to break down food. A coat of mucus keeps it from hurting your stomach.','Wren lives in the hut on stilts. Her potions are not for drinking!']},
+ sign:'Bitterbog Marsh. South, the cloud stairs climb to the Sky Archive.',
+ shards:['S','Cl','Ar'],gateTo:'sky'},
+sky:{name:'Sky Archive',topic:'moles',title:'The Mole',key:'#f2c230',kname:'Keystone of Counting',chal:'The Great Scale',
+ t:{id:'tock',name:'Archivist Tock'},
+ lesson:[
+ 'Greetings, Keeper. Tick, tock. Atoms are far too small to count one by one. So chemists count them in moles.',
+ 'A mole is just a number, the way a dozen means 12. One mole is 602,200,000,000,000,000,000,000 things. We write it 6.022 × 10²³.',
+ 'Each element has a molar mass: how many grams one mole of it weighs. Hydrogen is about 1 g, carbon 12 g, oxygen 16 g.',
+ 'For a molecule, add up its atoms. H₂O = 1 + 1 + 16 = 18 grams per mole.',
+ 'So 18 g of water, about one big spoonful, holds 6.022 × 10²³ water molecules!',
+ 'Come, weigh my formulas on the Great Scale. Then the way to the Heart of the Vale will open.'],
+ recap:['A mole is a counting number: 6.022 × 10²³ particles.','Molar mass is the mass of one mole, in grams per mole.','Add up the atoms to get a molecule’s molar mass: H₂O = 18 g/mol.','Moles = grams ÷ molar mass.'],
+ f:{id:'lumi',name:'Lumi the stargazer',lines:['The Sun is mostly hydrogen and helium. Deep inside, hydrogen fuses into helium, and that makes sunlight!','Once the last gate opens, head west to the Heart of the Vale. The Muddle waits there.']},
+ sign:'Sky Archive. West, a cloud bridge leads to the Heart of the Vale.',
+ shards:['K','Ca','Fe'],gateTo:'heart'},
+heart:{name:'Heart of the Vale'},sea:{name:'The Silver Sea'}
+};
+
+// ===== World generation =====
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hash=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+const ZW=16,ZH=14,W=48,H=42;
+const GRID=[['caves','ember','marsh'],['lake','heart','sky'],['woods','village','sea']];
+const zoneAt=(x,y)=>(GRID[Math.floor(y/ZH)]||[])[Math.floor(x/ZW)];
+const ZORG={};GRID.forEach((r,gr)=>r.forEach((z,gc)=>ZORG[z]=[gc*ZW,gr*ZH]));
+const TG=0,TP=1,TW=2,TA=3,TB=4,TH=5;
+const map=new Uint8Array(W*H),bdir=new Uint8Array(W*H);
+const at=(x,y)=>(x<0||y<0||x>=W||y>=H)?TW:map[y*W+x];
+const setT=(x,y,v)=>{if(x>=0&&y>=0&&x<W&&y<H)map[y*W+x]=v};
+const LINKS=[
+ {from:'village',to:'woods',a:[16,35],b:[15,35],dir:'west'},
+ {from:'woods',to:'lake',a:[8,28],b:[8,27],dir:'north'},
+ {from:'lake',to:'caves',a:[8,14],b:[8,13],dir:'north'},
+ {from:'caves',to:'ember',a:[15,7],b:[16,7],dir:'east'},
+ {from:'ember',to:'marsh',a:[31,7],b:[32,7],dir:'east'},
+ {from:'marsh',to:'sky',a:[40,13],b:[40,14],dir:'south'},
+ {from:'sky',to:'heart',a:[32,21],b:[31,21],dir:'west'}];
+const HUB={};
+let ents=[],houses=[],START=[24,36];
+function genWorld(){
+ const R=mulberry32(20261214);
+ map.fill(TG);bdir.fill(0);ents=[];houses=[];
+ const ell=(cx,cy,rx,ry,v)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d<=1&&zoneAt(x,y)===zoneAt(Math.round(cx),Math.round(cy)))setT(x,y,v)}};
+ for(const z in ZORG){
+  const [x0,y0]=ZORG[z];
+  HUB[z]=[x0+8,y0+7];
+  for(let y=y0;y<y0+ZH;y++)for(let x=x0;x<x0+ZW;x++){
+   if(z==='sea'){setT(x,y,TA);continue}
+   if(x===x0||y===y0||x===x0+ZW-1||y===y0+ZH-1)setT(x,y,TW);
+  }
+ }
+ HUB.lake=[8,25];HUB.heart=[24,21];HUB.village=[24,34];
+ // features
+ const [lx,ly]=ZORG.lake;ell(lx+8,ly+5.5,5.6,3.4,TA);
+ const [ex,ey]=ZORG.ember;ell(ex+4.5,ey+3.8,2.8,1.9,TA);ell(ex+11,ey+10.3,3,1.8,TA);ell(ex+3.5,ey+10.5,1.6,1.3,TA);
+ const [mx,my]=ZORG.marsh;ell(mx+4,my+4,2.6,2,TA);ell(mx+11.5,my+3.5,2.2,1.6,TA);ell(mx+10.5,my+10,3,1.8,TA);ell(mx+3.5,my+10.5,2,1.5,TA);
+ const [sx,sy]=ZORG.sky;ell(sx+3,sy+3,2.2,1.8,TA);ell(sx+12.5,sy+3.5,2,1.7,TA);ell(sx+12,sy+10.5,2.4,1.7,TA);ell(sx+3.5,sy+11,2,1.4,TA);
+ const [hx,hy]=ZORG.heart;ell(hx+3,hy+3,2,1.6,TA);ell(hx+13,hy+3,2,1.6,TA);ell(hx+3,hy+11,2,1.6,TA);ell(hx+13,hy+11,2,1.6,TA);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;setT(Math.round(24+Math.cos(a)*4),Math.round(21+Math.sin(a)*3.4),TW)}
+ const [cx,cy]=ZORG.caves;[[4,4],[12,3],[4,10],[12,10],[8,3]].forEach(([a,b])=>{ell(cx+a,cy+b,1.4,1.1,TW)});
+ const [wx,wy]=ZORG.woods;[[4,4],[12,4],[4,10],[12,10]].forEach(([a,b])=>{ell(wx+a,wy+b,2,1.6,TW)});
+ // village houses (2x2)
+ const [vx,vy]=ZORG.village;
+ [[2,2,'#c94f3d'],[12,2,'#2f7f9e'],[2,9,'#4f8a3c'],[12,9,'#8a5bb8'],[7,1,'#d98a2b']].forEach(([a,b,col])=>{
+  const X=vx+a,Y=vy+b;houses.push({x:X,y:Y,col});for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)setT(X+dx,Y+dy,TH)});
+ // openings
+ for(const L of LINKS){setT(...L.a,TP);setT(...L.b,TP)}
+ // carve paths
+ const carve=(p,q)=>{let [x,y]=p;const [tx,ty]=q;const hfirst=R()<.5;
+  const mark=(d)=>{const t=at(x,y);if(t===TA||t===TB){setT(x,y,TB);bdir[y*W+x]=d}else if(t!==TH)setT(x,y,TP)};
+  mark(1);
+  const stepX=()=>{while(x!==tx){x+=Math.sign(tx-x);mark(1)}},stepY=()=>{while(y!==ty){y+=Math.sign(ty-y);mark(2)}};
+  if(hfirst){stepX();stepY()}else{stepY();stepX()}};
+ for(const L of LINKS){
+  const inA=[2*L.a[0]-L.b[0],2*L.a[1]-L.b[1]],inB=[2*L.b[0]-L.a[0],2*L.b[1]-L.a[1]];
+  carve(inA,HUB[L.from]);carve(inB,HUB[L.to]);
+  const dA=L.a[0]!==L.b[0]?1:2;bdir[L.a[1]*W+L.a[0]]=dA;bdir[L.b[1]*W+L.b[0]]=dA;
+ }
+ // village: path to houses' doors
+ houses.forEach(h=>carve([h.x+1,h.y+2],HUB.village));
+ const isPath=(x,y)=>{const t=at(x,y);return t===TP||t===TB};
+ const nearPath=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(isPath(x+dx,y+dy))return true;return false};
+ // scatter walls
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const z=zoneAt(x,y);if(z==='sea'||z==='heart')continue;if(at(x,y)!==TG||nearPath(x,y))continue;
+  const [x0,y0]=ZORG[z];const dh=Math.abs(x-HUB[z][0])+Math.abs(y-HUB[z][1]);if(dh<3)continue;
+  if(R()<(z==='woods'?.16:.08))setT(x,y,TW)}
+ // entities
+ const occupied=new Set();const key=(x,y)=>x+','+y;
+ const free=(x,y)=>at(x,y)===TG&&!occupied.has(key(x,y));
+ const place=(z,list,o)=>{const [hx2,hy2]=HUB[z];for(const [dx,dy] of list){const x=hx2+dx,y=hy2+dy;const t=at(x,y);if((t===TG||t===TW)&&!occupied.has(key(x,y))&&zoneAt(x,y)===z&&x%ZW&&y%ZH&&x%ZW!==ZW-1&&y%ZH!==ZH-1){setT(x,y,TG);occupied.add(key(x,y));o.x=x;o.y=y;ents.push(o);return o}}return null};
+ const TOFF=[[-1,-1],[1,-1],[-1,1],[1,1],[-2,-1],[2,-1],[-2,1],[2,1],[-2,0],[2,0],[0,-2],[0,2]];
+ const FOFF=[[3,2],[-3,2],[3,-2],[-3,-2],[2,3],[-2,3],[4,1],[-4,1],[3,0],[-3,0]];
+ for(const z of ORDER){
+  const d=ZD[z];
+  place(z,TOFF,{type:'npc',role:'teacher',zone:z,id:d.t.id,name:d.t.name});
+  place(z,FOFF,{type:'npc',role:'folk',zone:z,id:d.f.id,name:d.f.name});
+ }
+ // well in village
+ place('village',[[-2,-2],[2,-2],[-3,-1]],{type:'well',zone:'village'});
+ // signs at each zone's entrance
+ for(const L of LINKS){if(L.to==='heart')continue;
+  const inB=[2*L.b[0]-L.a[0],2*L.b[1]-L.a[1]];const perp=L.a[0]!==L.b[0]?[[0,-1],[0,1]]:[[-1,0],[1,0]];
+  for(const [px,py] of perp){const x=inB[0]+px,y=inB[1]+py;if((at(x,y)===TG||at(x,y)===TW)&&!occupied.has(key(x,y))){setT(x,y,TG);occupied.add(key(x,y));ents.push({type:'sign',zone:L.to,x,y});break}}}
+ {const [vx2,vy2]=HUB.village;ents.push({type:'sign',zone:'village',x:vx2+2,y:vy2+1});setT(vx2+2,vy2+1,TG);occupied.add(key(vx2+2,vy2+1))}
+ // gates
+ for(const L of LINKS)ents.push({type:'gate',zone:L.from,x:L.a[0],y:L.a[1],to:L.to,dir:L.dir});
+ // boss
+ ents.push({type:'boss',zone:'heart',x:24,y:21});setT(24,21,TG);occupied.add(key(24,21));
+ START=[HUB.village[0],HUB.village[1]+1];occupied.add(key(...START));
+ // reachability (gates passable)
+ const seen=new Uint8Array(W*H);const q=[START];seen[START[1]*W+START[0]]=1;
+ const entAtG=(x,y)=>ents.find(e=>e.x===x&&e.y===y&&e.type!=='gate');
+ while(q.length){const [x,y]=q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H||seen[ny*W+nx])continue;const t=at(nx,ny);if(t===TW||t===TA||t===TH)continue;if(entAtG(nx,ny))continue;seen[ny*W+nx]=1;q.push([nx,ny])}}
+ // chests and shards on reachable ground away from paths
+ for(const z of ORDER){
+  const [x0,y0]=ZORG[z];const cand=[];
+  for(let y=y0+1;y<y0+ZH-1;y++)for(let x=x0+1;x<x0+ZW-1;x++){if(!seen[y*W+x]||!free(x,y)||nearPath(x,y))continue;
+   let open=0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const t=at(x+dx,y+dy);if(t===TG||t===TP||t===TB)open++}
+   if(open<2)continue;cand.push([x,y])}
+  for(let i=cand.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+  const picked=[];const far=(p)=>picked.every(o=>Math.abs(o[0]-p[0])+Math.abs(o[1]-p[1])>=4);
+  for(const p of cand){if(picked.length>=4)break;if(far(p))picked.push(p)}
+  if(picked.length<4){for(const p of cand){if(picked.length>=4)break;if(!picked.includes(p))picked.push(p)}}
+  picked.forEach((p,i)=>{occupied.add(key(...p));if(i===0)ents.push({type:'chest',zone:z,x:p[0],y:p[1]});else ents.push({type:'shard',zone:z,x:p[0],y:p[1],el:ZD[z].shards[i-1]})});
+ }
+ return seen;
+}
+
+// ===== Art =====
+const PAL={
+ village:{g:'#8fd066',g2:'#7cc057',p:'#e0c186',p2:'#c9a86a',wall:'tree',liq:'water',lf:'#3e9a48',lf2:'#5fbf57',lf3:'#8fe07a'},
+ woods:{g:'#5f9d4c',g2:'#518d40',p:'#b58f5c',p2:'#9a7748',wall:'oak',liq:'water',lf:'#24603a',lf2:'#347f45',lf3:'#58a95a'},
+ lake:{g:'#eef5f9',g2:'#dbe9f1',p:'#c3d6e3',p2:'#a9c1d2',wall:'pine',liq:'water'},
+ caves:{g:'#5e507c',g2:'#53466f',p:'#8a7b9e',p2:'#786a8d',wall:'crystal',liq:'water'},
+ ember:{g:'#4d3b37',g2:'#41322f',p:'#76615a',p2:'#64504a',wall:'boulder',liq:'lava'},
+ marsh:{g:'#7f8d48',g2:'#717f3f',p:'#80683f',p2:'#6c5634',wall:'deadtree',liq:'bog'},
+ sky:{g:'#efe7d4',g2:'#e2d8c1',p:'#d2c4a3',p2:'#c0b18f',wall:'cloud',liq:'void'},
+ heart:{g:'#f3eef7',g2:'#e6def0',p:'#ecd9a3',p2:'#dcc68a',wall:'column',liq:'void'},
+ sea:{g:'#3b8fd0',liq:'sea'}};
+const circ=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
+const elp=(c,x,y,rx,ry)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);c.fill()};
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fill()};
+function liquidArt(c,s,kind,mask,x,y){
+ const g=c.createLinearGradient(0,0,s,s);
+ const cols={water:['#4fb3e8','#2f86c8'],sea:['#3d9ad9','#2468b0'],lava:['#ffb02e','#f0521a'],bog:['#5e6e33','#3f4b22'],void:['#bfe4ff','#8cc8f5']}[kind];
+ g.addColorStop(0,cols[0]);g.addColorStop(1,cols[1]);c.fillStyle=g;c.fillRect(0,0,s,s);
+ const v=hash(x,y);
+ if(kind==='water'||kind==='sea'){c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=s*.04;c.beginPath();c.arc(s*(.3+v*.4),s*(.4+v*.2),s*.12,Math.PI*1.1,Math.PI*1.9);c.stroke();if(v>.5){c.beginPath();c.arc(s*.7,s*.75,s*.08,Math.PI*1.1,Math.PI*1.9);c.stroke()}}
+ if(kind==='lava'){c.fillStyle='rgba(90,20,0,.45)';elp(c,s*(.3+v*.3),s*(.35+v*.3),s*.18,s*.1);c.fillStyle='rgba(255,240,150,.7)';circ(c,s*(.7-v*.3),s*(.6+v*.2),s*.05)}
+ if(kind==='bog'){c.fillStyle='rgba(180,200,120,.5)';circ(c,s*(.25+v*.5),s*(.3+v*.4),s*.05);circ(c,s*(.6),s*(.2+v*.2),s*.03);if(v>.6){c.fillStyle='#4f8a3a';elp(c,s*.35,s*.7,s*.16,s*.1);c.fillStyle='#e8a6c8';circ(c,s*.4,s*.68,s*.04)}}
+ if(kind==='void'){c.fillStyle='rgba(255,255,255,.85)';if(v>.4){circ(c,s*.3,s*.6,s*.1);circ(c,s*.42,s*.55,s*.13);circ(c,s*.55,s*.62,s*.09)}}
+ // edges where land
+ const edge={water:'rgba(255,255,255,.55)',sea:'rgba(255,255,255,.5)',lava:'#2a1a16',bog:'#4a3e24',void:'#a0765a'}[kind];
+ c.fillStyle=edge;const e=s*.09;
+ if(mask&1){if(kind==='void'){c.fillStyle='#8b6446';c.fillRect(0,0,s,s*.32);c.fillStyle='#6d4b33';c.fillRect(0,s*.22,s,s*.1);c.fillStyle=edge}else c.fillRect(0,0,s,e)}
+ if(mask&2)c.fillRect(s-e,0,e,s);if(mask&4)c.fillRect(0,s-e,s,e);if(mask&8)c.fillRect(0,0,e,s);
+}
+function groundArt(c,s,z,x,y,path){
+ const P=PAL[z];const v=hash(x,y),v2=hash(y+7,x+3);
+ c.fillStyle=path?P.p:P.g;c.fillRect(0,0,s,s);
+ if(path){c.fillStyle=P.p2;circ(c,s*(.2+v*.6),s*(.3+v2*.5),s*.05);circ(c,s*(.7-v2*.4),s*(.7-v*.3),s*.035);
+  if(z==='sky'||z==='heart'){c.strokeStyle='rgba(0,0,0,.08)';c.lineWidth=1;c.strokeRect(.5,.5,s-1,s-1)}
+  return}
+ c.fillStyle=P.g2;
+ if(z==='sky'||z==='heart'){c.strokeStyle='rgba(120,100,70,.12)';c.lineWidth=1;c.strokeRect(.5,.5,s-1,s-1);if(z==='heart'&&v>.8){c.fillStyle='#e6c96a';circ(c,s/2,s/2,s*.05)}return}
+ if(v<.5){c.beginPath();c.ellipse(s*(.2+v2*.6),s*(.25+v*.6),s*.18,s*.1,0,0,7);c.fill()}
+ const d=hash(x*3+1,y*5+2);
+ if(z==='village'&&d>.72){const col=['#ffffff','#ff7aa8','#ffd447','#b48cff'][Math.floor(d*40)%4];for(let i=0;i<3;i++){const px=s*(.25+i*.22),py=s*(.55+((i*7+x)%3)*.1);c.fillStyle='#3e8a3a';c.fillRect(px-.5,py,1.4,s*.1);c.fillStyle=col;circ(c,px,py,s*.055);c.fillStyle='#ffe07a';circ(c,px,py,s*.02)}}
+ else if(z==='woods'&&d>.78){c.fillStyle='#f1e6d2';c.fillRect(s*.47,s*.55,s*.07,s*.14);c.fillStyle='#d8443a';c.beginPath();c.ellipse(s*.5,s*.55,s*.13,s*.08,0,Math.PI,0);c.fill();c.fillStyle='#fff';circ(c,s*.46,s*.51,s*.02);circ(c,s*.54,s*.52,s*.02)}
+ else if(z==='lake'&&d>.7){c.fillStyle='#ffffff';circ(c,s*.3,s*.4,s*.025);circ(c,s*.7,s*.65,s*.02);c.fillStyle='#9aa9b5';elp(c,s*.55,s*.75,s*.1,s*.06)}
+ else if(z==='caves'&&d>.72){c.fillStyle='#8ff3ff';c.beginPath();c.moveTo(s*.5,s*.45);c.lineTo(s*.56,s*.7);c.lineTo(s*.44,s*.7);c.fill();c.fillStyle='#d2a8ff';c.beginPath();c.moveTo(s*.62,s*.55);c.lineTo(s*.67,s*.72);c.lineTo(s*.57,s*.72);c.fill()}
+ else if(z==='ember'&&d>.6){c.strokeStyle='rgba(255,120,40,.7)';c.lineWidth=s*.03;c.beginPath();c.moveTo(s*.2,s*.3);c.lineTo(s*.4,s*.45);c.lineTo(s*.35,s*.6);c.moveTo(s*.4,s*.45);c.lineTo(s*.6,s*.5);c.stroke()}
+ else if(z==='marsh'&&d>.66){c.strokeStyle='#4f5f2a';c.lineWidth=s*.03;c.beginPath();for(let i=0;i<4;i++){c.moveTo(s*(.35+i*.08),s*.8);c.lineTo(s*(.3+i*.1),s*(.45+(i%2)*.1))}c.stroke();c.fillStyle='#6b4a2a';elp(c,s*.38,s*.47,s*.025,s*.07)}
+}
+function wallArt(c,s,z,x,y){
+ const P=PAL[z];const v=hash(x,y);
+ groundArt(c,s,z,x,y,false);
+ const sh=(cx,cy,rx,ry)=>{c.fillStyle='rgba(0,0,0,.22)';elp(c,cx,cy,rx,ry)};
+ if(P.wall==='tree'||P.wall==='oak'){
+  sh(s*.56,s*.88,s*.34,s*.09);
+  c.fillStyle='#7a5230';c.fillRect(s*.43,s*.52,s*.14,s*.36);c.fillStyle='#5b3c22';c.fillRect(s*.5,s*.52,s*.07,s*.36);
+  const r=s*(P.wall==='oak'?.4:.36)*(0.92+v*.12);
+  c.fillStyle=P.lf;circ(c,s*.5,s*.42,r);if(P.wall==='oak'){circ(c,s*.3,s*.5,r*.6);circ(c,s*.7,s*.5,r*.6)}
+  c.save();c.beginPath();c.arc(s*.5,s*.42,r,0,7);c.clip();c.fillStyle=P.lf2;circ(c,s*.42,s*.34,r*.82);c.restore();
+  c.fillStyle=P.lf3;circ(c,s*.36,s*.28,r*.28);
+  if(z==='village'&&v>.6){c.fillStyle='#e8402f';circ(c,s*.62,s*.45,s*.04);circ(c,s*.45,s*.55,s*.04);circ(c,s*.68,s*.3,s*.035)}
+ }else if(P.wall==='pine'){
+  sh(s*.56,s*.9,s*.3,s*.08);c.fillStyle='#6b4a2a';c.fillRect(s*.45,s*.75,s*.1,s*.15);
+  for(let i=0;i<3;i++){const ty=s*(.08+i*.22),w=s*(.2+i*.11);c.fillStyle='#1f5a45';c.beginPath();c.moveTo(s*.5,ty);c.lineTo(s*.5+w,ty+s*.32);c.lineTo(s*.5-w,ty+s*.32);c.fill();
+   c.fillStyle='#2f7a5c';c.beginPath();c.moveTo(s*.5,ty);c.lineTo(s*.5-w,ty+s*.32);c.lineTo(s*.5,ty+s*.32);c.fill();
+   c.fillStyle='#fff';c.beginPath();c.moveTo(s*.5,ty);c.lineTo(s*.5+w*.45,ty+s*.14);c.lineTo(s*.5,ty+s*.1);c.lineTo(s*.5-w*.45,ty+s*.14);c.fill()}
+ }else if(P.wall==='crystal'){
+  sh(s*.55,s*.86,s*.36,s*.09);c.fillStyle='#3d3355';elp(c,s*.5,s*.75,s*.38,s*.16);
+  const cr=[[.32,.75,.1,.45,'#7fe9ff','#46b8d8'],[.55,.78,.13,.6,'#c79bff','#8a5ad8'],[.72,.78,.09,.38,'#7fe9ff','#46b8d8']];
+  for(const [cx,by,w,h,l,d] of cr){const X=s*cx,B=s*by,Wd=s*w,Ht=s*h*(0.8+v*.3);c.fillStyle=d;c.beginPath();c.moveTo(X-Wd,B);c.lineTo(X-Wd,B-Ht*.7);c.lineTo(X,B-Ht);c.lineTo(X+Wd,B-Ht*.7);c.lineTo(X+Wd,B);c.fill();c.fillStyle=l;c.beginPath();c.moveTo(X-Wd,B);c.lineTo(X-Wd,B-Ht*.7);c.lineTo(X,B-Ht);c.lineTo(X,B);c.fill()}
+ }else if(P.wall==='boulder'){
+  sh(s*.56,s*.86,s*.4,s*.1);c.fillStyle='#2c2220';elp(c,s*.5,s*.6,s*.42,s*.32);c.fillStyle='#4a3a36';elp(c,s*.44,s*.52,s*.32,s*.22);c.fillStyle='#6a5650';elp(c,s*.38,s*.44,s*.12,s*.07);
+  c.strokeStyle='#ff7a2a';c.lineWidth=s*.035;c.beginPath();c.moveTo(s*.55,s*.4);c.lineTo(s*.62,s*.6);c.lineTo(s*.56,s*.78);c.stroke();
+ }else if(P.wall==='deadtree'){
+  sh(s*.56,s*.88,s*.3,s*.08);c.strokeStyle='#5a4632';c.lineCap='round';c.lineWidth=s*.12;c.beginPath();c.moveTo(s*.5,s*.88);c.quadraticCurveTo(s*.42,s*.5,s*.55,s*.2);c.stroke();
+  c.lineWidth=s*.06;c.beginPath();c.moveTo(s*.48,s*.5);c.lineTo(s*.25,s*.32);c.moveTo(s*.52,s*.38);c.lineTo(s*.78,s*.22);c.moveTo(s*.25,s*.32);c.lineTo(s*.2,s*.18);c.stroke();
+  c.strokeStyle='#3e5a2a';c.lineWidth=s*.03;c.beginPath();for(let i=0;i<5;i++){c.moveTo(s*(.2+i*.15),s*.95);c.lineTo(s*(.18+i*.15),s*.7)}c.stroke();c.lineCap='butt';
+ }else if(P.wall==='cloud'){
+  c.fillStyle='#b9d3ea';circ(c,s*.3,s*.62,s*.24);circ(c,s*.68,s*.62,s*.24);circ(c,s*.5,s*.5,s*.3);
+  c.fillStyle='#ffffff';circ(c,s*.28,s*.56,s*.2);circ(c,s*.64,s*.55,s*.2);circ(c,s*.46,s*.42,s*.26);
+ }else if(P.wall==='column'){
+  sh(s*.58,s*.9,s*.28,s*.08);c.fillStyle='#d9cfe4';c.fillRect(s*.3,s*.18,s*.4,s*.7);c.fillStyle='#fbf8ff';c.fillRect(s*.3,s*.18,s*.18,s*.7);
+  c.fillStyle='#e6c96a';c.fillRect(s*.24,s*.1,s*.52,s*.1);c.fillRect(s*.24,s*.84,s*.52,s*.08);c.fillStyle='rgba(0,0,0,.08)';c.fillRect(s*.38,s*.2,s*.03,s*.64);c.fillRect(s*.55,s*.2,s*.03,s*.64);
+ }
+}
+function bridgeArt(c,s,z,x,y,mask,d){
+ liquidArt(c,s,PAL[z].liq,mask,x,y);
+ const stone=z==='ember',cloud=z==='sky'||z==='heart';
+ c.fillStyle=stone?'#6e6662':cloud?'#fffaf0':'#a8743f';
+ const dk=stone?'#4f4845':cloud?'#d8cdb4':'#7d5329';
+ if(d===2){c.fillRect(s*.18,0,s*.64,s);c.fillStyle=dk;for(let i=0;i<4;i++)c.fillRect(s*.18,i*s/4,s*.64,s*.03);c.fillRect(s*.18,0,s*.04,s);c.fillRect(s*.78,0,s*.04,s)}
+ else{c.fillRect(0,s*.18,s,s*.64);c.fillStyle=dk;for(let i=0;i<4;i++)c.fillRect(i*s/4,s*.18,s*.03,s*.64);c.fillRect(0,s*.18,s,s*.04);c.fillRect(0,s*.78,s,s*.04)}
+}
+
+// ===== Sprites =====
+function person(c,cx,by,s,L,dir,t,moving){
+ const bob=moving?Math.abs(Math.sin(t*14))*s*.05:Math.sin(t*2.4)*s*.015;
+ c.fillStyle='rgba(0,0,0,.22)';elp(c,cx,by-s*.03,s*.25,s*.08);
+ const y=by-bob;
+ // feet
+ c.fillStyle='#3a2a20';const st=moving?Math.sin(t*14)*s*.05:0;elp(c,cx-s*.09,y-s*.05+st*.3,s*.07,s*.045);elp(c,cx+s*.09,y-s*.05-st*.3,s*.07,s*.045);
+ // robe
+ c.fillStyle=L.robe;c.beginPath();c.moveTo(cx-s*.23,y-s*.07);c.lineTo(cx+s*.23,y-s*.07);c.lineTo(cx+s*.15,y-s*.5);c.lineTo(cx-s*.15,y-s*.5);c.fill();
+ c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(cx+s*.03,y-s*.07);c.lineTo(cx+s*.23,y-s*.07);c.lineTo(cx+s*.15,y-s*.5);c.lineTo(cx+s*.05,y-s*.5);c.fill();
+ if(L.apron){c.fillStyle=L.apron;c.fillRect(cx-s*.1,y-s*.42,s*.2,s*.32)}
+ c.fillStyle=L.trim;c.fillRect(cx-s*.16,y-s*.3,s*.32,s*.05);
+ // arms
+ c.fillStyle=L.robe;elp(c,cx-s*.2,y-s*.36,s*.06,s*.11);elp(c,cx+s*.2,y-s*.36,s*.06,s*.11);
+ c.fillStyle=L.skin;circ(c,cx-s*.21,y-s*.26,s*.045);circ(c,cx+s*.21,y-s*.26,s*.045);
+ // prop
+ const P=L.prop;
+ if(P==='hammer'){c.fillStyle='#6b4a2a';c.fillRect(cx+s*.22,y-s*.5,s*.04,s*.3);c.fillStyle='#8a8f98';c.fillRect(cx+s*.16,y-s*.56,s*.16,s*.08)}
+ if(P==='staff'||P==='staff2'){c.fillStyle='#7a5230';c.fillRect(cx+s*.24,y-s*.72,s*.035,s*.66);c.fillStyle=P==='staff'?'#9cf07a':'#8fd8ff';circ(c,cx+s*.257,y-s*.74,s*.06)}
+ if(P==='gem'){c.fillStyle='#7ff0ff';c.beginPath();c.moveTo(cx+s*.27,y-s*.36);c.lineTo(cx+s*.33,y-s*.28);c.lineTo(cx+s*.27,y-s*.2);c.lineTo(cx+s*.21,y-s*.28);c.fill()}
+ if(P==='flask'){c.fillStyle='#c8e046';circ(c,cx+s*.27,y-s*.24,s*.07);c.fillStyle='#e9f3ef';c.fillRect(cx+s*.25,y-s*.36,s*.04,s*.07)}
+ if(P==='book'){c.fillStyle='#8a2b2b';c.fillRect(cx+s*.17,y-s*.34,s*.14,s*.17);c.fillStyle='#f4e7c4';c.fillRect(cx+s*.19,y-s*.32,s*.1,s*.13)}
+ // head
+ const hy=y-s*.64,hr=s*.17;
+ if(L.hat==='hood'){c.fillStyle=L.hood;circ(c,cx,hy-s*.01,hr*1.3);c.beginPath();c.moveTo(cx-hr*1.25,hy);c.lineTo(cx-s*.16,y-s*.46);c.lineTo(cx+s*.16,y-s*.46);c.lineTo(cx+hr*1.25,hy);c.fill()}
+ const bot=L.hat==='bot';
+ c.fillStyle=bot?'#c9a85a':L.skin;circ(c,cx,hy,hr);
+ c.fillStyle='rgba(255,255,255,.25)';circ(c,cx-hr*.35,hy-hr*.4,hr*.3);
+ if(L.beard&&dir!=='up'){c.fillStyle=L.beard;c.beginPath();c.arc(cx,hy+hr*.25,hr*.85,0,Math.PI);c.fill()}
+ // hair / hats
+ if(dir==='up'&&!bot&&L.hat!=='hood'){c.fillStyle=L.hair||'#333';circ(c,cx,hy,hr*.98)}
+ if(L.hat==='bun'){c.fillStyle=L.hair;c.beginPath();c.arc(cx,hy-hr*.1,hr*1.02,Math.PI,0);c.fill();circ(c,cx,hy-hr*1.05,hr*.45)}
+ if(L.hat==='none'||L.hat==='goggles'){c.fillStyle=L.hair;c.beginPath();c.arc(cx,hy-hr*.15,hr*1.02,Math.PI*1.02,Math.PI*1.98);c.fill()}
+ if(L.hat==='goggles'){c.fillStyle='#5a3a1a';c.fillRect(cx-hr,hy-hr*.55,hr*2,hr*.28);c.fillStyle='#8fe0ff';circ(c,cx-hr*.4,hy-hr*.42,hr*.24);circ(c,cx+hr*.4,hy-hr*.42,hr*.24)}
+ if(L.hat==='pointy'){c.fillStyle=L.hood;elp(c,cx,hy-hr*.55,hr*1.5,hr*.32);c.beginPath();c.moveTo(cx-hr*.85,hy-hr*.6);c.lineTo(cx+hr*.2,hy-hr*2.9);c.lineTo(cx+hr*.85,hy-hr*.6);c.fill();c.fillStyle=L.trim;c.fillRect(cx-hr*.8,hy-hr*.85,hr*1.6,hr*.2)}
+ if(L.hat==='wide'){c.fillStyle=L.hood;elp(c,cx,hy-hr*.55,hr*1.8,hr*.38);c.beginPath();c.arc(cx,hy-hr*.6,hr*.85,Math.PI,0);c.fill()}
+ if(L.hat==='cap'){c.fillStyle=L.hood;c.beginPath();c.arc(cx,hy-hr*.2,hr*1.02,Math.PI,0);c.fill();if(dir!=='up')elp(c,cx+(dir==='left'?-hr*.6:dir==='right'?hr*.6:0),hy-hr*.2,hr*.75,hr*.18)}
+ if(bot){c.fillStyle='#8a6a2a';c.fillRect(cx-s*.012,hy-hr*1.7,s*.024,hr*.8);c.fillStyle='#6fd3ff';circ(c,cx,hy-hr*1.75,hr*.18)}
+ // face
+ if(dir!=='up'){const ox=dir==='left'?-hr*.35:dir==='right'?hr*.35:0;
+  if(bot){c.fillStyle='#6fd3ff';circ(c,cx-hr*.38+ox,hy,hr*.17);circ(c,cx+hr*.38+ox,hy,hr*.17)}
+  else{c.fillStyle='#2a1a14';if(dir!=='right')circ(c,cx-hr*.35+ox,hy+hr*.05,hr*.11);if(dir!=='left')circ(c,cx+hr*.35+ox,hy+hr*.05,hr*.11);
+   c.fillStyle='rgba(230,110,110,.4)';circ(c,cx-hr*.55+ox,hy+hr*.35,hr*.13);circ(c,cx+hr*.55+ox,hy+hr*.35,hr*.13)}}
+}
+function newt(c,cx,by,s,dir,t){
+ const f=dir==='left'?-1:1;const bob=Math.sin(t*6)*s*.02;
+ c.fillStyle='rgba(0,0,0,.2)';elp(c,cx,by-s*.04,s*.2,s*.06);
+ const y=by-s*.16+bob;
+ // tail + flame
+ c.strokeStyle='#e8662a';c.lineWidth=s*.07;c.lineCap='round';c.beginPath();c.moveTo(cx-f*s*.1,y);c.quadraticCurveTo(cx-f*s*.25,y+s*.02,cx-f*s*.28,y-s*.12);c.stroke();c.lineCap='butt';
+ const fl=1+Math.sin(t*18)*.15;c.fillStyle='#ffcf3a';elp(c,cx-f*s*.28,y-s*.17,s*.06*fl,s*.09*fl);c.fillStyle='#ff7a1a';elp(c,cx-f*s*.28,y-s*.15,s*.035,s*.05);
+ c.fillStyle='#ff8a3d';elp(c,cx,y,s*.15,s*.09);c.fillStyle='#ffd0a0';elp(c,cx,y+s*.03,s*.1,s*.04);
+ c.fillStyle='#c9541e';elp(c,cx-s*.08,y+s*.07,s*.03,s*.025);elp(c,cx+s*.08,y+s*.07,s*.03,s*.025);
+ c.fillStyle='#ff8a3d';circ(c,cx+f*s*.13,y-s*.07,s*.09);
+ c.fillStyle='#fff';circ(c,cx+f*s*.15,y-s*.1,s*.035);c.fillStyle='#1a1a1a';circ(c,cx+f*s*.16,y-s*.1,s*.02);
+}
+function murk(c,cx,by,s,t,col,big){
+ const k=big?1.7:1;c.fillStyle='rgba(0,0,0,.25)';elp(c,cx,by-s*.04,s*.32*k,s*.09*k);
+ const r=s*.3*k,y=by-r*.95;
+ c.fillStyle=col||'#6d5a8a';c.beginPath();
+ for(let i=0;i<=24;i++){const a=i/24*Math.PI*2;const w=1+Math.sin(a*3+t*3)*.06+(Math.sin(a)>0?.1:0);const px=cx+Math.cos(a)*r*w,py=y+Math.sin(a)*r*w*(Math.sin(a)>0?.8:1.05);i?c.lineTo(px,py):c.moveTo(px,py)}
+ c.fill();c.fillStyle='rgba(255,255,255,.22)';elp(c,cx-r*.35,y-r*.45,r*.28,r*.16);
+ c.fillStyle='rgba(0,0,0,.18)';elp(c,cx+r*.3,y+r*.35,r*.45,r*.25);
+ const ey=y-r*.1,bl=(Math.sin(t*1.3)>.97)?.15:1;
+ c.fillStyle='#fff';elp(c,cx-r*.32,ey,r*.22,r*.26*bl);elp(c,cx+r*.32,ey,r*.22,r*.26*bl);
+ c.fillStyle='#1a1028';circ(c,cx-r*.28+Math.sin(t)*r*.05,ey+r*.05,r*.1*bl);circ(c,cx+r*.36+Math.sin(t)*r*.05,ey+r*.05,r*.1*bl);
+ if(big){c.strokeStyle='#ffd24a';c.lineWidth=s*.03;for(const sx of [-1,1]){c.beginPath();c.arc(cx+sx*r*.32,ey,r*.32,t*2,t*2+4);c.stroke()}
+  c.fillStyle='#ffd24a';for(let i=0;i<5;i++){const a=-Math.PI/2+(i-2)*.35;c.beginPath();c.moveTo(cx+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9);c.lineTo(cx+Math.cos(a)*r*1.35,y+Math.sin(a)*r*1.35);c.lineTo(cx+Math.cos(a+.12)*r*.95,y+Math.sin(a+.12)*r*.95);c.fill()}}
+ c.strokeStyle='#1a1028';c.lineWidth=s*.025;c.beginPath();c.arc(cx,y+r*.35,r*.18,.2,Math.PI-.2);c.stroke();
+}
+function chestArt(c,x,y,s,open){
+ c.fillStyle='rgba(0,0,0,.22)';elp(c,x+s*.52,y+s*.86,s*.34,s*.08);
+ c.fillStyle='#8a5a2a';c.fillRect(x+s*.18,y+s*.45,s*.64,s*.38);c.fillStyle='#6a4220';c.fillRect(x+s*.5,y+s*.45,s*.32,s*.38);
+ if(open){c.fillStyle='#2a1a0a';c.fillRect(x+s*.2,y+s*.4,s*.6,s*.08);c.fillStyle='#a06a32';c.fillRect(x+s*.18,y+s*.18,s*.64,s*.2)}
+ else{c.fillStyle='#a06a32';c.beginPath();c.moveTo(x+s*.18,y+s*.47);c.lineTo(x+s*.18,y+s*.36);c.quadraticCurveTo(x+s*.5,y+s*.2,x+s*.82,y+s*.36);c.lineTo(x+s*.82,y+s*.47);c.fill()}
+ c.fillStyle='#f4c542';c.fillRect(x+s*.3,y+s*.4,s*.06,s*.43);c.fillRect(x+s*.64,y+s*.4,s*.06,s*.43);if(!open)c.fillRect(x+s*.46,y+s*.48,s*.08,s*.1);
+}
+function shardArt(c,x,y,s,t,col,sym){
+ const b=Math.sin(t*3+x)*s*.05;const cx=x+s/2,cy=y+s*.45+b;
+ c.fillStyle='rgba(0,0,0,.18)';elp(c,cx,y+s*.86,s*.16,s*.05);
+ c.fillStyle=col;c.globalAlpha=.35;circ(c,cx,cy,s*.3);c.globalAlpha=1;
+ c.fillStyle=col;c.beginPath();c.moveTo(cx,cy-s*.26);c.lineTo(cx+s*.17,cy);c.lineTo(cx,cy+s*.26);c.lineTo(cx-s*.17,cy);c.fill();
+ c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.moveTo(cx,cy-s*.26);c.lineTo(cx-s*.17,cy);c.lineTo(cx,cy);c.fill();
+ c.fillStyle='#1d2827';c.font=`900 ${Math.round(s*.2)}px Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(sym,cx,cy+s*.02);
+}
+function signArt(c,x,y,s){
+ c.fillStyle='rgba(0,0,0,.2)';elp(c,x+s*.52,y+s*.88,s*.2,s*.06);c.fillStyle='#6b4a2a';c.fillRect(x+s*.46,y+s*.4,s*.08,s*.48);
+ c.fillStyle='#b98a4f';rr(c,x+s*.16,y+s*.2,s*.68,s*.32,s*.05);c.fillStyle='#8a6232';c.fillRect(x+s*.24,y+s*.3,s*.5,s*.03);c.fillRect(x+s*.24,y+s*.39,s*.38,s*.03);
+}
+function wellArt(c,x,y,s){
+ c.fillStyle='rgba(0,0,0,.22)';elp(c,x+s*.54,y+s*.88,s*.38,s*.09);
+ c.fillStyle='#8f8a85';elp(c,x+s*.5,y+s*.78,s*.36,s*.12);c.fillRect(x+s*.14,y+s*.5,s*.72,s*.28);c.fillStyle='#aaa49e';elp(c,x+s*.5,y+s*.5,s*.36,s*.12);
+ c.fillStyle='#3d9ad9';elp(c,x+s*.5,y+s*.51,s*.27,s*.07);
+ c.fillStyle='#6b4a2a';c.fillRect(x+s*.16,y+s*.05,s*.05,s*.45);c.fillRect(x+s*.79,y+s*.05,s*.05,s*.45);
+ c.fillStyle='#c94f3d';c.beginPath();c.moveTo(x+s*.05,y+s*.15);c.lineTo(x+s*.5,y-s*.12);c.lineTo(x+s*.95,y+s*.15);c.fill();
+}
+function houseArt(c,x,y,s,col){
+ const w=s*2;c.fillStyle='rgba(0,0,0,.22)';elp(c,x+w*.55,y+s*1.9,w*.5,s*.12);
+ c.fillStyle='#f1e2c2';c.fillRect(x+s*.15,y+s*.85,w-s*.3,s*1.05);c.fillStyle='#dcc8a0';c.fillRect(x+w*.55,y+s*.85,w*.45-s*.15,s*1.05);
+ c.fillStyle='#7a5230';c.fillRect(x+s*.15,y+s*.85,s*.08,s*1.05);c.fillRect(x+w-s*.23,y+s*.85,s*.08,s*1.05);
+ c.fillStyle=col;c.beginPath();c.moveTo(x,y+s*.95);c.lineTo(x+w/2,y+s*.05);c.lineTo(x+w,y+s*.95);c.fill();
+ c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.moveTo(x+w/2,y+s*.05);c.lineTo(x+w,y+s*.95);c.lineTo(x+w/2,y+s*.95);c.fill();
+ c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.moveTo(x+w/2,y+s*.05);c.lineTo(x+s*.25,y+s*.6);c.lineTo(x+s*.35,y+s*.6);c.fill();
+ c.fillStyle='#8a8a8a';c.fillRect(x+w*.68,y+s*.2,s*.2,s*.4);
+ c.fillStyle='#6b3e1f';rr(c,x+w/2-s*.2,y+s*1.35,s*.4,s*.55,s*.12);c.fillStyle='#f4c542';circ(c,x+w/2+s*.1,y+s*1.65,s*.035);
+ c.fillStyle='#ffe08a';c.fillRect(x+s*.35,y+s*1.15,s*.32,s*.28);c.fillRect(x+w-s*.67,y+s*1.15,s*.32,s*.28);
+ c.fillStyle='#7a5230';c.fillRect(x+s*.5,y+s*1.15,s*.03,s*.28);c.fillRect(x+w-s*.52,y+s*1.15,s*.03,s*.28);
+}
+function altarArt(c,x,y,s,t,restored){
+ const cx=x+s/2;c.fillStyle='rgba(0,0,0,.22)';elp(c,cx,y+s*.88,s*.5,s*.12);
+ c.fillStyle='#cfc4dc';c.fillRect(x-s*.1,y+s*.45,s*1.2,s*.42);c.fillStyle='#f7f2fb';c.fillRect(x-s*.1,y+s*.45,s*.6,s*.42);
+ c.fillStyle='#e6c96a';c.fillRect(x-s*.15,y+s*.38,s*1.3,s*.1);
+ if(restored){const cols=ORDER.map(z=>ZD[z].key);cols.forEach((k,i)=>{const gx=x-s*.05+i*s*.183,gy=y+s*.2+Math.sin(t*3+i)*s*.03;c.fillStyle=k;c.globalAlpha=.35;circ(c,gx+s*.06,gy,s*.12);c.globalAlpha=1;c.save();c.translate(gx+s*.06,gy);c.rotate(Math.PI/4);c.fillRect(-s*.05,-s*.05,s*.1,s*.1);c.restore()})}
+ else{c.strokeStyle='#7a6a8a';c.lineWidth=s*.03;c.beginPath();c.moveTo(cx-s*.1,y+s*.45);c.lineTo(cx,y+s*.62);c.lineTo(cx-s*.05,y+s*.86);c.stroke()}
+}
+function gemSVG(col,on){return `<span class="ks${on?' on':''}" style="${on?`background:${col};color:${col}`:''}"></span>`}
+
+// ===== Audio: original music per land, and read-aloud voices =====
+const AU=(()=>{
+ let ac=null,master=null,musicBus=null,sfxBus=null,voiceBus=null,delay=null,noiseBuf=null,unlocked=false;
+ const musicOn=()=>!!S&&S.music!==false, voiceOn=()=>!!S&&S.voice!==false;
+ function ctx(){
+  if(ac)return ac;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+  try{ac=new C()}catch(e){return null}
+  master=ac.createDynamicsCompressor();master.connect(ac.destination);
+  musicBus=ac.createGain();musicBus.gain.value=0;musicBus.connect(master);
+  sfxBus=ac.createGain();sfxBus.gain.value=1;sfxBus.connect(master);voiceBus=ac.createGain();voiceBus.gain.value=1.15;voiceBus.connect(ac.destination);
+  delay=ac.createDelay(1);const fbk=ac.createGain();fbk.gain.value=.35;const dw=ac.createGain();dw.gain.value=.5;
+  delay.connect(fbk);fbk.connect(delay);delay.connect(dw);dw.connect(musicBus);
+  noiseBuf=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  return ac}
+ const sfxOut=()=>{ctx();return sfxBus};
+ // ---------- music
+ const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10],DOR=[0,2,3,5,7,9,10],LYD=[0,2,4,6,7,9,11],PHR=[0,1,4,5,7,8,10],HMIN=[0,2,3,5,7,8,11];
+ const SONGS={
+  village:{bpm:100,root:60,mode:MAJ,prog:[0,4,5,3,0,4,3,4],lead:'pluck',acc:'arp',bass:'root',drums:'light',dly:.12,seed:11,dens:.75},
+  woods:{bpm:84,root:62,mode:DOR,prog:[0,6,0,6,3,3,0,6],lead:'flute',acc:'pad',bass:'long',drums:'none',dly:.25,seed:23,dens:.6},
+  lake:{bpm:72,root:65,mode:LYD,prog:[0,1,0,1,5,4,0,1],lead:'bell',acc:'arp',bass:'long',drums:'none',dly:.35,seed:37,dens:.5},
+  caves:{bpm:66,root:57,mode:MIN,prog:[0,5,3,4,0,5,6,4],lead:'bell',acc:'pad',bass:'long',drums:'none',dly:.55,seed:41,dens:.35},
+  ember:{bpm:124,root:52,mode:PHR,prog:[0,0,1,0,6,6,1,0],lead:'reed',acc:'none',bass:'eighth',drums:'drive',dly:.08,seed:53,dens:.7},
+  marsh:{bpm:92,root:55,mode:DOR,prog:[0,3,0,4,0,3,5,4],lead:'wobble',acc:'arp',bass:'bounce',drums:'light',dly:.15,seed:67,dens:.6},
+  sky:{bpm:96,root:58,mode:MAJ,prog:[0,3,4,0,5,3,1,4],lead:'flute',acc:'sparkle',bass:'root',drums:'none',dly:.3,seed:79,dens:.6},
+  heart:{bpm:116,root:50,mode:HMIN,prog:[0,5,3,4,0,5,1,4],lead:'reed',acc:'pad',bass:'eighth',drums:'drive',dly:.12,seed:89,dens:.7},
+  victory:{bpm:104,root:55,mode:MAJ,prog:[0,3,4,0,0,3,4,4],lead:'pluck',acc:'sparkle',bass:'root',drums:'light',dly:.2,seed:97,dens:.75}
+ };
+ const RHY=[[2,0,2,0,2,0,2,0],[3,0,0,1,2,0,2,0],[1,1,2,0,1,1,2,0],[4,0,0,0,2,0,2,0],[2,0,1,1,4,0,0,0],[2,0,2,0,4,0,0,0]];
+ const SPARSE=[[4,0,0,0,0,0,0,0],[0,0,2,0,4,0,0,0],[6,0,0,0,0,0,2,0],[2,0,0,0,4,0,0,0]];
+ function compose(s){
+  const r=mulberry32(s.seed);const bars=[];let deg=4;
+  const near=(d,set)=>{let best=set[0],bd=99;for(const c of set)for(const o of [-7,0,7]){const v=c+o;if(v<0||v>11)continue;if(Math.abs(v-d)<bd){bd=Math.abs(v-d);best=v}}return best};
+  for(let b=0;b<8;b++){
+   if(b===4||b===5){bars.push(bars[b-4].map(n=>n&&{...n}));if(b===5){const k=bars[5].map((n,i)=>n?i:-1).filter(i=>i>0);if(k.length){const n=bars[5][k[k.length-1]];n.d=Math.max(0,Math.min(11,n.d+(r()<.5?2:-2)))}}continue}
+   const pool=r()<s.dens?RHY:SPARSE;const pat=b===7?[4,0,0,0,4,0,0,0]:pool[Math.floor(r()*pool.length)];
+   const c=s.prog[b],ct=[c,c+2,c+4];const bar=[];
+   for(let i=0;i<8;i++){if(!pat[i]){bar.push(null);continue}
+    if(i===0||i===4)deg=near(deg,ct);else{deg+=[-2,-1,-1,1,1,2][Math.floor(r()*6)];deg=Math.max(0,Math.min(11,deg))}
+    if(b===7&&i===4)deg=near(deg,[0]);
+    bar.push({d:deg,len:pat[i]})}
+   bars.push(bar)}
+  return bars}
+ const midi=(s,deg,oct)=>s.root+12*oct+12*Math.floor(deg/7)+s.mode[((deg%7)+7)%7];
+ const hz=m=>440*Math.pow(2,(m-69)/12);
+ function note(dest,t,f,dur,type,v,o={}){
+  const g=ac.createGain(),a=o.a||.01,rel=o.r||.12;let src;
+  src=ac.createOscillator();src.type=type;src.frequency.value=f;
+  if(o.vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.2;lg.gain.value=f*.012;l.connect(lg).connect(src.frequency);l.start(t);l.stop(t+dur+rel+.05)}
+  let out=src;if(o.lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.lp,t);if(o.sweep)fl.frequency.linearRampToValueAtTime(o.sweep,t+dur);fl.Q.value=o.q||1;src.connect(fl);out=fl}
+  out.connect(g);g.connect(dest);if(o.send)g.connect(o.send);
+  g.gain.setValueAtTime(0.0001,t);
+  if(o.decay){g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+o.decay)}
+  else{g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,dur-.02));g.gain.linearRampToValueAtTime(0.0001,t+dur+rel)}
+  src.start(t);src.stop(t+dur+rel+(o.decay||0)+.05)}
+ function inst(dest,send,t,f,dur,kind,v){
+  if(kind==='pluck')return note(dest,t,f,dur,'triangle',v,{decay:Math.min(.9,dur+.3),send});
+  if(kind==='flute')return note(dest,t,f,dur,'sine',v,{a:.06,r:.18,vib:1,send});
+  if(kind==='bell'){note(dest,t,f,dur,'sine',v,{decay:1.4,send});return note(dest,t,f*2.01,dur,'sine',v*.35,{decay:.5,send})}
+  if(kind==='reed')return note(dest,t,f,dur,'square',v*.55,{a:.02,r:.08,lp:1600,send});
+  if(kind==='wobble')return note(dest,t,f,dur,'sawtooth',v*.6,{a:.02,r:.1,lp:500,sweep:1800,q:6,send});
+  return note(dest,t,f,dur,'triangle',v,{send})}
+ function drum(dest,t,kind){
+  if(kind==='kick'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(dest);o.start(t);o.stop(t+.22);return}
+  const n=ac.createBufferSource();n.buffer=noiseBuf;const f=ac.createBiquadFilter(),g=ac.createGain();
+  if(kind==='hat'){f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.05)}
+  else{f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.14)}
+  n.connect(f).connect(g).connect(dest);n.start(t);n.stop(t+.2)}
+ let cur=null,curName='',step=0,nextT=0,timer=0;
+ function sched(tr,i,t){
+  const s=tr.s,bar=Math.floor(i/8)%8,st=i%8,sp=60/s.bpm/2,c=s.prog[bar],dest=tr.bus,send=s.dly?tr.send:null;
+  const n=tr.mel[bar][st];if(n)inst(dest,send,t,hz(midi(s,n.d,s.lead==='reed'||s.lead==='wobble'?1:1)),n.len*sp*.95,s.lead,.2);
+  const ch=[c,c+2,c+4].map(d=>hz(midi(s,d,0)));
+  if(s.acc==='arp'){const k=[0,1,2,1][st%4];note(dest,t,ch[k],sp*.9,'sine',.06,{decay:sp*1.6,send})}
+  if(s.acc==='sparkle'&&st%2===0){note(dest,t,ch[[0,1,2,1][(st/2)%4]]*2,sp,'sine',.045,{decay:.6,send})}
+  if(s.acc==='pad'&&st===0){ch.forEach(f=>note(dest,t,f,sp*7.5,'triangle',.035,{a:.4,r:.6}))}
+  const bf=hz(midi(s,c,-1));
+  if(s.bass==='root'&&(st===0||st===4))note(dest,t,bf,sp*1.8,'triangle',.2,{r:.08});
+  if(s.bass==='long'&&st===0)note(dest,t,bf,sp*7,'sine',.18,{a:.1,r:.4});
+  if(s.bass==='eighth')note(dest,t,st%4===3?bf*1.5:bf,sp*.8,'triangle',.18,{r:.04,lp:900});
+  if(s.bass==='bounce'&&st%2===0)note(dest,t,st%4===2?bf*1.5:bf,sp*.6,'triangle',.2,{r:.03});
+  if(s.drums==='light'){if(st===0||st===4)drum(dest,t,'kick');if(st===2||st===6)drum(dest,t,'hat')}
+  if(s.drums==='drive'){if(st===0||st===3||st===4)drum(dest,t,'kick');if(st===2||st===6)drum(dest,t,'snare');if(st%2)drum(dest,t,'hat')}
+ }
+ function pumpMusic(){if(!cur||!ac||ac.state!=='running')return;const sp=60/cur.s.bpm/2;
+  if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
+  while(nextT<ac.currentTime+.3){try{sched(cur,step,nextT)}catch(e){if(!pumpMusic.err){pumpMusic.err=1;console.error(e)}}nextT+=sp;step++}}
+ const songFor=z=>z==='heart'?(S&&S.won?'victory':'heart'):SONGS[z]?z:'village';
+ function play(z){prefetch(z);
+  const name=songFor(z);if(!ctx()||name===curName)return;curName=name;
+  if(cur){const old=cur;old.bus.gain.setTargetAtTime(0,ac.currentTime,.4);setTimeout(()=>{try{old.bus.disconnect()}catch(e){}},2500)}
+  const s=SONGS[name];const bus=ac.createGain();bus.gain.value=0;bus.connect(musicBus);bus.gain.setTargetAtTime(1,ac.currentTime+.3,.5);
+  const send=ac.createGain();send.gain.value=s.dly;send.connect(delay);delay.delayTime.setValueAtTime(60/s.bpm*.75,ac.currentTime);
+  cur={s,bus,send,mel:s.mel||(s.mel=compose(s))};step=0;nextT=ac.currentTime+.2;
+  if(!timer)timer=setInterval(pumpMusic,60);}
+ let ducked=false;
+ function musicLevel(){if(!ac)return;const v=musicOn()?(ducked?.1:.32):0;musicBus.gain.setTargetAtTime(v,ac.currentTime,.25)}
+ // ---------- voices
+ const SS=window.speechSynthesis,canSpeak=!!(SS&&window.SpeechSynthesisUtterance);
+ const PROF={
+  quiz:{p:1,r:.95,g:'f',pref:['Samantha','Ava','Allison','Google US English','Microsoft Aria','Microsoft Jenny','Microsoft Zira']},
+  oona:{p:.95,r:.95,g:'f',pref:['Moira','Karen','Fiona','Microsoft Sonia']},
+  rowan:{p:.72,r:.86,g:'m',pref:['Daniel','Arthur','Oliver','Google UK English Male','Microsoft George']},
+  tull:{p:.85,r:.92,g:'m',pref:['Rishi','Aaron','Lee','Tom','Microsoft Guy']},
+  ziva:{p:1.25,r:1.02,g:'f',pref:['Tessa','Veena','Zoe','Google UK English Female','Microsoft Libby']},
+  brann:{p:.8,r:.92,g:'m',pref:['Gordon','Lee','Microsoft Ryan','Google UK English Male']},
+  wren:{p:1.12,r:.95,g:'f',pref:['Kate','Serena','Martha','Catherine','Karen','Microsoft Natasha']},
+  tock:{p:1,r:.84,g:'m',pref:['Alex','Evan','Nathan','Tom','Microsoft David']},
+  flick:{p:1.75,r:1.06,g:'f',pref:['Samantha','Ava']},
+  pip:{p:1.3,r:1.04,g:'m'},bram:{p:.8,r:.95,g:'m'},juno:{p:1.38,r:1.08,g:'f'},gus:{p:.7,r:.95,g:'m'},ash:{p:1.15,r:1.05,g:'m'},ferd:{p:.62,r:.82,g:'m'},lumi:{p:1.4,r:.98,g:'f'},
+  murk:{p:.82,r:1,g:'m',share:1,pref:['Arthur','Daniel','Oliver','Gordon','Aaron','Google UK English Male','Microsoft Ryan','Microsoft George']},boss:{p:.74,r:.9,g:'m',share:1,pref:['Gordon','Arthur','Daniel','Aaron','Lee','Microsoft Ryan','Microsoft George','Google UK English Male']}};
+ const ORDERV=['quiz','oona','rowan','tull','ziva','brann','wren','tock','flick','pip','bram','juno','gus','ash','ferd','lumi','murk','boss'];
+ const FEM=/samantha|karen|moira|tessa|victoria|allison|ava|susan|zoe|fiona|veena|serena|kate|martha|catherine|nicky|joelle|flo|sandy|shelley|grandma|female|zira|aria|jenny|libby|sonia|natasha|hazel|susan|emma|olivia|amy|salli|kimberly|joanna/i;
+ const MAL=/daniel|alex|tom|oliver|rishi|aaron|arthur|gordon|lee|fred|evan|nathan|reed|rocko|eddy|grandpa|male|david|mark|guy|ryan|george|william|james|brian|matthew|joey|justin|ralph/i;
+ const NOVEL=/fred|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|kathy|eloquence|pipe organ/i;
+ let VMAP={};
+ function pickVoices(){
+  if(!canSpeak)return;let vs=SS.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)&&!NOVEL.test(v.name));if(!vs.length)return;
+  const seen=new Set();vs=vs.filter(v=>!seen.has(v.name)&&seen.add(v.name));
+  const qual=v=>/premium/i.test(v.name+' '+v.voiceURI)?2:/enhanced|neural|natural/i.test(v.name+' '+v.voiceURI)?1:0;
+  vs.sort((a,b)=>(qual(b)-qual(a))||(b.localService-a.localService)||((/en[-_]US/i.test(b.lang))-(/en[-_]US/i.test(a.lang))));
+  const best=qual(vs[0]);
+  const used=new Map();const g=v=>FEM.test(v.name)&&!/male/i.test(v.name.replace(/female/i,''))?'f':MAL.test(v.name)?'m':'u';
+  VMAP={};
+  for(const id of ORDERV){const pr=PROF[id];let v=null;
+   for(const p of pr.pref||[]){const c=vs.find(x=>x.name.toLowerCase().startsWith(p.toLowerCase())&&(pr.share||!used.has(x.name)));if(c){v=c;break}}
+   const min=k=>{const c=vs.filter(k);if(!c.length)return null;return c.reduce((a,b)=>(used.get(a.name)||0)<=(used.get(b.name)||0)?a:b)};
+   if(!v&&best)v=min(x=>qual(x)===best&&g(x)===pr.g)||min(x=>qual(x)===best);
+   if(!v)v=min(x=>g(x)===pr.g)||min(x=>g(x)==='u')||min(()=>true);
+   VMAP[id]=v;used.set(v.name,(used.get(v.name)||0)+1)}
+ }
+ if(canSpeak){pickVoices();try{SS.addEventListener('voiceschanged',pickVoices)}catch(e){SS.onvoiceschanged=pickVoices}}
+ const SYM=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Fe'.split(' '));
+ const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+ function sayFormula(tok){
+  if(/^(OK|NO|SO|ON|OH|HI|CO)$/.test(tok))return tok;
+  const m=tok.match(/^(\d*)((?:[A-Z][a-z]?[₀-₉]*)+)([⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]?)$/);if(!m)return tok;
+  const parts=m[2].match(/[A-Z][a-z]?[₀-₉]*/g);
+  if(!parts.every(p=>SYM.has(p.replace(/[₀-₉]/g,''))))return tok;
+  const hasSub=/[₀-₉]/.test(m[2]),hasChg=!!m[3];if(!hasSub&&!hasChg&&parts.length<2)return tok;
+  let out=(m[1]?m[1]+' ':'')+parts.map(p=>{const sy=p.replace(/[₀-₉]/g,''),n=p.slice(sy.length).split('').map(c=>SUBD.indexOf(c)).join('');return sy.split('').join(' ').toUpperCase()+(n?' '+n:'')}).join(' ');
+  if(hasChg){const n=m[3].replace(/[⁺⁻]/g,'').split('').map(c=>SUPD.indexOf(c)).join('');out+=' '+(n?n+' ':'')+(m[3].includes('⁻')?'minus':'plus')}
+  return out}
+ function clean(t){
+  t=String(t).replace(/<[^>]*>/g,' ');
+  t=t.replace(/10²³/g,'10 to the 23rd').replace(/°C/g,' degrees Celsius').replace(/g\/mol/g,'grams per mole').replace(/\bpH\b/g,'P H')
+   .replace(/→/g,' makes ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/(\d) = /g,'$1 equals ').replace(/ = /g,' equals ').replace(/−(?=\d)/g,'minus ').replace(/\(\+\)/g,'(plus)').replace(/\(−\)/g,'(minus)').replace(/[−–—]/g,', ');
+  t=t.replace(/\d*[A-Z][A-Za-z₀-₉]*[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]?/g,sayFormula);
+  t=t.replace(/ \+ /g,' plus ').replace(/\s+/g,' ').trim();
+  return t}
+ // ---------- recorded voice clips (natural voices made ahead of time), device speech as backup
+ let VIDX=null,vidxP=null,idxDone=false,idxWait=0;const PACKS={},DEC=new Map();
+ const vbase=()=>{try{return new URL('voice/',document.baseURI).href}catch(e){return 'voice/'}};
+ function loadIdx(){if(vidxP)return vidxP;if(typeof fetch!=='function'){idxDone=true;return vidxP=Promise.resolve(null)}vidxP=fetch(vbase()+'index.json').then(r=>r.ok?r.json():null).then(j=>{VIDX=j;idxDone=true;return j}).catch(()=>{idxDone=true;return null});return vidxP}
+ function loadPack(n){if(!PACKS[n])PACKS[n]=fetch(vbase()+n+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete PACKS[n];return null});return PACKS[n]}
+ const vkey=(id,t)=>id+'|'+t.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim();
+ function clipOf(it){if(!VIDX)return null;return VIDX.c[vkey(it.id,it.text)]||null}
+ function decodeClip(c){const k=c.join(',');if(DEC.has(k))return DEC.get(k);
+  const pr=loadPack(VIDX.p[c[0]]).then(buf=>{if(!buf||!ac)return null;const sl=buf.slice(c[1],c[1]+c[2]);
+   return new Promise(res=>{let d=false;const ok=b=>{if(!d){d=true;res(b)}},no=()=>{if(!d){d=true;res(null)}};try{const r=ac.decodeAudioData(sl,ok,no);if(r&&r.then)r.then(ok,no)}catch(e){no()}})});
+  DEC.set(k,pr);if(DEC.size>80)DEC.delete(DEC.keys().next().value);return pr}
+ function prefetch(z){loadIdx().then(j=>{if(!j)return;const n=j.z&&j.z[z];(n||[]).forEach(loadPack)})}
+ const DEVP={quiz:[1,1],flick:[1.3,1.05],murk:[.92,1],boss:[.86,.95]};
+ let Q=[],speaking=null,gen=0,cancelAt=0,pumpT=0,wd=0,src=null;
+ function hush(){Q.length=0;gen++;if(src){try{src.onended=null;src.stop()}catch(e){}src=null}
+  if(speaking||(canSpeak&&(SS.speaking||SS.pending))){speaking=null;try{SS.cancel()}catch(e){}cancelAt=performance.now()}speaking=null;clearTimeout(wd);clearTimeout(pumpT);pumpT=0;duck(false)}
+ function duck(on){if(ducked!==on){ducked=on;musicLevel()}}
+ function items(who,text){const id=PROF[who]?who:'quiz';const parts=Array.isArray(text)?text:[text];const out=[];
+  for(const p of parts){if(p&&p.opt){const t=clean(p.opt).replace(/[.!?]+$/,'');if(t)out.push({id,text:t+'.',opt:1});continue}
+   for(const s of (clean(p).match(/[^.!?]+[.!?]*["”’)]*\s*/g)||[]).map(s=>s.trim()))if(/[a-z0-9]/i.test(s))out.push({id,text:s})}
+  return out}
+ function speak(who,text,mode){
+  if(!voiceOn()||!text)return;
+  const its=items(who,text);if(!its.length)return;
+  if(window.__voLog)its.forEach(i=>window.__voLog(i));
+  if(mode==='replace'||(mode==='replaceQuiz'&&[speaking,...Q].filter(Boolean).every(x=>x.id==='quiz')))hush();
+  else if(mode==='next')Q.length=0;
+  Q.push(...its);pump()}
+ function pump(){
+  if(speaking||pumpT)return;if(!Q.length){duck(false);return}
+  const wait=80-(performance.now()-cancelAt);if(wait>0){pumpT=setTimeout(()=>{pumpT=0;pump()},wait);return}
+  if(!idxDone&&ac&&ac.state==='running'&&idxWait<15){idxWait++;loadIdx();pumpT=setTimeout(()=>{pumpT=0;pump()},200);return}
+  const it=Q.shift();speaking=it;const my=gen;let done=false;duck(true);
+  const fin=gap=>{if(done)return;done=true;clearTimeout(wd);src=null;if(my!==gen)return;
+   const go=()=>{if(my!==gen)return;speaking=null;pump()};if(gap)pumpT=setTimeout(()=>{pumpT=0;go()},gap);else go()};
+  const device=()=>{if(my!==gen||done)return;if(!canSpeak){fin(0);return}
+   const u=new SpeechSynthesisUtterance(it.text);const v=VMAP[it.id];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+   const dp=DEVP[it.id]||[1,1];u.pitch=dp[0];u.rate=dp[1];u.volume=1;
+   u.onend=()=>fin(0);u.onerror=()=>fin(0);clearTimeout(wd);wd=setTimeout(()=>fin(0),2500+it.text.length*120);
+   try{SS.speak(u)}catch(e){fin(0)}};
+  const c=ac&&ac.state==='running'?clipOf(it):null;
+  if(!c){device();return}
+  wd=setTimeout(device,4000);
+  decodeClip(c).then(b=>{if(my!==gen||done)return;clearTimeout(wd);if(!b||!ac){device();return}
+   try{const s=ac.createBufferSource();s.buffer=b;s.connect(voiceBus);src=s;
+    s.onended=()=>fin(it.opt?140:/[,:;]$/.test(it.text)?60:220);s.start();
+    wd=setTimeout(()=>fin(0),b.duration*1000+1500);
+    const nx=Q[0]&&clipOf(Q[0]);if(nx)decodeClip(nx)}catch(e){device()}})}
+ // ---------- unlock (must run inside a tap on iPhone)
+ function unlock(){
+  const c=ctx();if(c&&c.state!=='running'){try{c.resume()}catch(e){}}
+  if(c&&!unlocked){try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}}
+  if(canSpeak&&!unlocked){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u)}catch(e){}}
+  unlocked=true;musicLevel();loadIdx()}
+ document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){hush();try{ac.suspend()}catch(e){}}else if(started){try{ac.resume()}catch(e){}}});
+ // ---------- read new text that appears in puzzles and battles
+ const last=new WeakMap();let modalWho='quiz';
+ function scan(){
+  const sh=document.getElementById('sheet');if(!sh||document.getElementById('modal').hidden)return;
+  const tk=sh.querySelector('#tk');
+  if(tk&&last.get(tk)!==tk.textContent){last.set(tk,tk.textContent);const sm=tk.querySelector('small');const main=tk.textContent.slice(0,tk.textContent.length-(sm?sm.textContent.length:0));speak(modalWho,main+(sm?'. '+sm.textContent:''),'next')}
+  sh.querySelectorAll('.q').forEach(q=>{if(last.get(q))return;last.set(q,1);const opts=[...q.parentNode.querySelectorAll('.opt')].map(o=>o.textContent);
+   speak('quiz',[q.textContent,...(opts.length>1?['Is it:',...opts.slice(0,-1).map(o=>({opt:o})),'Or:',{opt:opts[opts.length-1]}]:[])],'replaceQuiz')});
+  sh.querySelectorAll('.why').forEach(w=>{if(last.get(w))return;last.set(w,1);speak('quiz',w.textContent,'replaceQuiz')});
+ }
+ try{new MutationObserver(scan).observe(document.getElementById('modal'),{childList:true,subtree:true,characterData:true})}catch(e){}
+ setTimeout(loadIdx,0);
+ return{ctx,sfxOut,unlock,play,hush,speak,clean,musicLevel,
+  set who(w){modalWho=w},get who(){return modalWho},
+  zone(z){if(started)play(z);prefetch(z)},prefetch,items,vkey,loadIdx,get idx(){return VIDX},
+  cry(boss){const c=boss?['Argh! Lucky guess!','Bah! You’ll not beat me!','Hrmph! Again, then!','Oof! My poor goo!']:['Oof! Right on the nose!','Bah! Lucky!','Argh, my goo!','Hah! That one stung!'];speak(boss?'boss':'murk',c[Math.floor(Math.random()*c.length)],'replace')},
+  canSpeak,get voices(){return VMAP}}
+})();
+
+// ===== Engine =====
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const SAVEKEY='keepers-vale-v1';
+let T=40,DPR=1,VW=300,VH=300,NOW=0,S=null,started=false;
+genWorld();
+const fresh=()=>({v:1,music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
+function loadSave(){try{const r=localStorage.getItem(SAVEKEY);const o=r?JSON.parse(r):null;return o&&o.v===1?o:null}catch(e){return null}}
+function save(){if(!S)return;S.x=P.x;S.y=P.y;S.dir=P.dir;try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
+const lvl=()=>1+Math.floor(S.xp/100);
+const maxH=()=>Math.min(10,4+lvl());
+const P={x:START[0],y:START[1],fx:START[0],fy:START[1],t:1,dir:'down',moving:false};
+const F={x:START[0],y:START[1]+1,fx:START[0],fy:START[1]+1,t:1,dir:'down'};
+const CAM={x:0,y:0};
+let path=[],pending=null,held=[],tapMark=null,lastZone=null;
+
+// ---- sound
+let actx=null;
+function snd(kind){if(!S||!S.sound)return;try{actx=AU.ctx();if(!actx||actx.state!=='running')return;const seq={good:[[660,.08],[990,.14]],bad:[[180,.18]],pick:[[880,.06],[1175,.06],[1568,.12]],talk:[[520,.04]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],hit:[[300,.06],[600,.08]]}[kind]||[];let t0=actx.currentTime;for(const [f,d] of seq){const o=actx.createOscillator(),g=actx.createGain();o.type=kind==='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AU.sfxOut());o.start(t0);o.stop(t0+d+.02);t0+=d*.9}}catch(e){}}
+
+// ---- tiles cache
+const cache=new Map();
+function tileCanvas(key,draw){let c=cache.get(key);if(c)return c;c=document.createElement('canvas');const n=Math.round(T*DPR);c.width=c.height=n;const g=c.getContext('2d');g.scale(DPR,DPR);draw(g,T);cache.set(key,c);return c}
+const isLiq=(x,y)=>{const t=at(x,y);return t===TA||t===TB};
+function tileFor(x,y){
+ const z=zoneAt(x,y);if(!z)return null;const t=at(x,y);const v=Math.floor(hash(x,y)*8);
+ if(t===TA||t===TB){let m=0;if(!isLiq(x,y-1)&&zoneAt(x,y-1))m|=1;if(!isLiq(x+1,y)&&zoneAt(x+1,y))m|=2;if(!isLiq(x,y+1)&&zoneAt(x,y+1))m|=4;if(!isLiq(x-1,y)&&zoneAt(x-1,y))m|=8;
+  if(z==='sea')m=0;
+  if(t===TB){const d=bdir[y*W+x]||1;return tileCanvas(`${z}b${v%4}${m}${d}`,(g,s)=>bridgeArt(g,s,z,v%4,0,m,d))}
+  return tileCanvas(`${z}a${v%4}${m}`,(g,s)=>liquidArt(g,s,PAL[z].liq,m,v%4,0))}
+ if(t===TW)return tileCanvas(`${z}w${v}`,(g,s)=>wallArt(g,s,z,v,1));
+ if(t===TP)return tileCanvas(`${z}p${v}`,(g,s)=>groundArt(g,s,z,v,2,true));
+ return tileCanvas(`${z}g${v}`,(g,s)=>groundArt(g,s,z,v,3,false));
+}
+
+// ---- entities
+const entActive=e=>e.type==='gate'?!S.gates[e.zone]:e.type==='shard'?!S.shards[e.el]:true;
+const entAt=(x,y)=>ents.find(e=>e.x===x&&e.y===y&&entActive(e));
+function solid(x,y){const t=at(x,y);if(t===TW||t===TA||t===TH)return true;const e=entAt(x,y);return !!(e&&e.type!=='shard')}
+function bfs(sx,sy,goals){
+ const gs=new Set(goals.map(([x,y])=>y*W+x));if(gs.has(sy*W+sx))return [];
+ const prev=new Int32Array(W*H).fill(-2);prev[sy*W+sx]=-1;const q=[sy*W+sx];let qi=0;
+ while(qi<q.length){const c=q[qi++];const cx=c%W,cy=(c-cx)/W;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(prev[n]!==-2||solid(nx,ny))continue;prev[n]=c;if(gs.has(n)){const out=[];let k=n;while(k!==sy*W+sx){out.unshift([k%W,(k-k%W)/W]);k=prev[k]}return out}q.push(n)}}
+ return null}
+const busy=()=>!$('#dlg').hidden||!$('#modal').hidden||!$('#title').hidden;
+const near=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)===1;
+const faceTo=(e)=>{P.dir=e.x>P.x?'right':e.x<P.x?'left':e.y>P.y?'down':'up'};
+function tapTile(tx,ty){
+ if(busy()||!started)return;
+ const e=entAt(tx,ty);
+ if(e&&e.type!=='shard'){
+  if(near(P,e)&&!P.moving){faceTo(e);interact(e);return}
+  const goals=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[e.x+dx,e.y+dy]).filter(([x,y])=>!solid(x,y));
+  const p=bfs(P.x,P.y,goals);if(p){path=p;pending=e;tapMark={x:tx,y:ty,t:NOW}}return}
+ if(solid(tx,ty))return;
+ const p=bfs(P.x,P.y,[[tx,ty]]);if(p){path=p;pending=null;tapMark={x:tx,y:ty,t:NOW}}
+}
+function tryStep(nx,ny){
+ const d=nx>P.x?'right':nx<P.x?'left':ny>P.y?'down':'up';P.dir=d;
+ if(solid(nx,ny)){const e=entAt(nx,ny);path=[];if(e&&e.type!=='shard'){held=[];interact(e)}return}
+ F.fx=F.x;F.fy=F.y;F.x=P.x;F.y=P.y;F.t=0;F.dir=d==='left'?'left':d==='right'?'right':F.dir;
+ P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.t=0;P.moving=true;
+}
+function arrive(){
+ P.moving=false;P.t=1;
+ const sh=ents.find(e=>e.type==='shard'&&e.x===P.x&&e.y===P.y&&!S.shards[e.el]);
+ if(sh){collectShard(sh)}
+ const z=zoneAt(P.x,P.y);if(z!==lastZone){lastZone=z;AU.zone(z);banner(ZD[z].name,z==='heart'&&!S.won?'The Muddle waits here':'');updHUD()}
+ if(!path.length&&pending){const e=pending;pending=null;if(near(P,e)&&entActive(e)){faceTo(e);interact(e)}}
+ save();
+}
+function update(dt){
+ const sp=5.5*dt;
+ if(F.t<1)F.t=Math.min(1,F.t+sp);
+ if(busy())return;
+ if(P.moving){P.t+=sp;if(P.t>=1)arrive();return}
+ if(held.length){const d=held[held.length-1];const [dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];path=[];pending=null;tryStep(P.x+dx,P.y+dy);return}
+ if(path.length){const [nx,ny]=path.shift();tryStep(nx,ny)}
+}
+
+// ---- render
+const parts=[];
+function render(){
+ const w=VW,h=VH;ctx.setTransform(DPR,0,0,DPR,0,0);
+ const px=(P.fx+(P.x-P.fx)*P.t),py=(P.fy+(P.y-P.fy)*P.t);
+ let cx,cy;
+ if(!started){cx=24*T+Math.sin(NOW*.15)*T*5-w/2+T/2;cy=33*T+Math.cos(NOW*.11)*T*3-h/2}
+ else{cx=px*T+T/2-w/2;cy=py*T+T/2-h/2}
+ cx=Math.max(0,Math.min(W*T-w,cx));cy=Math.max(0,Math.min(H*T-h,cy));
+ if(W*T<w)cx=(W*T-w)/2;if(H*T<h)cy=(H*T-h)/2;
+ cx=Math.round(cx*DPR)/DPR;cy=Math.round(cy*DPR)/DPR;CAM.x=cx;CAM.y=cy;
+ ctx.fillStyle='#2468b0';ctx.fillRect(0,0,w,h);
+ const x0=Math.max(0,Math.floor(cx/T)),y0=Math.max(0,Math.floor(cy/T)),x1=Math.min(W-1,Math.floor((cx+w)/T)),y1=Math.min(H-1,Math.floor((cy+h)/T));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const im=tileFor(x,y);if(im)ctx.drawImage(im,x*T-cx,y*T-cy,T,T)}
+ if(tapMark&&NOW-tapMark.t<.6){const a=1-(NOW-tapMark.t)/.6;ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(tapMark.x*T-cx+T/2,tapMark.y*T-cy+T*.8,T*.3*(1.4-a*.4),T*.12*(1.4-a*.4),0,0,7);ctx.stroke()}
+ // drawables
+ const list=[];
+ for(const hs of houses)list.push([hs.y+1.9,()=>houseArt(ctx,hs.x*T-cx,hs.y*T-cy,T,hs.col)]);
+ for(const e of ents){if(e.x<x0-2||e.x>x1+2||e.y<y0-2||e.y>y1+2)continue;if(!entActive(e))continue;list.push([e.y+.5,()=>drawEnt(e,e.x*T-cx,e.y*T-cy)])}
+ if(started){
+  const fx=(F.fx+(F.x-F.fx)*F.t),fy=(F.fy+(F.y-F.fy)*F.t);
+  list.push([fy+.45,()=>newt(ctx,fx*T-cx+T/2,fy*T-cy+T*.95,T,F.dir,NOW)]);
+  list.push([py+.5,()=>person(ctx,px*T-cx+T/2,py*T-cy+T*.97,T,LK.you,P.dir,NOW,P.moving)]);
+ }
+ list.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
+ ambient(cx,cy,w,h);
+ if(started&&!busy())pointer(cx,cy,w,h);
+}
+function drawEnt(e,x,y){
+ const s=T;
+ if(e.type==='npc'){let d='down';if(Math.abs(e.x-P.x)+Math.abs(e.y-P.y)<=3)d=P.x<e.x-0?'left':P.x>e.x?'right':P.y<e.y?'up':'down';if(e.role==='teacher'&&!S.done[e.zone]){ctx.fillStyle='#ffd24a';const b=Math.sin(NOW*4)*s*.05;ctx.font=`900 ${Math.round(s*.42)}px Nunito,sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.strokeStyle='#5a3a00';ctx.lineWidth=3;ctx.strokeText('!',x+s/2,y-s*.18+b);ctx.fillText('!',x+s/2,y-s*.18+b)}
+  person(ctx,x+s/2,y+s*.97,s,LK[e.id],d,NOW+e.x,false);return}
+ if(e.type==='gate'){murk(ctx,x+s/2,y+s*.95,s,NOW+e.x,ZD[e.zone].key&&'#6d5a8a');ctx.fillStyle=ZD[e.zone].key;circ(ctx,x+s*.5,y+s*.12,s*.06);return}
+ if(e.type==='chest'){chestArt(ctx,x,y,s,!!S.chests[e.zone]);return}
+ if(e.type==='shard'){shardArt(ctx,x,y,s,NOW,ZD[e.zone].key,e.el);return}
+ if(e.type==='sign'){signArt(ctx,x,y,s);return}
+ if(e.type==='well'){wellArt(ctx,x,y,s);return}
+ if(e.type==='boss'){altarArt(ctx,x,y,s,NOW,S.won);if(!S.won)murk(ctx,x+s/2,y+s*.55,s,NOW,'#4b3a6a',true);return}
+}
+function ambient(cx,cy,w,h){
+ if(RM)return;const z=started?zoneAt(P.x,P.y):'village';
+ const sty={village:['#fff8c0',.3,-.2,2],woods:['#d9ff7a',.2,-.1,2.5],lake:['#ffffff',.1,.8,2.5],caves:['#9ff0ff',.1,-.15,2],ember:['#ffb03a',.2,-.9,2],marsh:['#e9f5c0',.15,-.1,1.5],sky:['#ffffff',.6,0,1.5],heart:['#ffe58a',.1,-.3,2]}[z]||['#fff',0,0,0];
+ while(parts.length<26)parts.push({x:Math.random(),y:Math.random(),p:Math.random()*6});
+ ctx.fillStyle=sty[0];
+ for(const q of parts){q.x+=sty[1]*.0015+Math.sin(NOW+q.p)*.0004;q.y+=sty[2]*.0015;if(q.y<-.05)q.y=1.05;if(q.y>1.05)q.y=-.05;if(q.x>1.05)q.x=-.05;
+  ctx.globalAlpha=.35+.35*Math.sin(NOW*2+q.p);circ(ctx,q.x*w,q.y*h,sty[3])}
+ ctx.globalAlpha=1;
+}
+function pointer(cx,cy,w,h){
+ const o=objective();if(!o.target)return;
+ const tx=o.target[0]*T-cx+T/2,ty=o.target[1]*T-cy+T/2;
+ if(tx>0&&tx<w&&ty>0&&ty<h){const b=Math.sin(NOW*5)*4;ctx.fillStyle='#ffd24a';ctx.strokeStyle='#5a3a00';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,ty-T*.55+b);ctx.lineTo(tx-9,ty-T*.55-12+b);ctx.lineTo(tx+9,ty-T*.55-12+b);ctx.closePath();ctx.fill();ctx.stroke();return}
+ const mx=w/2,my=h/2,a=Math.atan2(ty-my,tx-mx);const r=Math.min(w,h)/2-30;const ax=mx+Math.cos(a)*r,ay=my+Math.sin(a)*r;
+ ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.globalAlpha=.6+.3*Math.sin(NOW*4);ctx.fillStyle='#ffd24a';ctx.strokeStyle='#5a3a00';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-12);ctx.lineTo(-3,0);ctx.lineTo(-8,12);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+}
+
+// ---- HUD
+const heartSVG=on=>`<svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17C-5 7 3-4 10 3.5C17-4 25 7 10 17Z" fill="${on?'#ff4d6d':'rgba(255,255,255,.22)'}"/></svg>`;
+function updHUD(){
+ if(!S)return;const z=zoneAt(P.x,P.y);
+ $('#zname').textContent=ZD[z]?ZD[z].name:'';$('#lvl').textContent='Level '+lvl();
+ let hs='';for(let i=0;i<maxH();i++)hs+=heartSVG(i<S.hearts);$('#hearts').innerHTML=hs;
+ $('#keys').innerHTML=ORDER.map(z=>gemSVG(ZD[z].key,!!S.done[z])).join('');
+ const o=objective();$('#goal').innerHTML='<b>Goal:</b> '+o.text;
+}
+function nextZone(){return ORDER.find(z=>!S.done[z]||!S.gates[z])}
+function objective(){
+ if(!S)return{text:''};
+ if(S.won){const n=Object.keys(S.shards).length;return{text:n<21?`The Table is whole! ${21-n} element shards are still hidden.`:'You found all 21 shards. You are a true Keeper!'}}
+ const z=nextZone();
+ if(!z)return{text:'Take all 7 Keystones to the Heart of the Vale and face the Muddle.',target:[24,21]};
+ const d=ZD[z];
+ if(!S.done[z]){const e=ents.find(e=>e.role==='teacher'&&e.zone===z);return{text:`Find ${d.t.name} in ${d.name}.`,target:[e.x,e.y]}}
+ const g=ents.find(e=>e.type==='gate'&&e.zone===z);return{text:`Beat the Murkling at the gate to ${ZD[d.gateTo].name}.`,target:[g.x,g.y]};
+}
+let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+let banT=0;function banner(a,b){const e=$('#banner');$('#bantxt').innerHTML=a+(b?`<small>${b}</small>`:'');e.classList.add('show');clearTimeout(banT);banT=setTimeout(()=>e.classList.remove('show'),2200)}
+function gainXP(n){const l0=lvl();S.xp+=n;toast(`+${n} XP`);if(lvl()>l0){S.hearts=maxH();setTimeout(()=>{toast(`Level ${lvl()}! ${maxH()>4+l0?'You gain a heart.':'Your hearts are full.'}`);snd('win')},900)}updHUD();save()}
+
+// ---- dialogue
+let DQ=null;
+function drawPortrait(who){
+ const c=$('#por').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,152,152);
+ const s=118;
+ if(who==='flick'){c.save();c.scale(1.5,1.5);newt(c,50,80,70,'right',1);c.restore();return}
+ if(who==='murk'){murk(c,76,140,120,1,'#6d5a8a');return}
+ if(who==='boss'){murk(c,76,146,78,1,'#4b3a6a',true);return}
+ if(who==='sign'){signArt(c,10,10,132);return}
+ if(who==='chest'){chestArt(c,10,6,132,true);return}
+ if(who==='well'){wellArt(c,14,24,120);return}
+ if(who&&who.startsWith('shard:')){const [, el,col]=who.split(':');shardArt(c,10,10,132,0,col,el);return}
+ if(LK[who]){c.save();person(c,76,190,s*1.25,LK[who],'down',0,false);c.restore()}
+}
+function say(pages,done){DQ={pages,i:0,done};$('#dlg').hidden=false;held=[];showPage()}
+function showPage(){
+ const p=DQ.pages[DQ.i];drawPortrait(p.who);
+ $('#dwho').textContent=p.name||'';$('#dtext').textContent=p.text;
+ const ch=$('#dch');ch.innerHTML='';
+ const list=p.choices||[{label:DQ.i<DQ.pages.length-1?'Next':'OK'}];
+ list.forEach((o,i)=>{const b=document.createElement('button');b.className='btn'+(i>0?' alt':'');b.textContent=o.label;b.onclick=ev=>{ev.stopPropagation();choose(o)};ch.appendChild(b)});
+ snd('talk');AU.speak(p.who&&p.who.startsWith('shard')?'quiz':p.who,p.text,'replace');
+ setTimeout(()=>{const b=ch.querySelector('button');b&&b.focus({preventScroll:true})},30);
+}
+function choose(o){
+ if(o.fn){const d=DQ;closeDlg();o.fn();return}
+ if(DQ.i<DQ.pages.length-1){DQ.i++;showPage();return}
+ const done=DQ.done;closeDlg();done&&done();
+}
+function closeDlg(){AU.hush();$('#dlg').hidden=true;DQ=null;updHUD()}
+$('#dlg').addEventListener('click',()=>{if(!DQ)return;const p=DQ.pages[DQ.i];if(!p.choices)choose({})});
+const who=(id,name,text,choices)=>({who:id,name,text,choices});
+const flick=(text,choices)=>who('flick','Flick',text,choices);
+
+// ---- interactions
+function interact(e){
+ if(e.type==='npc')return e.role==='teacher'?teacherTalk(e.zone):folkTalk(e);
+ if(e.type==='sign')return say([who('sign','Signpost',ZD[e.zone].sign)]);
+ if(e.type==='well'){S.hearts=maxH();save();return say([who('well','Village well','You drink the cool, clear water. Your hearts are full again!')])}
+ if(e.type==='chest')return openChest(e);
+ if(e.type==='gate')return gateTalk(e);
+ if(e.type==='boss')return bossTalk();
+}
+function folkTalk(e){const d=ZD[e.zone].f;S.talked['f'+e.zone]=(S.talked['f'+e.zone]||0)+1;const line=d.lines[(S.talked['f'+e.zone]-1)%d.lines.length];say([who(d.id,d.name,line)])}
+function teacherTalk(z){
+ const d=ZD[z],T0=d.t;const heal=S.hearts<maxH();S.hearts=maxH();save();
+ const tp=(text,ch)=>who(T0.id,T0.name,text,ch);
+ const start={label:`Start the ${d.chal}`,fn:()=>startMini(z)};
+ if(S.done[z]){
+  return say([tp(`You have mastered ${d.title}, Keeper. Take my notes with you, and come back any time to practice.`,[{label:`Play the ${d.chal} again`,fn:()=>startMini(z,true)},{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
+ }
+ if(!S.talked[z]){
+  S.talked[z]=1;save();
+  const pages=d.lesson.map(t=>tp(t));
+  pages[pages.length-1].choices=[start,{label:'Not yet'}];
+  if(heal)pages.unshift(flick('You look tired. A rest here filled your hearts back up.'));
+  return say(pages);
+ }
+ say([tp(`Ready for the ${d.chal}?`,[start,{label:'Hear the lesson again',fn:()=>{S.talked[z]=0;teacherTalk(z)}},{label:'Not yet'}])]);
+}
+function openChest(e){
+ if(S.chests[e.zone])return say([who('chest','Treasure chest','Empty. You already took the Fizz Tonic.')]);
+ S.chests[e.zone]=true;S.potions++;snd('pick');save();
+ say([who('chest','Treasure chest','You found a Fizz Tonic! In a battle, drink it to get 3 hearts back.')],()=>gainXP(10));
+}
+function collectShard(e){
+ S.shards[e.el]=true;snd('pick');save();
+ const z=SYMZ[e.el],nm=e.el==='Fe'?FE.n:EL[z][1];
+ say([who(`shard:${e.el}:${ZD[e.zone].key}`,`${nm} (${e.el})`,`Element shard! ${nm}, atomic number ${z}. ${FACTS[e.el]}`)],()=>gainXP(10));
+}
+function gateTalk(e){
+ const d=ZD[e.zone],to=ZD[e.to].name;
+ if(!S.done[e.zone])return say([who('murk','Murkling','Hold it right there! Nobody gets past the Muddle’s goo. Off with you!'),flick(`It feeds on confusion. We need to learn from ${d.t.name} first. Then we can beat it with clear thinking!`)]);
+ say([who('murk','Murkling',`Hah! So you want to reach ${to}? Then answer my riddles about ${d.title.toLowerCase()}. Get them wrong and back you go!`,[{label:'Battle!',fn:()=>battle({topic:d.topic,hp:3,name:'Murkling',col:'#6d5a8a',onWin:()=>{S.gates[e.zone]=true;save();say([flick(`It popped like a bubble! The way to ${to} is open.`)],()=>gainXP(30))}})},{label:'Not yet'}])]);
+}
+function bossTalk(){
+ if(S.won)return say([who('sign','The Great Table','The Great Table of Elements glows with all seven Keystones. The Vale is in order again.')]);
+ S.hearts=maxH();save();
+ say([who('boss','The Muddle','So! The little Keeper has gathered the Keystones. Well, I’ve muddled stronger heads than yours. Let’s see if your facts stay straight!'),
+  flick('I warmed you up, your hearts are full. Everything we learned, all at once. You can do this!',[{label:'Face the Muddle',fn:()=>battle({topic:'all',hp:8,name:'The Muddle',col:'#4b3a6a',boss:true,onWin:winGame})},{label:'Not yet'}])]);
+}
+function faint(){
+ S.hearts=maxH();P.x=P.fx=START[0];P.y=P.fy=START[1];P.t=1;P.moving=false;F.x=F.fx=START[0];F.y=F.fy=START[1]+1;path=[];pending=null;save();
+ say([flick('Whew! You fainted, so I carried you back to Hearthmoor. Nothing you learned was lost. Talk to a teacher or drink from the well, then try again!')]);
+}
+
+// ===== Modals, minigames, battles =====
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const SUB='₀₁₂₃₄₅₆₇₈₉';
+const sub=n=>n>1?String(n).split('').map(d=>SUB[+d]).join(''):'';
+const chg=q=>q===0?'0':(q>0?'+':'−')+Math.abs(q);
+const supc=q=>{const m=Math.abs(q);return (m>1?['','','²','³'][m]:'')+(q>0?'⁺':'⁻')};
+let modalClose=null;
+function openModal(title,small,body,col,onClose){
+ $('#sheet').innerHTML=`<div class="mh" style="--k:${col||'#13a090'}"><div><small>${small}</small><h2>${title}</h2></div><button class="x" id="mx">${onClose===false?'':'Leave'}</button></div><div class="mb" id="mb">${body}</div>`;
+ $('#modal').hidden=false;held=[];$('#sheet').scrollTop=0;
+ modalClose=onClose||null;const x=$('#mx');if(onClose===false)x.hidden=true;else x.onclick=()=>{closeModal();modalClose&&modalClose()};
+}
+function closeModal(){AU.hush();$('#modal').hidden=true;$('#sheet').innerHTML='';stopAnim();updHUD()}
+let animId=0;function stopAnim(){cancelAnimationFrame(animId);animId=0}
+function fb(msg,kind){const e=$('#fb');if(!e)return;if(msg)AU.speak(AU.who,msg,'replace');e.textContent=msg;e.className='fb'+(kind?' '+kind:'')}
+// MC runner used in minigames (no hearts lost)
+function mcRun(box,qs,done){
+ let i=0;const next=()=>{if(i>=qs.length)return done();const q=qs[i++];const opts=shuffle([q.a,...q.w]);
+  box.innerHTML=`<p class="q">${q.q}</p><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div><div id="mcw"></div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(box.dataset.lock==='1')return;box.dataset.lock='1';const ok=b.textContent===q.a;
+   box.querySelectorAll('.opt').forEach(x=>{if(x.textContent===q.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')});snd(ok?'good':'bad');
+   box.querySelector('#mcw').innerHTML=`<div class="why">${ok?'Correct! ':'Not quite. '}${q.why}</div><button class="btn wide" style="margin-top:10px" id="mcn">Next</button>`;
+   box.querySelector('#mcn').onclick=()=>{box.dataset.lock='0';next()}})};
+ next();
+}
+function finishMini(z,replay){
+ closeModal();snd('win');
+ const d=ZD[z];
+ if(replay){S.hearts=maxH();save();return say([who(d.t.id,d.t.name,'Splendid practice! Your mind is as sharp as ever.')])}
+ S.done[z]=true;S.hearts=maxH();save();updHUD();
+ const nextName=ZD[d.gateTo].name;
+ say([who(d.t.id,d.t.name,`You did it! This is the ${d.kname}. Keep it safe.`),
+  who(d.t.id,d.t.name,`A Murkling guards the road to ${nextName}. It will test you on ${d.title.toLowerCase()}, so remember what you learned!`),
+  flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! I'll point the way with the yellow arrow.`)],()=>gainXP(50));
+}
+function startMini(z,replay){AU.who=ZD[z].t.id;({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
+function showNotes(z){const d=ZD[z];openModal(d.title,`${d.t.name}'s notes`,`<div class="les"><ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul></div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
+
+// ---------- 1. Atom Forge
+function miniAtom(z,rep){
+ const tasks=[{p:1,n:0,e:1,t:'Build a neutral hydrogen-1 atom.',h:'Hydrogen-1: mass number 1.'},{p:2,n:2,e:2,t:'Build a neutral helium-4 atom.',h:'Helium-4: mass number 4.'},{p:3,n:4,e:3,t:'Build a neutral lithium-7 atom.',h:'Lithium-7: mass number 7.'},{p:6,n:6,e:6,t:'Build a neutral carbon-12 atom.',h:'Carbon-12: mass number 12.'},{p:8,n:8,e:8,t:'Build a neutral oxygen-16 atom.',h:'Oxygen-16: mass number 16.'},{p:11,n:12,e:10,t:'Build a sodium-23 ion with a +1 charge.',h:'Sodium-23: mass number 23. It lost one electron.'}];
+ let i=0,c={p:0,n:0,e:0};const max={p:12,n:14,e:12};
+ openModal('Atom Forge','Lesson 1: Atoms',`<div class="task" id="tk"></div><div class="two"><svg class="big" id="asvg" viewBox="-115 -115 230 230" aria-label="Atom picture"></svg><div class="read" id="ard"></div></div>
+ <div class="ctr">${[['p','Protons (+)','#e8412f'],['n','Neutrons','#9aa3ad'],['e','Electrons (−)','#2f7fe0']].map(([k,l,col])=>`<div class="cnt"><span class="lab"><i class="dot" style="background:${col}"></i>${l}</span><button data-k="${k}" data-d="-1" aria-label="Remove">−</button><b id="c${k}">0</b><button data-k="${k}" data-d="1" aria-label="Add">+</button></div>`).join('')}</div>
+ <div id="fb" class="fb"></div><button class="btn wide" id="chk">Forge it!</button>`,ZD[z].key);
+ const draw=()=>{const tk=tasks[i];$('#tk').innerHTML=`Atom ${i+1} of ${tasks.length}: ${tk.t}<small>${tk.h}</small>`;['p','n','e'].forEach(k=>$('#c'+k).textContent=c[k]);
+  const nuc=[];const tot=c.p+c.n;let a=c.p,b=c.n;for(let k=0;k<tot;k++){if((k%2===0&&a)||!b){nuc.push('p');a--}else{nuc.push('n');b--}}
+  let s='<circle r="112" fill="#f4fbf9"/>';const sh=[[0,2,44],[2,10,74],[10,18,100]];
+  sh.forEach(([lo,hi,r])=>{if(c.e>lo||lo===0)s+=`<circle r="${r}" fill="none" stroke="#b9d2cc" stroke-width="2" stroke-dasharray="${c.e>lo?'0':'4 4'}"/>`});
+  s+='<g class="spin">';sh.forEach(([lo,hi,r])=>{const n=Math.max(0,Math.min(c.e,hi)-lo);for(let k=0;k<n;k++){const an=k/n*Math.PI*2-Math.PI/2;s+=`<circle cx="${(Math.cos(an)*r).toFixed(1)}" cy="${(Math.sin(an)*r).toFixed(1)}" r="7" fill="#2f7fe0" stroke="#fff" stroke-width="2"/>`}});s+='</g>';
+  nuc.forEach((t,k)=>{const rr=6.2*Math.sqrt(k),an=k*2.39996;s+=`<circle cx="${(Math.cos(an)*rr).toFixed(1)}" cy="${(Math.sin(an)*rr).toFixed(1)}" r="7.5" fill="${t==='p'?'#e8412f':'#9aa3ad'}" stroke="rgba(0,0,0,.25)"/>`});
+  $('#asvg').innerHTML=s;
+  const el=c.p>0&&c.p<=20?EL[c.p][1]+' ('+EL[c.p][0]+')':c.p===0?'Nothing yet':'?';const q=c.p-c.e;
+  $('#ard').innerHTML=`<div>Element <b>${el}</b></div><div>Atomic number <b>${c.p}</b></div><div>Mass number <b>${c.p+c.n}</b></div><div>Charge <b>${q===0?'0 (neutral)':chg(q)}</b></div><div>Shells <b>${[Math.min(c.e,2),Math.max(0,Math.min(c.e,10)-2),Math.max(0,c.e-10)].filter((v,k)=>v||k===0).join(', ')}</b></div>`;
+ };
+ $('#mb').querySelectorAll('.cnt button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;c[k]=Math.max(0,Math.min(max[k],c[k]+ +b.dataset.d));fb('');draw()});
+ $('#chk').onclick=()=>{const tk=tasks[i];const nm=EL[tk.p][1];
+  if(c.p!==tk.p)return fb(`Check the protons. ${nm} always has ${tk.p} proton${tk.p>1?'s':''}.`,'bad'),snd('bad');
+  if(c.n!==tk.n)return fb(`Protons + neutrons must equal the mass number, ${tk.p+tk.n}.`,'bad'),snd('bad');
+  if(c.e!==tk.e)return fb(tk.p===tk.e?'A neutral atom has as many electrons as protons.':'A +1 ion has one fewer electron than protons.','bad'),snd('bad');
+  snd('good');i++;
+  if(i>=tasks.length){fb('Perfect! Every atom is forged.','good');$('#chk').textContent='Claim the Keystone';$('#chk').onclick=()=>finishMini(z,rep);return}
+  fb(`Yes! That is ${nm}. On to the next one.`,'good');c={p:0,n:0,e:0};setTimeout(draw,0)};
+ draw();
+}
+
+// ---------- 2. Table restoration
+const tpos=zn=>zn===1?[0,0]:zn===2?[0,7]:zn<=10?[1,zn-3]:zn<=18?[2,zn-11]:[3,zn-19];
+function miniTable(z,rep){
+ let round=0,sel=null,placed=new Set(),miss=0;
+ openModal('Table Restoration','Lesson 2: The periodic table',`<div class="task" id="tk"></div><div class="ptab" id="pt"></div><div class="cards" id="cd"></div><div id="fb" class="fb"></div><div id="tend"></div>`,ZD[z].key);
+ const rng=()=>round===0?[1,10]:[11,20];
+ let deck=[];
+ const setup=()=>{const [a,b]=rng();deck=shuffle(Array.from({length:b-a+1},(_,k)=>a+k));draw();
+  $('#tk').innerHTML=round===0?'Round 1: Put elements 1 to 10 back in order.<small>Tap a stone, then tap its spot. Rows go left to right, like reading.</small>':'Round 2: Now elements 11 to 20.<small>Row 3 starts again at the left with sodium (11).</small>'};
+ const draw=()=>{let g='';const [a,b]=rng();
+  for(let r=0;r<4;r++)for(let col=0;col<8;col++){const zn=[...Array(20)].map((_,k)=>k+1).find(k=>{const p=tpos(k);return p[0]===r&&p[1]===col});
+   if(!zn){g+='<div class="cell gap"></div>';continue}
+   if(placed.has(zn)){g+=`<div class="cell filled" style="background:${FAMC[FAM[EL[zn][0]]]}"><small>${zn}</small>${EL[zn][0]}</div>`;continue}
+   const act=zn>=a&&zn<=b;g+=`<button class="cell${act?'':' dim'}${act&&miss>=2&&sel===zn?' glow':''}" data-z="${zn}" aria-label="Empty spot"></button>`}
+  $('#pt').innerHTML=g;
+  $('#cd').innerHTML=deck.filter(k=>!placed.has(k)).map(k=>`<button class="card${sel===k?' sel':''}" data-c="${k}"><small>${k}</small>${EL[k][0]}</button>`).join('');
+  $('#cd').querySelectorAll('.card').forEach(b=>b.onclick=()=>{sel=+b.dataset.c;miss=0;fb(`${EL[sel][1]}, atomic number ${sel}. Where does it go?`);draw()});
+  $('#pt').querySelectorAll('button.cell').forEach(b=>b.onclick=()=>{const zn=+b.dataset.z;if(sel==null)return fb('First tap a stone below.','bad');
+   if(zn===sel){placed.add(zn);snd('good');fb(`${EL[zn][1]} clicks into place.`,'good');sel=null;miss=0;
+    const [a2,b2]=rng();if([...Array(b2-a2+1)].every((_,k)=>placed.has(a2+k))){if(round===0){round=1;setTimeout(setup,600)}else endT()}draw()}
+   else{snd('bad');miss++;const p=tpos(sel);fb(miss>=2?'The glowing spot is the right one.':`Not there. Count along: ${EL[sel][1]} is number ${sel}. ${p[0]===0?'Row 1 has only H on the left and He on the far right.':`It belongs in row ${p[0]+1}.`}`,'bad');draw()}})};
+ const endT=()=>{$('#tk').innerHTML='The Great Table, rows 1 to 4, is whole again!<small>The colors show families that act alike.</small>';$('#cd').innerHTML='';
+  $('#tend').innerHTML=`<div class="les"><ul><li><i class="dot" style="background:${FAMC['Alkali metal']}"></i>Group 1 (left): alkali metals Li, Na, K. Hydrogen sits above them, but it is a nonmetal.</li><li><i class="dot" style="background:${FAMC['Noble gas']}"></i>Group 18 (right): noble gases He, Ne, Ar. They hardly ever react.</li><li><i class="dot" style="background:${FAMC['Halogen']}"></i>Halogens F and Cl, next to the noble gases, react very easily.</li><li>The full table has a block of transition metals, like iron, in the middle. It starts in row 4, after calcium.</li></ul></div><button class="btn wide" id="tok" style="margin-top:12px">Claim the Keystone</button>`;
+  $('#tok').onclick=()=>finishMini(z,rep)};
+ setup();
+}
+
+// ---------- 3. States of matter
+function miniStates(z,rep){
+ const tasks=[{goal:'solid',t:'Freeze the lake solid so the villagers can walk across.'},{goal:'liquid',t:'Melt the ice into liquid water for the village wells.'},{goal:'gas',t:'Boil the water into steam to spin the mill wheel.'}];
+ let i=0,temp=20;
+ openModal('Thermo Staff','Lesson 3: States of matter',`<div class="task" id="tk"></div><canvas id="pcv" style="width:100%;height:190px;display:block;border-radius:14px;background:#eaf6fb"></canvas>
+ <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span style="font-weight:800">−50</span><input id="tsl" type="range" min="-50" max="150" step="5" value="20" style="flex:1;height:44px;accent-color:#4aa8ff" aria-label="Temperature"><span style="font-weight:800">150</span></div>
+ <div class="big2" id="tv"></div><div id="fb" class="fb"></div><button class="btn wide" id="chk">Cast the spell</button><div id="mcq"></div>`,ZD[z].key);
+ const pc=$('#pcv'),g=pc.getContext('2d');const dpr=Math.min(2,window.devicePixelRatio||1);let pw=300,ph=190;
+ const size=()=>{pw=pc.clientWidth||300;ph=pc.clientHeight||190;pc.width=pw*dpr;pc.height=ph*dpr};size();
+ const N=24,ps=[];for(let k=0;k<N;k++)ps.push({x:Math.random()*pw,y:ph*.6+Math.random()*ph*.35,vx:0,vy:0,a:Math.random()*6,va:0});
+ const state=()=>temp<0?'solid':temp===0?'melting':temp<100?'liquid':temp===100?'boiling':'gas';
+ const label={solid:'Solid ice',melting:'0 °C: melting point (ice and water mixed)',liquid:'Liquid water',boiling:'100 °C: boiling point (water and steam mixed)',gas:'Gas (steam)'};
+ const showT=()=>{$('#tv').textContent=`${temp} °C → ${label[state()]}`};
+ const step=()=>{const st=state();const sp=(temp+60)/60;g.setTransform(dpr,0,0,dpr,0,0);
+  const bg=st==='solid'?'#d9eef9':st==='gas'||st==='boiling'?'#f3f7fa':'#e3f2fb';g.fillStyle=bg;g.fillRect(0,0,pw,ph);
+  if(st==='liquid'||st==='melting'||st==='boiling'){g.fillStyle='rgba(74,168,255,.18)';g.fillRect(0,ph*.42,pw,ph*.58)}
+  ps.forEach((p,k)=>{let mode=st;if(st==='melting')mode=k<N/2?'solid':'liquid';if(st==='boiling')mode=k<N/2?'liquid':'gas';
+   if(mode==='solid'){const cols=8,rx=k%cols,ry=Math.floor(k/cols)%3;const tx=pw/2+(rx-(cols-1)/2)*30,ty=ph-28-ry*28;p.x+=(tx-p.x)*.12+(Math.random()-.5)*sp*1.2;p.y+=(ty-p.y)*.12+(Math.random()-.5)*sp*1.2;p.va=(Math.random()-.5)*.05}
+   else{const lim=mode==='liquid'?[ph*.45,ph-12]:[12,ph-12];const v=mode==='liquid'?.9*sp:2.6*sp;p.vx+=(Math.random()-.5)*v*.5;p.vy+=(Math.random()-.5)*v*.5;const m=Math.hypot(p.vx,p.vy)||1;if(m>v){p.vx*=v/m;p.vy*=v/m}
+    p.x+=p.vx;p.y+=p.vy;if(p.x<12){p.x=12;p.vx=Math.abs(p.vx)}if(p.x>pw-12){p.x=pw-12;p.vx=-Math.abs(p.vx)}if(p.y<lim[0]){p.y+=(lim[0]-p.y)*.2;p.vy=Math.abs(p.vy)}if(p.y>lim[1]){p.y=lim[1];p.vy=-Math.abs(p.vy)}p.va=(Math.random()-.5)*.3*sp}
+   p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle='#e8412f';circ(g,0,0,7);g.fillStyle='#fff';g.strokeStyle='#9aa3ad';g.lineWidth=1;
+   for(const s of [-1,1]){const an=Math.PI/2+s*0.912;g.beginPath();g.arc(Math.cos(an)*8,Math.sin(an)*8,4.5,0,7);g.fill();g.stroke()}g.restore()});
+  g.fillStyle='#1d2827';g.font='800 13px Nunito,sans-serif';g.textAlign='left';g.fillText('Water molecules (H₂O)',8,18);
+  if(!RM)animId=requestAnimationFrame(step)};
+ $('#tsl').oninput=e=>{temp=+e.target.value;showT();fb('');if(RM)step()};
+ const draw=()=>{$('#tk').innerHTML=`Spell ${i+1} of 3: ${tasks[i].t}<small>Slide the temperature, watch the molecules, then cast.</small>`;showT()};
+ $('#chk').onclick=()=>{const st=state(),goal=tasks[i].goal;
+  if(st==='melting'||st==='boiling')return fb('Right at that temperature, two states are mixed together. Go a little further.','bad'),snd('bad');
+  if(st!==goal)return fb(goal==='solid'?'The water is still not frozen. Water freezes below 0 °C.':goal==='liquid'?'Liquid water lives between 0 °C and 100 °C.':'Water boils into steam above 100 °C.','bad'),snd('bad');
+  snd('good');i++;
+  if(i<3){fb(goal==='solid'?'The lake freezes solid! The molecules lock into place and just wiggle.':'Splash! The molecules slide past each other now.','good');draw();return}
+  fb('Whoosh! Steam spins the mill. The molecules fly apart and fill the space.','good');$('#chk').hidden=true;
+  setTimeout(()=>{$('#tk').innerHTML='Last part: Tull has three riddles about other materials.<small>Different substances melt and boil at different temperatures.</small>';
+   mcRun($('#mcq'),[
+    {q:'Iron melts at 1,538 °C. At 1,000 °C, iron is a…',a:'Solid',w:['Liquid','Gas'],why:'1,000 °C is below iron’s melting point, so it stays solid, even though it glows red-hot.'},
+    {q:'Oxygen boils at −183 °C. In a warm room, oxygen is a…',a:'Gas',w:['Solid','Liquid'],why:'Room temperature is far above −183 °C, so oxygen is a gas.'},
+    {q:'Butter melts at about 35 °C. On a 40 °C summer day, butter left outside becomes a…',a:'Liquid',w:['Solid','Gas'],why:'40 °C is above butter’s melting point, so it turns into a puddle!'}],
+    ()=>{$('#mcq').innerHTML='<div class="why">The lake is calm again. Well done, Keeper!</div><button class="btn wide" id="sok" style="margin-top:10px">Claim the Keystone</button>';$('#sok').onclick=()=>finishMini(z,rep)})},700)};
+ draw();step();
+}
+
+// ---------- 4. Bond builder
+function miniBonds(z,rep){
+ const tasks=[{k:'cov',f:'H₂O',c:'O',v:2,n:'water'},{k:'cov',f:'NH₃',c:'N',v:3,n:'ammonia'},{k:'cov',f:'CH₄',c:'C',v:4,n:'methane'},{k:'co2',f:'CO₂',n:'carbon dioxide'},
+  {k:'ion',f:'NaCl',m:'Na',mq:1,x:'Cl',xq:-1,n:'table salt'},{k:'ion',f:'CaCl₂',m:'Ca',mq:2,x:'Cl',xq:-1,n:'calcium chloride'},{k:'ion',f:'Al₂O₃',m:'Al',mq:3,x:'O',xq:-2,n:'aluminum oxide (the gem ruby is mostly this!)'}];
+ let i=0,a=0,b=1;
+ openModal('Bond Builder','Lesson 4: Chemical bonds',`<div class="task" id="tk"></div><svg class="big" id="bsv" viewBox="-120 -100 240 200"></svg><div class="read" id="brd"></div><div class="ctr" id="bct"></div><div id="fb" class="fb"></div><button class="btn wide" id="chk">Build it!</button>`,ZD[z].key);
+ const atom=(x,y,sym,r,txt)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${AC[sym]||'#ccc'}" stroke="#1d2827" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-weight="900" font-size="${r>20?20:15}" fill="${['H','Al'].includes(sym)?'#1d2827':'#fff'}">${txt||sym}</text>`;
+ const ctr=(defs)=>{$('#bct').innerHTML=defs.map(([k,l])=>`<div class="cnt"><span class="lab">${l}</span><button data-k="${k}" data-d="-1" aria-label="Fewer">−</button><b id="v${k}"></b><button data-k="${k}" data-d="1" aria-label="More">+</button></div>`).join('');
+  $('#bct').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{const d=+bt.dataset.d;if(bt.dataset.k==='a')a=Math.max(0,Math.min(6,a+d));else b=Math.max(1,Math.min(4,b+d));fb('');draw()})};
+ const setup=()=>{const tk=tasks[i];a=tk.k==='ion'?1:tk.k==='co2'?1:0;b=1;
+  if(tk.k==='cov')ctr([['a','Hydrogen atoms']]);else if(tk.k==='co2')ctr([['a','Bonds to each O']]);else ctr([['a',`${tk.m}${supc(tk.mq)} ions`],['b',`${tk.x}${supc(tk.xq)} ions`]]);draw()};
+ const draw=()=>{const tk=tasks[i];let s='';
+  $('#tk').innerHTML=`Crystal ${i+1} of ${tasks.length}: build ${tk.f}, ${tk.n}.<small>${tk.k==='cov'?`Covalent: ${tk.c} makes ${tk.v} bonds, and each H makes 1.`:tk.k==='co2'?'Covalent: carbon needs 4 bonds, each oxygen needs 2.':'Ionic: the + and − charges must add up to zero. Use the smallest numbers.'}</small>`;
+  if(tk.k==='cov'){$('#va').textContent=a;for(let k=0;k<a;k++){const an=k/Math.max(a,1)*Math.PI*2+Math.PI/2+(a===2?Math.PI/5:0);const x=Math.cos(an)*78,y=Math.sin(an)*68;s+=`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#1d2827" stroke-width="5"/>`}
+   for(let k=0;k<a;k++){const an=k/Math.max(a,1)*Math.PI*2+Math.PI/2+(a===2?Math.PI/5:0);s+=atom(Math.cos(an)*78,Math.sin(an)*68,'H',16)}s+=atom(0,0,tk.c,28);
+   $('#brd').innerHTML=`<div>${tk.c} bonds <b style="color:${a===tk.v?'#1f9d55':a>tk.v?'#d4442e':'inherit'}">${a} of ${tk.v}</b></div>`}
+  else if(tk.k==='co2'){$('#va').textContent=a;for(const sx of [-1,1])for(let k=0;k<a;k++){const off=(k-(a-1)/2)*10;s+=`<line x1="0" y1="${off}" x2="${sx*85}" y2="${off}" stroke="#1d2827" stroke-width="4"/>`}
+   s+=atom(-85,0,'O',24)+atom(85,0,'O',24)+atom(0,0,'C',26);
+   $('#brd').innerHTML=`<div>Carbon bonds <b style="color:${2*a===4?'#1f9d55':'#d4442e'}">${2*a} of 4</b></div><div>Each oxygen <b style="color:${a===2?'#1f9d55':'#d4442e'}">${a} of 2</b></div>`}
+  else{$('#va').textContent=a;$('#vb').textContent=b;const tot=a*tk.mq+b*tk.xq;const all=[...Array(a)].map(()=>[tk.m,tk.mq]).concat([...Array(b)].map(()=>[tk.x,tk.xq]));
+   all.forEach(([sym,q],k)=>{const cols=Math.min(4,all.length),row=Math.floor(k/4),col=k%4,n=Math.min(4,all.length-row*4);const x=(col-(n-1)/2)*54,y=(row-(Math.ceil(all.length/4)-1)/2)*58;s+=atom(x,y,sym,22,sym+supc(q))});
+   $('#brd').innerHTML=`<div>Total charge <b style="color:${tot===0?'#1f9d55':'#d4442e'}">${chg(tot)}</b></div>`}
+  $('#bsv').innerHTML=s};
+ $('#chk').onclick=()=>{const tk=tasks[i];let ok=false,msg='';
+  if(tk.k==='cov'){ok=a===tk.v;msg=a<tk.v?`${tk.c} still has room for more bonds.`:`Too many! ${tk.c} can only make ${tk.v} bonds.`}
+  else if(tk.k==='co2'){ok=a===2;msg=a<2?'Carbon only has 2 bonds so far. It needs 4.':'Too many! Each oxygen can only make 2 bonds.'}
+  else{const tot=a*tk.mq+b*tk.xq;ok=tot===0&&gcd(a,b)===1;msg=tot!==0?`The charges add up to ${chg(tot)}. They need to cancel out to 0.`:'The charges cancel, but use the smallest whole numbers.'}
+  if(!ok){snd('bad');return fb(msg,'bad')}
+  snd('good');const good=tk.k==='co2'?'O=C=O! Two double bonds.':`${tk.f}! ${tk.k==='ion'?'The charges cancel out perfectly.':'Every atom has the bonds it needs.'}`;i++;
+  if(i>=tasks.length){fb(good+' All the crystals are whole again.','good');$('#chk').textContent='Claim the Keystone';$('#chk').onclick=()=>finishMini(z,rep);return}
+  fb(good,'good');setup()};
+ setup();
+}
+
+// ---------- 5. Equation forge
+const SP={H2:['H₂',{H:2}],O2:['O₂',{O:2}],H2O:['H₂O',{H:2,O:1}],N2:['N₂',{N:2}],NH3:['NH₃',{N:1,H:3}],Na:['Na',{Na:1}],Cl2:['Cl₂',{Cl:2}],NaCl:['NaCl',{Na:1,Cl:1}],CH4:['CH₄',{C:1,H:4}],CO2:['CO₂',{C:1,O:2}],Fe:['Fe',{Fe:1}],Fe2O3:['Fe₂O₃',{Fe:2,O:3}]};
+function miniEq(z,rep){
+ const eqs=[{l:['H2','O2'],r:['H2O'],n:'Making water'},{l:['N2','H2'],r:['NH3'],n:'Making ammonia for plant food'},{l:['Na','Cl2'],r:['NaCl'],n:'Making table salt'},{l:['CH4','O2'],r:['CO2','H2O'],n:'Burning methane gas'},{l:['Fe','O2'],r:['Fe2O3'],n:'Making rust'}];
+ let i=0,co=[];
+ openModal('Equation Forge','Lesson 5: Chemical reactions',`<div class="task" id="tk"></div><div class="eq" id="eqv"></div><table class="tally" id="tal"></table><div id="fb" class="fb"></div><button class="btn wide" id="chk">Balance it!</button>`,ZD[z].key);
+ const count=(side,off)=>{const m={};side.forEach((k,j)=>{for(const [e,n] of Object.entries(SP[k][1]))m[e]=(m[e]||0)+n*co[off+j]});return m};
+ const draw=()=>{const q=eqs[i],all=[...q.l,...q.r];
+  $('#tk').innerHTML=`Equation ${i+1} of ${eqs.length}: ${q.n}.<small>Change only the big numbers in front.</small>`;
+  let h='';all.forEach((k,j)=>{if(j===q.l.length)h+='<span class="arrow">→</span>';else if(j)h+='<span class="plus">+</span>';
+   h+=`<div class="sp"><div class="co"><button data-j="${j}" data-d="-1" aria-label="Less">−</button><b>${co[j]}</b><button data-j="${j}" data-d="1" aria-label="More">+</button></div><span class="f">${SP[k][0]}</span></div>`});
+  $('#eqv').innerHTML=h;
+  $('#eqv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;co[j]=Math.max(1,Math.min(9,co[j]+ +b.dataset.d));fb('');draw()});
+  const L=count(q.l,0),R=count(q.r,q.l.length);const els=[...new Set([...Object.keys(L),...Object.keys(R)])];
+  const dots=(e,n)=>`<span style="white-space:normal">${[...Array(Math.min(n,12))].map(()=>`<i class="dot" style="background:${AC[e]};margin:1px"></i>`).join('')}</span>`;
+  $('#tal').innerHTML=`<tr><th>Atom</th><th>Left</th><th>Right</th><th></th></tr>`+els.map(e=>`<tr><td><i class="dot" style="background:${AC[e]}"></i>${e}</td><td>${L[e]||0}<br>${dots(e,L[e]||0)}</td><td>${R[e]||0}<br>${dots(e,R[e]||0)}</td><td><span class="pill${L[e]===R[e]?' ok':''}">${L[e]===R[e]?'equal':'not yet'}</span></td></tr>`).join('')};
+ const setup=()=>{const q=eqs[i];co=Array(q.l.length+q.r.length).fill(1);draw()};
+ $('#chk').onclick=()=>{const q=eqs[i];const L=count(q.l,0),R=count(q.r,q.l.length);const bal=Object.keys({...L,...R}).every(e=>L[e]===R[e]);
+  if(!bal){snd('bad');return fb('Some atoms do not match yet. Look for the red "not yet" rows.','bad')}
+  if(co.reduce(gcd)!==1){snd('bad');return fb('Balanced, but you can make every number smaller. Use the smallest whole numbers.','bad')}
+  snd('good');const txt=q.l.map((k,j)=>(co[j]>1?co[j]:'')+SP[k][0]).join(' + ')+' → '+q.r.map((k,j)=>(co[q.l.length+j]>1?co[q.l.length+j]:'')+SP[k][0]).join(' + ');i++;
+  if(i>=eqs.length){fb(`${txt}. Every equation is balanced!`,'good');$('#chk').textContent='Claim the Keystone';$('#chk').onclick=()=>finishMini(z,rep);return}
+  fb(`${txt}. Balanced!`,'good');setup()};
+ setup();
+}
+
+// ---------- 6. Potion tester (pH)
+const cabbage=ph=>{const st=[[0,[214,32,78]],[3,[224,69,123]],[5,[164,91,181]],[7,[123,92,196]],[8,[63,111,209]],[9,[47,159,168]],[11,[60,180,90]],[13,[216,210,58]],[14,[216,210,58]]];for(let k=0;k<st.length-1;k++){const [a,ca]=st[k],[b,cb]=st[k+1];if(ph<=b){const t=(ph-a)/(b-a);return `rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*t)).join(',')})`}}return 'rgb(216,210,58)'};
+function miniPH(z,rep){
+ const items=shuffle([['Lemon juice',2],['Vinegar',3],['Tomato juice',4],['Pure water',7],['Baking soda water',9],['Soapy water',10],['Ammonia cleaner',11]]);
+ let i=0;
+ openModal('Potion Tester','Lesson 6: Acids and bases',`<div class="task" id="tk"></div><div id="pa"></div><div id="fb" class="fb"></div><p class="note">In real life, never taste or mix chemicals, and use cleaners only with a grown-up.</p>`,ZD[z].key);
+ const bar=ph=>`<div class="phbar"><i style="left:${ph/14*100}%">pH ${ph}</i></div><div class="phlab"><span>0 acid</span><span>7 neutral</span><span>14 base</span></div>`;
+ const kind=ph=>ph<7?'Acid':ph===7?'Neutral':'Base';
+ const drawA=()=>{const [n,ph]=items[i];$('#tk').innerHTML=`Potion ${i+1} of ${items.length}: is it an acid, neutral, or a base?<small>Wren dips red cabbage juice in to check.</small>`;
+  $('#pa').innerHTML=`<div class="pond" style="background:#7b5cc4;height:90px;border-color:#a8894d">${n}</div><div class="bins">${['Acid','Neutral','Base'].map(k=>`<button class="btn alt" data-k="${k}">${k}</button>`).join('')}</div><div id="ph"></div>`;
+  $('#pa').querySelectorAll('.bins button').forEach(b=>b.onclick=()=>{const ok=b.dataset.k===kind(ph);snd(ok?'good':'bad');$('#pa').querySelector('.pond').style.background=cabbage(ph);
+   $('#pa').querySelectorAll('.bins button').forEach(x=>x.disabled=true);
+   fb(`${ok?'Right!':'Not quite.'} ${n} is about pH ${ph}, so it is ${kind(ph)==='Acid'?'acidic':kind(ph)==='Base'?'basic':'neutral'}. The cabbage juice turns ${ph<=4?'red-pink':ph<=7?'purple':ph<=10?'blue-green':'green'}.`,ok?'good':'bad');
+   $('#ph').innerHTML=bar(ph)+`<button class="btn wide" id="pn" style="margin-top:10px">Next</button>`;$('#pn').onclick=()=>{fb('');i++;if(i<items.length)drawA();else partB()}})};
+ const partB=()=>{let k=0;const phv=()=>{const ex=10-k;if(ex>0)return -Math.log10(ex*.001);if(ex===0)return 7;return 14+Math.log10(-ex*.001)};
+  $('#tk').innerHTML='The marsh pond is acidic, and the frogs are grumpy. Neutralize it to pH 7.<small>Base cancels acid: acid + base → salt + water.</small>';
+  const dr=()=>{const p=phv();const r=Math.round(p*10)/10;$('#pa').innerHTML=`<div class="pond" style="background:${cabbage(p)}">pH ${r}</div>${bar(r)}<p class="note" style="text-align:center">Scoops of base added: ${k}</p><div class="bins" style="grid-template-columns:1fr 1fr"><button class="btn" id="ab">Add a scoop of base</button><button class="btn alt" id="aa">Add a drop of acid</button></div>`;
+   $('#ab').onclick=()=>{k++;go()};$('#aa').onclick=()=>{k=Math.max(0,k-1);go()}};
+  const go=()=>{dr();const p=phv();
+   if(Math.abs(p-7)<.01){snd('win');$('#ab').disabled=$('#aa').disabled=true;fb('Neutral! The acid and base cancelled out, making salt and water. Like HCl + NaOH → NaCl + H₂O.','good');
+    $('#pa').insertAdjacentHTML('beforeend','<div class="why" style="margin-top:10px">Did you see the pH barely move at first, then jump at the very end? That is because each pH step means ten times more acid or base.</div><button class="btn wide" id="pok" style="margin-top:10px">Claim the Keystone</button>');$('#pok').onclick=()=>finishMini(z,rep)}
+   else if(p>7){fb('Too far! Now the pond is basic. Add a drop of acid to come back.','bad')}else fb(k?'Still acidic. Keep going.':'')};
+  go()};
+ drawA();
+}
+
+// ---------- 7. The Great Scale (moles)
+function miniMole(z,rep){
+ const MM={H:1,C:12,N:14,O:16,Na:23,Cl:35.5};
+ const tasks=[{f:'H₂O',c:{H:2,O:1},n:'water'},{f:'CO₂',c:{C:1,O:2},n:'carbon dioxide'},{f:'CH₄',c:{C:1,H:4},n:'methane'},{f:'NaCl',c:{Na:1,Cl:1},n:'table salt'}];
+ let i=0,pan=[];
+ openModal('The Great Scale','Lesson 7: The mole',`<div class="task" id="tk"></div><div class="pan" id="pan"></div><div class="big2" id="tot"></div><div class="wts">${Object.entries(MM).map(([e,m])=>`<button class="wt" data-e="${e}">${e}<small>${m} g/mol</small></button>`).join('')}</div>
+ <div style="display:flex;gap:8px;margin-top:8px"><button class="btn alt" id="und" style="flex:1">Take one off</button><button class="btn" id="chk" style="flex:2">Weigh it!</button></div><div id="fb" class="fb"></div><div id="mcq"></div>`,ZD[z].key);
+ const sum=()=>pan.reduce((s,e)=>s+MM[e],0);
+ const draw=()=>{const tk=tasks[i];$('#tk').innerHTML=`Formula ${i+1} of ${tasks.length}: find the molar mass of ${tk.f}, ${tk.n}.<small>Put one weight on the pan for every atom in the formula.</small>`;
+  $('#pan').innerHTML=pan.length?pan.map(e=>`<span class="chip" style="background:${e==='H'?'#8a9aa8':AC[e]}">${e}</span>`).join(''):'<span class="note">The pan is empty</span>';
+  const s=sum();$('#tot').textContent=`${s} g/mol`};
+ $('#mb').querySelectorAll('.wt').forEach(b=>b.onclick=()=>{if(pan.length<8)pan.push(b.dataset.e);fb('');draw()});
+ $('#und').onclick=()=>{pan.pop();draw()};
+ $('#chk').onclick=()=>{const tk=tasks[i];const have={};pan.forEach(e=>have[e]=(have[e]||0)+1);const ok=Object.keys({...have,...tk.c}).every(e=>have[e]===tk.c[e]);
+  if(!ok){snd('bad');return fb(`Count the atoms. ${tk.f} has ${Object.entries(tk.c).map(([e,n])=>`${n} ${e}`).join(' and ')}.`,'bad')}
+  snd('good');const s=sum();i++;
+  const line=`${tk.f} = ${Object.entries(tk.c).map(([e,n])=>n>1?`${n} × ${MM[e]}`:MM[e]).join(' + ')} = ${s} g/mol. So one mole of ${tk.n} weighs ${s} grams.`;
+  if(i<tasks.length){fb(line,'good');pan=[];draw();return}
+  fb(line,'good');$('#chk').hidden=$('#und').hidden=true;$('#mb').querySelectorAll('.wt').forEach(b=>b.disabled=true);
+  setTimeout(()=>{$('#tk').innerHTML='Tock has three counting puzzles for you.<small>Remember: moles = grams ÷ molar mass.</small>';
+   mcRun($('#mcq'),[
+    {q:'Water is 18 g/mol. How much do 2 moles of water weigh?',a:'36 g',w:['18 g','9 g','20 g'],why:'2 × 18 g = 36 g.'},
+    {q:'Carbon dioxide is 44 g/mol. How many moles are in 88 g of it?',a:'2 moles',w:['44 moles','1 mole','4 moles'],why:'88 ÷ 44 = 2 moles.'},
+    {q:'Which has more particles: 1 mole of sand grains or 1 mole of elephants?',a:'The same number',w:['The sand grains','The elephants'],why:'A mole is a count, like a dozen. Both have 6.022 × 10²³.'}],
+    ()=>{$('#mcq').innerHTML='<div class="why">Tick, tock! Perfectly counted.</div><button class="btn wide" id="mok" style="margin-top:10px">Claim the Keystone</button>';$('#mok').onclick=()=>finishMini(z,rep)})},600)};
+ draw();
+}
+
+// ---------- Battle
+function battle(o){AU.who='quiz';
+ const bank=o.topic==='all'?shuffle(ORDER.map(z=>shuffle(QB[ZD[z].topic]).slice(0,2)).flat()):shuffle(QB[o.topic]);
+ let hp=o.hp,qi=0,lock=false,hitT=-9,hurtT=-9;
+ openModal(o.name,o.boss?'Final battle':'Riddle battle',`<canvas id="bcv"></canvas><div class="bt" style="margin-top:8px"><div><b>${o.name}</b><div class="hp"><i id="ehp" style="width:100%"></i></div></div><div style="text-align:right"><span id="bh"></span></div></div>
+ <div id="bq"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn alt" id="pot" style="flex:1"></button></div>`,o.boss?'#4b3a6a':'#6d5a8a',()=>{toast('You ran away. Come back when you are ready!')});
+ const bc=$('#bcv'),g=bc.getContext('2d');const dpr=Math.min(2,window.devicePixelRatio||1);const bw=bc.clientWidth||300,bh=bc.clientHeight||170;bc.width=bw*dpr;bc.height=bh*dpr;
+ const t0=performance.now();
+ const frame=()=>{const t=(performance.now()-t0)/1000;g.setTransform(dpr,0,0,dpr,0,0);
+  const sky=g.createLinearGradient(0,0,0,bh);sky.addColorStop(0,o.boss?'#3a2a55':'#bfe4ef');sky.addColorStop(1,o.boss?'#6a5a8a':'#e8f6f0');g.fillStyle=sky;g.fillRect(0,0,bw,bh);
+  g.fillStyle=o.boss?'#2a1f3d':'#9fd18a';g.fillRect(0,bh*.78,bw,bh*.22);
+  const shake=t-hitT<.4?Math.sin(t*60)*6:0;const sc=o.boss?.9:1.1;
+  g.globalAlpha=hp>0?1:Math.max(0,1-(t-hitT)*1.5);murk(g,bw*.68+shake,bh*.86,bh*.55*sc,t,o.col,!!o.boss);g.globalAlpha=1;
+  if(t-hitT<.35){g.fillStyle='#ffd24a';const k=(t-hitT)/.35;circ(g,bw*.25+(bw*.43)*k,bh*.6-Math.sin(k*Math.PI)*30,8)}
+  person(g,bw*.18,bh*.9,bh*.42,LK.you,'right',t,false);newt(g,bw*.3,bh*.92,bh*.36,'right',t);
+  if(t-hurtT<.3){g.fillStyle='rgba(220,40,40,.25)';g.fillRect(0,0,bw,bh)}
+  animId=requestAnimationFrame(frame)};
+ frame();
+ const hud=()=>{let s='';for(let k=0;k<maxH();k++)s+=heartSVG(k<S.hearts).replace('<svg','<svg style="width:18px;height:16px"');$('#bh').innerHTML=s;$('#ehp').style.width=(hp/o.hp*100)+'%';
+  $('#pot').textContent=`Drink a Fizz Tonic (${S.potions} left)`;$('#pot').disabled=!S.potions||S.hearts>=maxH()};
+ $('#pot').onclick=()=>{if(!S.potions)return;S.potions--;S.hearts=Math.min(maxH(),S.hearts+3);snd('pick');save();hud();updHUD()};
+ const ask=()=>{const q=bank[qi++%bank.length];const opts=shuffle([q.a,...q.w]);lock=false;
+  $('#bq').innerHTML=`<p class="q">${q.q}</p><div class="opts">${opts.map(x=>`<button class="opt">${x}</button>`).join('')}</div><div id="bw"></div>`;
+  $('#bq').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const ok=b.textContent===q.a;
+   $('#bq').querySelectorAll('.opt').forEach(x=>{if(x.textContent===q.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+   const tt=(performance.now()-t0)/1000;
+   if(ok){hp--;hitT=tt;snd('hit');AU.cry(o.boss)}else{AU.hush();S.hearts--;hurtT=tt;snd('bad');save();updHUD()}
+   hud();
+   const end=hp<=0?'win':S.hearts<=0?'lose':null;
+   $('#bw').innerHTML=`<div class="why">${ok?(o.boss?'Flick blasts a spark! ':'Flick shoots a spark! '):'Ouch, the goo splats you. '}${q.why}</div><button class="btn wide" id="bn" style="margin-top:10px">${end==='win'?'Victory!':end==='lose'?'Oh no…':'Next riddle'}</button>`;
+   $('#bn').onclick=()=>{if(end==='win'){closeModal();snd('win');o.onWin()}else if(end==='lose'){closeModal();faint()}else ask()}})};
+ hud();ask();
+}
+
+// ===== Satchel, ending, input, loop, boot =====
+function openSatchel(tab){
+ tab=tab||'quests';
+ openModal('Satchel',`Level ${lvl()} · ${S.xp} XP · ${Object.keys(S.shards).length} of 21 shards`,`<div class="tabs" role="tablist">${[['quests','Quests'],['elements','Elements'],['notes','Notes'],['options','Options']].map(([k,l])=>`<button role="tab" data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div><div id="tabb"></div>`,'#103b3c');
+ $('#sheet').querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{$('#sheet').querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));showTab(b.dataset.t)});
+ showTab(tab);
+}
+function showTab(t){
+ const b=$('#tabb');
+ if(t==='quests'){
+  const o=objective();
+  b.innerHTML=`<div class="task">${o.text}</div><div class="ql">${ORDER.map(z=>{const d=ZD[z];const st=S.done[z]&&S.gates[z]?['Done','#c8f0d8']:S.done[z]?['Gate left','#fff0c2']:z===nextZone()?['Now','#d9ecff']:['Later','#eee'];
+   const sh=ZD[z].shards.filter(e=>S.shards[e]).length;
+   return `<div class="qi">${gemSVG(d.key,!!S.done[z])}<div><b>${d.name}</b><small>${d.title} with ${d.t.name} · shards ${sh} of 3${S.chests[z]?' · chest found':''}</small></div><span class="st" style="background:${st[1]}">${st[0]}</span></div>`}).join('')}
+   <div class="qi"><div><b>${ZD.heart.name}</b><small>Face the Muddle with all 7 Keystones</small></div><span class="st" style="background:${S.won?'#c8f0d8':'#eee'}">${S.won?'Done':'Last'}</span></div></div>
+   <p class="note" style="margin-top:12px">Fizz Tonics in your satchel: ${S.potions}. Drink one during a battle to get 3 hearts back.</p>`;
+ }
+ if(t==='elements'){
+  let g='';for(let r=0;r<4;r++)for(let c=0;c<8;c++){const zn=[...Array(20)].map((_,k)=>k+1).find(k=>{const p=tpos(k);return p[0]===r&&p[1]===c});
+   if(!zn){g+='<div class="cell gap"></div>';continue}const s=EL[zn][0];const have=S.shards[s];
+   g+=`<button class="cell${have?' filled':''}" data-s="${s}" style="${have?`background:${FAMC[FAM[s]]}`:''}"><small>${zn}</small>${have?s:'?'}</button>`}
+  b.innerHTML=`<p class="note">Tap an element you found to read about it. Find shards hidden around each land.</p><div class="ptab">${g}</div>
+   <div style="display:flex;align-items:center;gap:8px"><button class="cell${S.shards.Fe?' filled':''}" data-s="Fe" style="width:48px;${S.shards.Fe?`background:${FAMC[FAM.Fe]}`:''}"><small>26</small>${S.shards.Fe?'Fe':'?'}</button><span class="note">A bonus shard from the middle of the table, where the transition metals live.</span></div>
+   <div id="efact"></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${[...new Set(Object.values(FAM))].map(f=>`<span class="note"><i class="dot" style="background:${FAMC[f]}"></i> ${f}</span>`).join('')}</div>`;
+  b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const s=x.dataset.s;const zn=SYMZ[s];const nm=s==='Fe'?FE.n:EL[zn][1];
+   AU.speak('quiz',S.shards[s]?`${nm}, atomic number ${zn}. ${FACTS[s]}`:`Atomic number ${zn} is still hidden.`,'replace');
+   $('#efact').innerHTML=S.shards[s]?`<div class="fact"><b>${nm} (${s})</b>, atomic number ${zn}, ${FAM[s].toLowerCase()}. ${FACTS[s]}</div>`:`<div class="fact">Atomic number ${zn} is still hidden. Look in ${ZD[ORDER.find(z=>ZD[z].shards.includes(s))].name}.</div>`});
+ }
+ if(t==='notes'){
+  const got=ORDER.filter(z=>S.done[z]);
+  b.innerHTML=got.length?`<div class="les">${got.map(z=>`<h3>${ZD[z].title}</h3><ul>${ZD[z].recap.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}</div>`:'<p class="note">Notes from your teachers will appear here after each lesson.</p>';
+ }
+ if(t==='options'){
+  const onoff=k=>S[k]!==false?'on':'off';
+  b.innerHTML=`<div class="ql"><button class="btn alt wide" id="omus">Music: ${onoff('music')}</button>
+   <button class="btn alt wide" id="ovoi">Voices: ${onoff('voice')}</button>${AU.canSpeak?'':'<p class="note">This device or browser cannot read aloud, so voices are off.</p>'}
+   <button class="btn alt wide" id="osnd">Sound effects: ${S.sound?'on':'off'}</button>
+   <button class="btn alt wide" id="ohelp">How to play</button>
+   <button class="btn alt wide" id="onew">Start over</button><div id="oconf"></div></div>
+   <p class="note" style="margin-top:12px">Your quest saves by itself on this device.</p>`;
+  $('#osnd').onclick=()=>{S.sound=!S.sound;save();$('#osnd').textContent=`Sound effects: ${S.sound?'on':'off'}`;snd('good');updAud()};
+  $('#omus').onclick=()=>{AU.unlock();S.music=S.music===false;save();AU.musicLevel();$('#omus').textContent=`Music: ${onoff('music')}`;updAud()};
+  $('#ovoi').onclick=()=>{AU.unlock();S.voice=S.voice===false;save();if(!S.voice)AU.hush();else AU.speak('quiz','Voices are on.','replace');$('#ovoi').textContent=`Voices: ${onoff('voice')}`;updAud()};
+  $('#ohelp').onclick=()=>{closeModal();say(helpPages())};
+  $('#onew').onclick=()=>{$('#oconf').innerHTML='<div class="fb bad">This erases your keystones, shards and level.</div><button class="btn wide" id="oyes" style="background:var(--bad)">Yes, start over</button>';
+   $('#oyes').onclick=()=>{try{localStorage.removeItem(SAVEKEY)}catch(e){}closeModal();newGame()}};
+ }
+}
+const helpPages=()=>[flick('Tap the ground to walk there. On a computer, the arrow keys or W A S D work too.'),
+ flick('Walk into people, signs and chests to talk or open them. The yellow arrow always points to your next goal.'),
+ flick('Each land has a teacher, a challenge, and a Murkling at the gate. Shiny element shards are hidden everywhere!')];
+
+function winGame(){
+ S.won=true;AU.play('heart');S.hearts=maxH();save();snd('win');gainXP(100);
+ const n=Object.keys(S.shards).length;
+ say([who('boss','The Muddle','No! No, no! Everything is so… clear. Bah! I’m fizzling out!'),
+  flick('You did it! The seven Keystones are glowing on the Great Table again!'),
+  who('tock','Archivist Tock','The Vale is in order. Atoms, the table, states of matter, bonds, reactions, acids and bases, and the mole. That is real high school chemistry, Keeper.')],
+  ()=>{openModal('The Vale is saved!','Victory',`<div class="end"><svg viewBox="0 0 200 120" style="width:220px;max-width:70%">${ORDER.map((z,i)=>{const a=Math.PI+i/6*Math.PI;return `<circle cx="${100+Math.cos(a)*70}" cy="${105+Math.sin(a)*70}" r="13" fill="${ZD[z].key}" stroke="#fff" stroke-width="3"/>`}).join('')}<text x="100" y="104" text-anchor="middle" font-size="34" font-weight="900" fill="#103b3c">7/7</text></svg>
+   <div class="big2">Level ${lvl()}</div><p>You restored the Great Table of Elements and beat the Muddle.</p><p><b>${n} of 21</b> element shards found.${n<21?' The rest are still hidden around the Vale.':' You found every one!'}</p>
+   <button class="btn wide" id="kex">Keep exploring</button></div>`,'#c79a2a',false);
+   $('#kex').onclick=()=>{closeModal();updHUD()}});
+}
+
+// ---- layout & input
+function resize(){
+ const r=$('#stage').getBoundingClientRect();VW=Math.max(200,r.width);VH=Math.max(200,r.height);
+ const nd=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+ const nt=Math.round(Math.max(34,Math.min(56,Math.min(VW,VH)/9)));
+ if(nt!==T||nd!==DPR){T=nt;DPR=nd;cache.clear()}
+ cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);cv.style.width=VW+'px';cv.style.height=VH+'px';
+}
+window.addEventListener('resize',resize);
+cv.addEventListener('pointerdown',ev=>{if(!started||busy())return;const r=cv.getBoundingClientRect();
+ const tx=Math.floor((ev.clientX-r.left+CAM.x)/T),ty=Math.floor((ev.clientY-r.top+CAM.y)/T);if(tx<0||ty<0||tx>=W||ty>=H)return;held=[];tapTile(tx,ty)});
+const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
+window.addEventListener('keydown',ev=>{
+ if(!$('#dlg').hidden){if(['Enter',' '].includes(ev.key)&&DQ&&!DQ.pages[DQ.i].choices){ev.preventDefault();choose({})}if(ev.key==='Escape'&&DQ&&!DQ.pages[DQ.i].choices)closeDlg();return}
+ if(!$('#modal').hidden){if(ev.key==='Escape'&&!$('#mx').hidden)$('#mx').click();return}
+ if(!started)return;
+ const d=KEYS[ev.key];if(d){ev.preventDefault();if(!held.includes(d))held.push(d);return}
+ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const [dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[P.dir];const e=entAt(P.x+dx,P.y+dy);if(e&&e.type!=='shard')interact(e)}
+ if(ev.key==='i'||ev.key==='m')openSatchel();
+});
+window.addEventListener('keyup',ev=>{const d=KEYS[ev.key];if(d)held=held.filter(k=>k!==d)});
+window.addEventListener('blur',()=>{held=[]});
+function updAud(){const on=S&&(S.music!==false||S.voice!==false||S.sound);const b=$('#aud');b.setAttribute('aria-label',on?'Turn sound off':'Turn sound on');b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>':'<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`}
+$('#aud').onclick=()=>{if(!S)return;AU.unlock();const on=S.music!==false||S.voice!==false||S.sound;S.music=S.voice=S.sound=!on;save();if(on)AU.hush();AU.musicLevel();updAud();toast(on?'Music, voices and sounds off':'Music, voices and sounds on')};
+$('#por').addEventListener('click',ev=>{ev.stopPropagation();if(DQ){const p=DQ.pages[DQ.i];AU.unlock();AU.speak(p.who&&p.who.startsWith('shard')?'quiz':p.who,p.text,'replace')}});
+['pointerdown','touchend','keydown'].forEach(t=>window.addEventListener(t,()=>{if(started)AU.unlock()},{capture:true,passive:true}));
+$('#bag').onclick=()=>{if(started&&$('#dlg').hidden)openSatchel()};
+$('#goal').onclick=()=>{if(started&&$('#dlg').hidden)openSatchel('quests')};
+$('#modal').addEventListener('click',ev=>{if(ev.target===$('#modal')&&!$('#mx').hidden)$('#mx').click()});
+
+// ---- loop
+let last=0;
+function loop(ts){const t=ts/1000;const dt=Math.min(.05,last?t-last:0);last=t;NOW=t;try{update(dt);render()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+
+// ---- title & boot
+function placePlayer(){P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir=S.dir||'down';P.moving=false;F.x=F.fx=S.x;F.y=F.fy=Math.min(H-1,S.y+1);if(solid(F.x,F.y)){F.y=F.fy=S.y}F.t=1;lastZone=zoneAt(P.x,P.y)}
+function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;placePlayer();AU.play(zoneAt(P.x,P.y));updHUD();$('#hud').classList.add('on');$('#goal').classList.add('on');
+ if(!S.intro){S.intro=true;save();
+  say([flick('Hello! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
+   flick('The Great Table of Elements sits in the Heart of the Vale. It keeps everything in order: every atom, every reaction.'),
+   flick('But the Muddle, a big gloopy mess of confusion, shattered it. Its Murklings now block every road.'),
+   flick('Each land has a teacher who guards one of the 7 Keystones. Learn from them, win their challenge, and we can fix the Table!'),
+   ...helpPages().slice(0,2),
+   flick('Let’s start right here in Hearthmoor. Smith Oona knows all about atoms. Follow the yellow arrow!')])}
+ else banner(ZD[zoneAt(P.x,P.y)].name,'Welcome back, Keeper');
+}
+function newGame(){S=fresh();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
+function start(hot){
+ const sv=hot&&hot.S&&hot.S.v===1?hot.S:loadSave();
+ resize();requestAnimationFrame(loop);
+ S=sv||fresh();
+ if(sv){$('#bcont').hidden=false;$('#bnew').classList.add('alt')}
+ let armed=false;
+ $('#bcont').onclick=()=>{snd('good');begin()};
+ $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase your save and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
+ if(hot&&hot.started&&sv)begin();
+ setTimeout(resize,200);
+}
+window.claude?.hot?.snapshot?.(()=>({S:S&&started?(save(),S):null,started}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+}
+</script>
+</body>
+</html>
