@@ -102,7 +102,7 @@ Progress saves on the device. **Start over** is in Satchel > Options and on the 
 
 ## Sound and voices
 
-Every land has its own original music, made in the browser with the Web Audio API. The lines spoken by the guides, the quiz narrator and the monsters are recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open text-to-speech model (Apache 2.0), and served from `public/voice/`. Each character has a different voice. Until the recordings are in, or if one is missing, the game falls back to the device's own speech, and prefers Premium or Enhanced voices when they are installed.
+Every land has its own original music, made in the browser with the Web Audio API. The lines spoken by the guides, the quiz narrator and the monsters are recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open text-to-speech model (Apache 2.0), and served from `public/voice/`. Each character has a different voice. If a recording is missing, the game falls back to the device's own speech, and prefers Premium or Enhanced voices when they are installed.
 
 ## Hosting (Cloudflare Pages)
 
