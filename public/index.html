@@ -931,7 +931,7 @@ const AU=(()=>{
   const pr=loadPack(VIDX.p[c[0]]).then(buf=>{if(!buf||!ac)return null;const sl=buf.slice(c[1],c[1]+c[2]);
    return new Promise(res=>{let d=false;const ok=b=>{if(!d){d=true;res(b)}},no=()=>{if(!d){d=true;res(null)}};try{const r=ac.decodeAudioData(sl,ok,no);if(r&&r.then)r.then(ok,no)}catch(e){no()}})});
   DEC.set(k,pr);if(DEC.size>80)DEC.delete(DEC.keys().next().value);return pr}
- function prefetch(z){loadIdx().then(j=>{if(!j)return;const L=typeof LEVEL==='string'&&LEVEL!=='gs'?LEVEL+':':'';const n=j.z&&(j.z[L+z]||j.z[z]);(n||[]).forEach(loadPack)})}
+ function prefetch(z){loadIdx().then(j=>{if(!j)return;const L=typeof VZP==='function'?VZP():'';const n=j.z&&(j.z[L+z]||j.z[z]);(n||[]).forEach(loadPack)})}
  const DEVP={quiz:[1,1],flick:[1.3,1.05],murk:[.92,1],boss:[.86,.95]};
  let Q=[],speaking=null,gen=0,cancelAt=0,pumpT=0,wd=0,src=null;
  function hush(){Q.length=0;gen++;if(src){try{src.onended=null;src.stop()}catch(e){}src=null}
@@ -1001,7 +1001,7 @@ const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').ma
 let SAVEKEY='keepers-vale-v1';
 let T=40,DPR=1,VW=300,VH=300,NOW=0,S=null,started=false;
 genWorld();
-const fresh=()=>({v:1,lvl:typeof LEVEL==='string'?LEVEL:'gs',music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
+const fresh=()=>({v:1,lvl:typeof LEVEL==='string'?LEVEL:'gs',act:0,music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
 function loadSave(){try{const r=localStorage.getItem(SAVEKEY);const o=r?JSON.parse(r):null;return o&&o.v===1?o:null}catch(e){return null}}
 function save(){if(!S)return;S.x=P.x;S.y=P.y;S.dir=P.dir;try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
 const lvl=()=>1+Math.floor(S.xp/100);
@@ -1145,7 +1145,7 @@ function objective(){
  if(!S)return{text:''};
  if(S.won){const n=Object.keys(S.shards).length;return{text:n<21?`The Table is whole! ${21-n} element shards are still hidden.`:'You found all 21 shards. You are a true Keeper!'}}
  const z=nextZone();
- if(!z)return{text:'Take all 7 Keystones to the Heart of the Vale and face the Muddle.',target:[24,21]};
+ if(!z)return{text:`Take all 7 Keystones to the ${ZD.heart.name} and face the Muddle.`,target:[24,21]};
  const d=ZD[z];
  if(!S.done[z]){const e=ents.find(e=>e.role==='teacher'&&e.zone===z);return{text:`Find ${d.t.name} in ${d.name}.`,target:[e.x,e.y]}}
  const g=ents.find(e=>e.type==='gate'&&e.zone===z);return{text:`Beat the Murkling at the gate to ${ZD[d.gateTo].name}.`,target:[g.x,g.y]};
@@ -1237,7 +1237,7 @@ function bossTalk(){if(LEVEL==='pre')return preBoss();
 }
 function faint(){
  S.hearts=maxH();P.x=P.fx=START[0];P.y=P.fy=START[1];P.t=1;P.moving=false;F.x=F.fx=START[0];F.y=F.fy=START[1]+1;path=[];pending=null;save();
- say([flick('Whew! You fainted, so I carried you back to Hearthmoor. Nothing you learned was lost. Talk to a teacher or drink from the well, then try again!')]);
+ say([flick(`Whew! You fainted, so I carried you back to ${ZD.village.name}. Nothing you learned was lost. Talk to a teacher or drink from the well, then try again!`)]);
 }
 
 // ===== Modals, minigames, battles =====
@@ -1276,7 +1276,7 @@ function finishMini(z,replay){if(LEVEL==='pre')return preFinish(z,replay);
   who(d.t.id,d.t.name,`A Murkling guards the road to ${nextName}. It will test you on ${d.title.toLowerCase()}, so remember what you learned!`),
   flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! I'll point the way with the yellow arrow.`)],()=>gainXP(50));
 }
-function startMini(z,replay){AU.who=ZD[z].t.id;if(LEVEL!=='gs')return runLab(z,!!replay);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
+function startMini(z,replay){AU.who=ZD[z].t.id;if(ZD[z].lab)return runLab(z,!!replay);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
 function showNotes(z){const d=ZD[z];openModal(d.title,`${d.t.name}'s notes`,`<div class="les"><ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul></div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
 
 // ---------- 1. Atom Forge
@@ -1386,7 +1386,7 @@ function miniBonds(z,rep){
   $('#bct').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{const d=+bt.dataset.d;if(bt.dataset.k==='a')a=Math.max(0,Math.min(6,a+d));else b=Math.max(1,Math.min(4,b+d));fb('');draw()})};
  const setup=()=>{const tk=tasks[i];a=tk.k==='ion'?1:tk.k==='co2'?1:0;b=1;
   if(tk.k==='cov')ctr([['a','Hydrogen atoms']]);else if(tk.k==='co2')ctr([['a','Bonds to each O']]);else ctr([['a',`${tk.m}${supc(tk.mq)} ions`],['b',`${tk.x}${supc(tk.xq)} ions`]]);draw()};
- const draw=()=>{const tk=tasks[i];let s='';
+ const draw=()=>{const tk=tasks[i];if(!tk)return;let s='';
   $('#tk').innerHTML=`Crystal ${i+1} of ${tasks.length}: build ${tk.f}, ${tk.n}.<small>${tk.k==='cov'?`Covalent: ${tk.c} makes ${tk.v} bonds, and each H makes 1.`:tk.k==='co2'?'Covalent: carbon needs 4 bonds, each oxygen needs 2.':'Ionic: the + and − charges must add up to zero. Use the smallest numbers.'}</small>`;
   if(tk.k==='cov'){$('#va').textContent=a;for(let k=0;k<a;k++){const an=k/Math.max(a,1)*Math.PI*2+Math.PI/2+(a===2?Math.PI/5:0);const x=Math.cos(an)*78,y=Math.sin(an)*68;s+=`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#1d2827" stroke-width="5"/>`}
    for(let k=0;k<a;k++){const an=k/Math.max(a,1)*Math.PI*2+Math.PI/2+(a===2?Math.PI/5:0);s+=atom(Math.cos(an)*78,Math.sin(an)*68,'H',16)}s+=atom(0,0,tk.c,28);
@@ -1531,12 +1531,43 @@ const LVNAME={pre:'Little Keeper',gs:'Grade school',hs:'High school',col:'Colleg
 const LVKEY={pre:'keepers-vale-pre-v1',gs:'keepers-vale-v1',hs:'keepers-vale-hs-v1',col:'keepers-vale-col-v1'};
 const ZDG={};for(const z of ORDER){const d=ZD[z];ZDG[z]={title:d.title,topic:d.topic,chal:d.chal,lesson:d.lesson,recap:d.recap,flines:d.f.lines,sign:d.sign}}
 const LVDATA={};   // filled by hs.js and col.js: {zones:{z:{title,topic,kname,chal,lesson,recap,lab}},qb:{topic:[...]},ending:'...'}
+// High school and College play in worlds: world 1 is the grade school Vale, and each world after the boss goes deeper
+let ACT=0;
+const ACTS={pre:['pre'],gs:['gs'],hs:['gs','hs'],col:['gs','hs','col']};
+const SRC=()=>(ACTS[LEVEL]||['gs'])[ACT]||'gs';
+const VZP=()=>{const s=SRC();return s==='gs'?'':s+':'};
+const ZN0={};for(const z of [...ORDER,'heart','sea'])ZN0[z]=ZD[z].name;
+const PAL0=JSON.parse(JSON.stringify(PAL));
+const WORLDS=[{title:'The Vale'},
+ {title:'The Starforge Reaches',tint:[-55,1.05,1],names:{village:'Starforge Citadel',woods:'Silverbark Forest',lake:'Mistral Lagoon',caves:'Prism Depths',ember:'Cinder Crown',marsh:'Glasswater Fen',sky:'Aurora Spire',heart:'Hollow Heart',sea:'The Amber Sea'},
+  tock:'Those lands were the basics. Down here, every teacher runs a real lab: gases, stoichiometry, titrations, electrochemistry and nuclear decay.'},
+ {title:'The Deep Vale',tint:[150,.65,.82],names:{village:'Obsidian Keep',woods:'Moonroot Wilds',lake:'Tidewell Abyss',caves:'Quartz Labyrinth',ember:'Solar Furnace',marsh:'Alchemist Mire',sky:'Celestial Library',heart:'Core of the Vale',sea:'The Night Sea'},
+  tock:'This is the deepest layer of the Vale. The labs here go all the way: the full AP course, then organic and polymer chemistry.'}];
+const SHORT0={village:'Hearthmoor'};
+function renm(t){if(!t||!ACT)return t;if(Array.isArray(t))return t.map(renm);const N=WORLDS[ACT].names;let s=t;for(const z of Object.keys(N))s=s.split(ZN0[z]).join(N[z]);for(const z of Object.keys(SHORT0))s=s.split(SHORT0[z]).join(N[z]);return s}
+function tintHex(h,[dh,sm,lm]){const n=parseInt(h.slice(1),16);let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
+ const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0,L=(mx+mn)/2;const d=mx-mn;
+ if(d){S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}
+ H=((H+dh)%360+360)%360;S=Math.min(1,S*sm);L=Math.min(1,L*lm);
+ const f=k=>{const a=S*Math.min(L,1-L),kk=(k+H/30)%12;return L-a*Math.max(-1,Math.min(kk-3,9-kk,1))};
+ return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}
+function applyAct(a){
+ ACT=Math.max(0,Math.min(a|0,(ACTS[LEVEL]||['gs']).length-1));const src=SRC(),Wd=WORLDS[ACT]||WORLDS[0];
+ for(const z of ORDER){const sz=src==='gs'?ZDG[z]:LVDATA[src].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=sz[k]??ZDG[z][k];
+  d.lesson=renm(d.lesson);d.lab=src==='gs'?null:sz.lab;d.f.lines=renm(sz.flines||ZDG[z].flines);d.sign=renm(sz.sign||ZDG[z].sign)}
+ for(const z of [...ORDER,'heart','sea'])ZD[z].name=ACT&&Wd.names?Wd.names[z]:ZN0[z];
+ if(src!=='gs')Object.assign(QB,LVDATA[src].qb);
+ for(const z of Object.keys(PAL))for(const k of ['g','g2','p','p2','lf','lf2','lf3'])if(PAL0[z][k])PAL[z][k]=Wd.tint?tintHex(PAL0[z][k],Wd.tint):PAL0[z][k];
+ try{cache.clear()}catch(e){}
+}
 function useLevel(L){
  LEVEL=(L==='pre'||L==='hs'||L==='col')&&LVDATA[L]?L:'gs';SAVEKEY=LVKEY[LEVEL];
  try{document.body.classList.toggle('pre',LEVEL==='pre')}catch(e){}
- for(const z of ORDER){const src=LEVEL==='gs'?ZDG[z]:LVDATA[LEVEL].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=src[k]??ZDG[z][k];d.lab=LEVEL==='gs'?null:src.lab;d.f.lines=src.flines||ZDG[z].flines;d.sign=src.sign||ZDG[z].sign}
- if(LEVEL!=='gs')Object.assign(QB,LVDATA[LEVEL].qb);
+ applyAct(0);
 }
+// which world a save is in; older High school and College saves had no worlds, so they carry on in the world with their labs
+function actOfSave(o,L){if(!o)return 0;if(o.act!=null)return o.act|0;const i=(ACTS[L]||[]).indexOf(L);return i>0&&(Object.keys(o.done||{}).length||o.won)?i:0}
+function syncAct(){if(!S)return;applyAct(actOfSave(S,LEVEL));S.act=ACT}
 // ---- lab runner: a lab is a list of steps; each step draws into #lab and calls next()
 let LABAUTO=null;   // used by the automated tests to finish an interactive step
 function runLab(z,rep){
@@ -2321,7 +2352,7 @@ const preOpt=x=>LEVEL==='pre'?String(x).replace(/^([^\sA-Za-z0-9]+) /,'<span cla
 // ===== Satchel, ending, input, loop, boot =====
 function openSatchel(tab){
  tab=tab||'quests';
- openModal('Satchel',`Level ${lvl()} · ${S.xp} XP · ${Object.keys(S.shards).length} of 21 shards`,`<div class="tabs" role="tablist">${[['quests','Quests'],['elements','Elements'],['notes','Notes'],['options','Options']].map(([k,l])=>`<button role="tab" data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div><div id="tabb"></div>`,'#103b3c');
+ openModal('Satchel',`${ACTS[LEVEL].length>1?'World '+(ACT+1)+' · ':''}Level ${lvl()} · ${S.xp} XP · ${Object.keys(S.shards).length} of 21 shards`,`<div class="tabs" role="tablist">${[['quests','Quests'],['elements','Elements'],['notes','Notes'],['options','Options']].map(([k,l])=>`<button role="tab" data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div><div id="tabb"></div>`,'#103b3c');
  $('#sheet').querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{$('#sheet').querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));showTab(b.dataset.t)});
  showTab(tab);
 }
@@ -2373,6 +2404,7 @@ const helpPages=()=>LEVEL==='pre'?preHelp():[flick('Tap the ground to walk there
  flick('Each land has a teacher, a challenge, and a Murkling at the gate. Shiny element shards are hidden everywhere!')];
 
 function winGame(){
+ if(ACT<(ACTS[LEVEL]||[]).length-1)return nextWorld();
  S.won=true;AU.play('heart');S.hearts=maxH();save();snd('win');gainXP(100);
  const n=Object.keys(S.shards).length;
  if(LEVEL==='pre')return preWin(n);
@@ -2380,9 +2412,23 @@ function winGame(){
   flick('You did it! The seven Keystones are glowing on the Great Table again!'),
   who('tock','Archivist Tock',LEVEL==='gs'?'The Vale is in order. Atoms, the table, states of matter, bonds, reactions, acids and bases, and the mole. That is real high school chemistry, Keeper.':LVDATA[LEVEL].ending)],
   ()=>{openModal('The Vale is saved!','Victory',`<div class="end"><svg viewBox="0 0 200 120" style="width:220px;max-width:70%">${ORDER.map((z,i)=>{const a=Math.PI+i/6*Math.PI;return `<circle cx="${100+Math.cos(a)*70}" cy="${105+Math.sin(a)*70}" r="13" fill="${ZD[z].key}" stroke="#fff" stroke-width="3"/>`}).join('')}<text x="100" y="104" text-anchor="middle" font-size="34" font-weight="900" fill="#103b3c">7/7</text></svg>
-   <div class="big2">Level ${lvl()}</div><p>You restored the Great Table of Elements and beat the Muddle.</p><p><b>${n} of 21</b> element shards found.${n<21?' The rest are still hidden around the Vale.':' You found every one!'}</p>
+   <div class="big2">Level ${lvl()}</div><p>You restored the Great Table of Elements and beat the Muddle${ACTS[LEVEL].length===2?' in both worlds':ACTS[LEVEL].length>2?' in all '+ACTS[LEVEL].length+' worlds':''}.</p><p><b>${n} of 21</b> element shards found.${n<21?' The rest are still hidden around the Vale.':' You found every one!'}</p>
    <button class="btn wide" id="kex">Keep exploring</button></div>`,'#c79a2a',false);
    $('#kex').onclick=()=>{closeModal();updHUD()}});
+}
+
+// after the boss of a world that is not the last: the Muddle flees deeper, and a new world opens
+function nextWorld(){
+ AU.play('heart');S.hearts=maxH();snd('win');gainXP(100);
+ const nx=ACT+1,Wd=WORLDS[nx];
+ say([who('boss','The Muddle','Bah! You beat me up here, Keeper. But the Vale goes much deeper than you know. Follow me if you dare!'),
+  flick(`It dove through a crack under the Great Table! There is a whole new world down there. Tock calls it ${Wd.title}.`),
+  who('tock','Archivist Tock',Wd.tock),
+  flick('Your Keystones will have to be won again down there, one land at a time. You keep your level, your hearts and your shards. Ready? Let’s jump!')],
+  ()=>{S.act=nx;S.done={};S.gates={};S.talked={};S.chests={};applyAct(nx);S.act=ACT;S.x=START[0];S.y=START[1];S.dir='down';S.hearts=maxH();
+   placePlayer();path=[];pending=null;save();AU.zone(zoneAt(P.x,P.y));updHUD();
+   banner(ZD[zoneAt(P.x,P.y)].name,`World ${nx+1}: ${Wd.title}`);
+   say([flick(`Welcome to ${ZD.village.name}, the first land of World ${nx+1}. ${ZD.village.t.name} came with us and has a new lab ready. Follow the yellow arrow!`)])});
 }
 
 // ---- layout & input
@@ -2431,20 +2477,20 @@ function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;place
    flick('Let’s start right here in Hearthmoor. Smith Oona knows all about atoms. Follow the yellow arrow!')])}
  else banner(ZD[zoneAt(P.x,P.y)].name,'Welcome back, Keeper');
 }
-function newGame(){S=fresh();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
+function newGame(){S=fresh();syncAct();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
 const LVINFO={pre:['Little Keeper','Ages 4 to 6, no reading needed. Every word is spoken. Picture games about ice and water, floating and sinking, hot and cold, mixing colors, sorting and counting.'],
  gs:['Grade school','Ages 8 to 13. Atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole.'],
- hs:['High school','A full year of general chemistry, with a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.'],
- col:['College','The whole AP Chemistry course at full depth, plus intro organic and polymer chemistry. Built to get you ready for a 5.']};
+ hs:['High school','Two worlds. The first starts gently with the grade school lands. After its boss, a deeper world opens with a full year of general chemistry and a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.'],
+ col:['College','Three worlds that ramp up. Grade school basics first, then the high school labs, then the whole AP Chemistry course at full depth plus intro organic and polymer chemistry. Built to get you ready for a 5.']};
 const LVICON={pre:'🧸',gs:'🎒',hs:'🔬',col:'🎓'};
-function lvProgress(L){try{const o=JSON.parse(localStorage.getItem(LVKEY[L])||'null');if(o&&o.v===1)return o.won?'Finished':`${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}catch(e){}return ''}
+function lvProgress(L){try{const o=JSON.parse(localStorage.getItem(LVKEY[L])||'null');if(o&&o.v===1){const w=ACTS[L].length>1?`World ${actOfSave(o,L)+1} of ${ACTS[L].length}, `:'';return o.won?'Finished':`${w}${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}}catch(e){}return ''}
 function pickScreen(){
  $('#tsub').textContent='Choose your level. Each level keeps its own save.';
  $('#tbx').innerHTML=['pre','gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='pre'?'':' alt'} lvb${L==='pre'?' lvpre':''}" id="l${L}"><span class="lvi">${LVICON[L]}</span><b>${LVINFO[L][0]}</b>${p?` <small>(${p})</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
  for(const L of ['pre','gs','hs','col'])$('#l'+L).onclick=()=>{AU.unlock();snd('pick');levelScreen(L)};
 }
 function levelScreen(L){
- useLevel(L);const sv=loadSave();S=sv||fresh();
+ useLevel(L);const sv=loadSave();S=sv||fresh();syncAct();
  if(L==='pre'){
   $('#tsub').textContent=LVINFO.pre[0]+': '+LVINFO.pre[1];
   $('#tbx').innerHTML=`<button class="btn go bigplay" id="${sv?'bcont':'bnew'}" aria-label="Play">▶</button><button class="btn alt" id="bback" aria-label="Choose another level">🔙</button>${sv?'<button class="btn alt small" id="bnew">Start over (grown-ups)</button>':''}`;
@@ -2465,7 +2511,7 @@ function toTitle(){AU.hush();started=false;path=[];pending=null;held=[];$('#hud'
 function start(hot){
  const hs=hot&&hot.S&&hot.S.v===1?hot.S:null;
  resize();requestAnimationFrame(loop);
- useLevel(hs&&hs.lvl||'gs');S=hs||fresh();
+ useLevel(hs&&hs.lvl||'gs');S=hs||fresh();syncAct();
  if(hs&&hot.started){begin()}else pickScreen();
  setTimeout(resize,200);
 }

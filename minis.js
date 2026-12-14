@@ -34,7 +34,7 @@ function finishMini(z,replay){if(LEVEL==='pre')return preFinish(z,replay);
   who(d.t.id,d.t.name,`A Murkling guards the road to ${nextName}. It will test you on ${d.title.toLowerCase()}, so remember what you learned!`),
   flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! I'll point the way with the yellow arrow.`)],()=>gainXP(50));
 }
-function startMini(z,replay){AU.who=ZD[z].t.id;if(LEVEL!=='gs')return runLab(z,!!replay);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
+function startMini(z,replay){AU.who=ZD[z].t.id;if(ZD[z].lab)return runLab(z,!!replay);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
 function showNotes(z){const d=ZD[z];openModal(d.title,`${d.t.name}'s notes`,`<div class="les"><ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul></div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
 
 // ---------- 1. Atom Forge
@@ -144,7 +144,7 @@ function miniBonds(z,rep){
   $('#bct').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{const d=+bt.dataset.d;if(bt.dataset.k==='a')a=Math.max(0,Math.min(6,a+d));else b=Math.max(1,Math.min(4,b+d));fb('');draw()})};
  const setup=()=>{const tk=tasks[i];a=tk.k==='ion'?1:tk.k==='co2'?1:0;b=1;
   if(tk.k==='cov')ctr([['a','Hydrogen atoms']]);else if(tk.k==='co2')ctr([['a','Bonds to each O']]);else ctr([['a',`${tk.m}${supc(tk.mq)} ions`],['b',`${tk.x}${supc(tk.xq)} ions`]]);draw()};
- const draw=()=>{const tk=tasks[i];let s='';
+ const draw=()=>{const tk=tasks[i];if(!tk)return;let s='';
   $('#tk').innerHTML=`Crystal ${i+1} of ${tasks.length}: build ${tk.f}, ${tk.n}.<small>${tk.k==='cov'?`Covalent: ${tk.c} makes ${tk.v} bonds, and each H makes 1.`:tk.k==='co2'?'Covalent: carbon needs 4 bonds, each oxygen needs 2.':'Ionic: the + and − charges must add up to zero. Use the smallest numbers.'}</small>`;
   if(tk.k==='cov'){$('#va').textContent=a;for(let k=0;k<a;k++){const an=k/Math.max(a,1)*Math.PI*2+Math.PI/2+(a===2?Math.PI/5:0);const x=Math.cos(an)*78,y=Math.sin(an)*68;s+=`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#1d2827" stroke-width="5"/>`}
    for(let k=0;k<a;k++){const an=k/Math.max(a,1)*Math.PI*2+Math.PI/2+(a===2?Math.PI/5:0);s+=atom(Math.cos(an)*78,Math.sin(an)*68,'H',16)}s+=atom(0,0,tk.c,28);

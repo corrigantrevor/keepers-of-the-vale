@@ -2,12 +2,12 @@
 
 **Play it here: https://keepers-of-the-vale.corrigantrevor.workers.dev**
 
-A fantasy exploration RPG that teaches chemistry at four levels: Little Keeper (for children who cannot read yet), grade school, a full year of high school general chemistry, and college level (AP Chemistry plus intro organic and polymer chemistry). The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and beats a riddle battle to open the road to the next land. In the end the Keeper restores the Table and faces the Muddle.
+A fantasy exploration RPG that teaches chemistry at four levels: Little Keeper (for children who cannot read yet), grade school, a full year of high school general chemistry, and college level (AP Chemistry plus intro organic and polymer chemistry). The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and beats a riddle battle to open the road to the next land. In the end the Keeper restores the Table and faces the Muddle. In the high school and college levels the Muddle escapes into deeper worlds, and the chemistry gets more detailed in each one.
 
 - **Play it:** https://keepers-of-the-vale.corrigantrevor.workers.dev
 - **Levels:** Little Keeper (ages 4 to 6, no reading needed), Grade school (ages 8 to 13), High school, and College. Pick one on the title screen; each keeps its own save. Every line is read aloud.
 - **Devices:** iPhone and iPad (Safari), and any desktop browser. Tap to walk, or use the arrow keys.
-- **Length:** Little Keeper takes about 5 minutes a land, so a young child can play one land at a sitting; about 1 to 2 hours for the grade school level; the high school and college levels take longer because of the labs.
+- **Length:** Little Keeper takes about 5 minutes a land, so a young child can play one land at a sitting; about 1 to 2 hours for the grade school level; the high school level has two worlds and the college level three, so they take several sittings.
 
 ## Levels
 
@@ -17,10 +17,24 @@ The title screen asks for a level first. Each level has its own save, so four ch
 | --- | --- | --- |
 | Little Keeper | Ages 4 to 6, no reading needed | Picture games with every word spoken: tiny pieces (atoms), sorting with a magnet, ice, water and steam, floating and sinking, hot and cold, mixing colors, and counting. Wrong taps cost nothing. |
 | Grade school | Ages 8 to 13 | The original game: atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole. |
-| High school | A full-year high school or first-year college general chemistry course | Atomic structure, bonding and shape, gases, stoichiometry, thermochemistry and rates, equilibrium with acids, bases and titrations, electrochemistry, and nuclear chemistry. Every land has a hands-on lab. |
-| College | AP Chemistry, all nine units, plus intro organic and polymer chemistry | The full AP course framework at exam depth, then functional groups, reaction types and polymer chemistry. Every land has a lab built around real data. |
+| High school | A full-year high school or first-year college general chemistry course | World 1 is the grade school lands, as a gentle start. World 2: atomic structure, bonding and shape, gases, stoichiometry, thermochemistry and rates, equilibrium with acids, bases and titrations, electrochemistry, and nuclear chemistry, with a hands-on lab in every land. |
+| College | AP Chemistry, all nine units, plus intro organic and polymer chemistry | World 1 is the grade school lands and World 2 the high school labs, so the course ramps up. World 3: the full AP course framework at exam depth, then functional groups, reaction types and polymer chemistry. Every land there has a lab built around real data. |
 
-The map, characters and story are the same in every level. The lessons, labs, notes and riddle battles change. In the high school and college levels each land's challenge is a lab: the player runs an instrument or an experiment on screen, reads the data, and then answers calculation questions about it. Every answer comes with a worked explanation.
+The map, characters and story are the same in every level. The lessons, labs, notes and riddle battles change.
+
+### Worlds in the high school and college levels
+
+The high school and college levels no longer start at full depth. They start in the same seven lands, with the same lessons and challenges, as the grade school level. When the player beats the Muddle there, it escapes through a crack under the Great Table into a deeper world with new land names and colors. The teachers come along, and their lessons pick up where the last world stopped. The player keeps their level, hearts and element shards, and wins the seven Keystones again.
+
+| World | Lands | High school | College |
+| --- | --- | --- | --- |
+| 1. The Vale | Hearthmoor Village to the Heart of the Vale | Grade school lessons and challenges | Grade school lessons and challenges |
+| 2. The Starforge Reaches | Starforge Citadel to the Hollow Heart | High school labs (the last world) | High school labs |
+| 3. The Deep Vale | Obsidian Keep to the Core of the Vale | | AP Chemistry labs, then organic and polymer chemistry (the last world) |
+
+Saves from before worlds were added carry on: a high school save with progress continues in World 2, and a college save in World 3. A save with no Keystones yet starts in World 1.
+
+In the deeper worlds each land's challenge is a lab: the player runs an instrument or an experiment on screen, reads the data, and then answers calculation questions about it. Every answer comes with a worked explanation.
 
 ## Little Keeper level: learning objectives
 
@@ -130,7 +144,14 @@ The content lines up with these Next Generation Science Standards, from middle s
 
 ## High school level: learning objectives
 
-### 1. Hearthmoor Village: Atomic Structure (Spectrometer Lab)
+The high school level has two worlds, played in order.
+
+1. **World 1, The Vale (the seven grade school lands).** The player starts here, with the same lessons, challenges and riddles as the grade school level. The objectives are the grade school ones above.
+2. **World 2, The Starforge Reaches (opens after World 1's final boss, the Muddle).** The same teachers return with a lab in every land. The objectives are below.
+
+### World 2: The Starforge Reaches
+
+#### 1. Starforge Citadel: Atomic Structure (Spectrometer Lab)
 
 The player reads mass spectra, builds electron configurations by filling subshells, and works photon problems.
 - Calculate average atomic mass from isotope masses and abundances (Cl, B, Cu, Mg).
@@ -138,14 +159,14 @@ The player reads mass spectra, builds electron configurations by filling subshel
 - Use c = λν and E = hν to find the frequency and photon energy of light, and relate wavelength to energy.
 - Count protons, neutrons and electrons in isotopes and ions.
 
-### 2. Whispering Woods: Bonding and Molecular Shape (VSEPR Lab)
+#### 2. Silverbark Forest: Bonding and Molecular Shape (VSEPR Lab)
 
 - Draw Lewis structures and count electron domains around a central atom.
 - Predict electron and molecular geometry and bond angles with VSEPR (CO₂, BF₃, CH₄, NH₃, H₂O).
 - Use periodic trends in atomic radius, ionization energy and electronegativity.
 - Decide bond polarity and whether a molecule is polar from its shape.
 
-### 3. Frostfall Lake: Gases (Gas Law Lab)
+#### 3. Mistral Lagoon: Gases (Gas Law Lab)
 
 The player runs a piston and heater to hit target pressures.
 - Apply Boyle's and Charles's laws and the link between pressure and temperature, with temperature in kelvin.
@@ -153,7 +174,7 @@ The player runs a piston and heater to hit target pressures.
 - Use Dalton's law of partial pressures and mole fractions.
 - Explain gas behavior with kinetic molecular theory, Graham's law, and when real gases stray from ideal.
 
-### 4. Glimmer Caves: Stoichiometry (Reaction Yield Lab)
+#### 4. Prism Depths: Stoichiometry (Reaction Yield Lab)
 
 The player mixes reactant molecules and finds out which one runs out.
 - Use balanced equations as mole ratios.
@@ -161,7 +182,7 @@ The player mixes reactant molecules and finds out which one runs out.
 - Calculate theoretical and percent yield.
 - Calculate molarity and use M₁V₁ = M₂V₂ for dilutions; find empirical formulas from percent composition.
 
-### 5. Ember Peak: Energy and Reaction Rates (Calorimetry and Rates Lab)
+#### 5. Cinder Crown: Energy and Reaction Rates (Calorimetry and Rates Lab)
 
 The player runs a coffee-cup calorimeter and analyzes a table of initial rates.
 - Use q = mcΔT, and find ΔH of neutralization from calorimetry data.
@@ -169,7 +190,7 @@ The player runs a coffee-cup calorimeter and analyzes a table of initial rates.
 - Find reaction orders, the rate law and the rate constant from initial-rate data.
 - Explain collision theory, activation energy and catalysts.
 
-### 6. Bitterbog Marsh: Equilibrium, Acids and Bases (Titration Lab)
+#### 6. Glasswater Fen: Equilibrium, Acids and Bases (Titration Lab)
 
 The player titrates an unknown HCl solution drop by drop with a buret and a phenolphthalein endpoint.
 - Write equilibrium expressions and predict shifts with Le Chatelier's principle.
@@ -177,7 +198,7 @@ The player titrates an unknown HCl solution drop by drop with a buret and a phen
 - Find an unknown concentration from titration data.
 - Estimate the pH of a weak acid solution.
 
-### 7. Sky Archive: Electrochemistry and Nuclear Chemistry (Cell and Decay Lab)
+#### 7. Aurora Spire: Electrochemistry and Nuclear Chemistry (Cell and Decay Lab)
 
 The player builds galvanic cells from a table of reduction potentials and watches a sample decay.
 - Identify oxidation and reduction, the anode and the cathode, and electron flow.
@@ -185,24 +206,32 @@ The player builds galvanic cells from a table of reduction potentials and watche
 - Describe alpha, beta and gamma decay and balance nuclear equations (U-238, C-14).
 - Use half-lives to find the amount left or the age of a sample.
 
-## College level: learning objectives (AP Chemistry)
+## College level: learning objectives
 
-The college level follows the College Board's AP Chemistry course framework. The table shows where each AP unit is taught. The questions are written to AP depth, with calculations, data analysis and "explain why" items like the exam's free-response questions.
+The college level has three worlds, played in order.
+
+1. **World 1, The Vale (the seven grade school lands).** The player starts here, with the grade school objectives above.
+2. **World 2, The Starforge Reaches (opens after World 1's final boss, the Muddle).** The high school labs and objectives above.
+3. **World 3, The Deep Vale (opens after World 2's final boss).** The AP Chemistry labs and the organic and polymer chemistry below.
+
+### World 3: The Deep Vale
+
+World 3 follows the College Board's AP Chemistry course framework. The table shows where each AP unit is taught. The questions are written to AP depth, with calculations, data analysis and "explain why" items like the exam's free-response questions.
 
 | AP unit | Where it is taught |
 | --- | --- |
-| 1. Atomic structure and properties | Hearthmoor Village |
-| 2. Molecular and ionic compound structure and properties | Hearthmoor Village (lattice energy), Whispering Woods |
-| 3. Intermolecular forces and properties | Whispering Woods, Frostfall Lake |
-| 4. Chemical reactions | Frostfall Lake |
-| 5. Kinetics | Glimmer Caves |
-| 6. Thermochemistry | Ember Peak |
-| 7. Equilibrium | Bitterbog Marsh |
-| 8. Acids and bases | Bitterbog Marsh |
-| 9. Applications of thermodynamics (entropy, free energy, electrochemistry) | Ember Peak |
-| Beyond AP: intro organic and polymer chemistry | Sky Archive |
+| 1. Atomic structure and properties | Obsidian Keep |
+| 2. Molecular and ionic compound structure and properties | Obsidian Keep (lattice energy), Moonroot Wilds |
+| 3. Intermolecular forces and properties | Moonroot Wilds, Tidewell Abyss |
+| 4. Chemical reactions | Tidewell Abyss |
+| 5. Kinetics | Quartz Labyrinth |
+| 6. Thermochemistry | Solar Furnace |
+| 7. Equilibrium | Alchemist Mire |
+| 8. Acids and bases | Alchemist Mire |
+| 9. Applications of thermodynamics (entropy, free energy, electrochemistry) | Solar Furnace |
+| Beyond AP: intro organic and polymer chemistry | Celestial Library |
 
-### 1. Hearthmoor Village: Atomic Structure and Periodicity (Spectroscopy Lab)
+#### 1. Obsidian Keep: Atomic Structure and Periodicity (Spectroscopy Lab)
 
 The player reads a photoelectron spectrum and a mass spectrum.
 - Assign photoelectron spectroscopy (PES) peaks to subshells and explain peak position and height (Na).
@@ -211,14 +240,14 @@ The player reads a photoelectron spectrum and a mass spectrum.
 - Explain periodic trends with Coulomb's law and effective nuclear charge, including the N and O ionization energy exception.
 - Compare lattice energies from ion charge and size.
 
-### 2. Whispering Woods: Molecular Structure and Forces (Hybridization Lab)
+#### 2. Moonroot Wilds: Molecular Structure and Forces (Hybridization Lab)
 
 - Predict shapes, bond angles and hybridization for expanded octets (SF₄, PCl₅, ClF₃, SF₆, XeF₄).
 - Use formal charge to choose the best Lewis structure, and find average bond order from resonance (SCN⁻, NO₃⁻).
 - Count sigma and pi bonds.
 - Rank boiling points by London dispersion, dipole forces and hydrogen bonding, and explain the properties of ionic and network covalent solids.
 
-### 3. Frostfall Lake: Solutions, Gases and Reactions (Beer's Law Lab)
+#### 3. Tidewell Abyss: Solutions, Gases and Reactions (Beer's Law Lab)
 
 The player builds a calibration curve from standards and measures an unknown.
 - Use Beer's law, A = εbc, and a calibration line to find an unknown concentration; plan the dilutions.
@@ -226,7 +255,7 @@ The player builds a calibration curve from standards and measures an unknown.
 - Do gas stoichiometry, gas density and molar mass problems, and explain molecular speeds.
 - Explain separations such as chromatography and distillation by intermolecular forces.
 
-### 4. Glimmer Caves: Kinetics (Kinetics Lab)
+#### 4. Quartz Labyrinth: Kinetics (Kinetics Lab)
 
 The player plots concentration data three ways to find the order.
 - Use integrated rate laws and straight-line plots ([A], ln[A] and 1/[A] against time) to find the order.
@@ -234,7 +263,7 @@ The player plots concentration data three ways to find the order.
 - Derive a rate law from a mechanism with a slow step, and identify intermediates and catalysts.
 - Use the Arrhenius equation and reaction energy diagrams.
 
-### 5. Ember Peak: Thermodynamics and Electrochemistry (Thermo and Electrolysis Lab)
+#### 5. Solar Furnace: Thermodynamics and Electrochemistry (Thermo and Electrolysis Lab)
 
 The player drops a hot metal block into a calorimeter and identifies the metal.
 - Find a specific heat from calorimetry data.
@@ -243,7 +272,7 @@ The player drops a hot metal block into a calorimeter and identifies the metal.
 - Connect ΔG°, K and E° (ΔG° = −RT ln K = −nFE°).
 - Use Faraday's constant for electrolysis and plating problems.
 
-### 6. Bitterbog Marsh: Equilibrium, Acids and Bases (Weak Acid Titration Lab)
+#### 6. Alchemist Mire: Equilibrium, Acids and Bases (Weak Acid Titration Lab)
 
 The player titrates acetic acid with NaOH and reads the whole curve.
 - Use ICE tables, Q versus K, and Kp and Kc.
@@ -252,7 +281,7 @@ The player titrates acetic acid with NaOH and reads the whole curve.
 - Relate Ka, Kb and Kw, and rank acid strength from structure.
 - Calculate molar solubility from Ksp and explain the common ion effect.
 
-### 7. Sky Archive: Organic and Polymer Chemistry (Polymer Reactor Lab)
+#### 7. Celestial Library: Organic and Polymer Chemistry (Polymer Reactor Lab)
 
 The player runs a radical chain-growth reactor for polyethylene and a step-growth reactor for nylon-6,6.
 - Recognize functional groups: alcohols, carboxylic acids, esters, amines, amides, aldehydes, ketones, ethers and alkenes.
@@ -270,10 +299,10 @@ The college level covers every unit of the AP course and asks questions at exam 
 1. Open the page, pick a level, and tap **Start a new quest** (in Little Keeper, the big green arrow). Turn the sound on: music plays in every land and the characters talk.
 2. Follow the yellow arrow. Talk to the teacher in each land to hear the lesson, then take on the challenge to earn the land's Keystone.
 3. Beat the Murkling at the gate with riddles about what you learned. Wrong answers cost a heart, except in Little Keeper, where they cost nothing. Fizz Tonics from chests restore hearts.
-4. Collect all seven Keystones, then face the Muddle in the Heart of the Vale.
+4. Collect all seven Keystones, then face the Muddle in the Heart of the Vale. In the high school and college levels, beating it there opens the next world, until the last one.
 5. The Satchel (top bar) holds quests, the element shards you have found, the teachers' notes, and options for music, voices and sound effects.
 
-Progress saves on the device, separately for each level. **Start over** and **Change level** are in Satchel > Options, and starting a new quest from the title screen also starts over.
+Progress saves on the device, separately for each level, and the title screen shows which world each save is in. **Start over** and **Change level** are in Satchel > Options, and starting a new quest from the title screen also starts over.
 
 ## Sound and voices
 

@@ -60,14 +60,15 @@ const SOLVE={
  click($('#bnew'));assert(vis('#dlg'),'intro missing');dlgAll();tick(2);
  console.log('start',R('[P.x,P.y]'),'goal:',$('#goal').textContent);
  walkToEnt(ent(e=>e.type==='well'));dlgAll();
- const order=R('ORDER');
+ const order=R('ORDER');let acts=0;
+ while(true){acts++;mkQA();console.log('=== world',R('ACT')+1,'of',R('(ACTS[LEVEL]||[1]).length'),R('ZD.village.name'),'src',R('SRC()'));
  for(const z of order){
   const t=ent(e=>e.role==='teacher'&&e.zone===z);
   const f=ent(e=>e.type==='npc'&&e.role!=='teacher'&&e.zone===z);walkToEnt(f);assert(vis('#dlg'),'folk '+z);dlgAll();
   walkToEnt(t);assert(vis('#dlg'),'teacher dlg '+z);
   let pages=0;while(vis('#dlg')&&!$$('#dch button').some(b=>b.textContent.includes(STARTL)) && pages++<20)click($('#dch button'));
   click($$('#dch button').find(b=>b.textContent.includes(STARTL)));assert(vis('#modal'),'mini not open '+z);
-  if(R('LEVEL')!=='gs')await labSolve(z);else await SOLVE[z]();assert(!vis('#modal'),'mini not closed '+z);assert(R(`S.done.${z}`),'not done '+z);dlgAll();
+  if(R('!!ZD.'+z+'.lab'))await labSolve(z);else await SOLVE[z]();assert(!vis('#modal'),'mini not closed '+z);assert(R(`S.done.${z}`),'not done '+z);dlgAll();
   const ch=ent(e=>e.type==='chest'&&e.zone===z);walkToEnt(ch);dlgAll();
   for(const s of R('ents').filter(e=>e.type==='shard'&&e.zone===z)){walkToTile(s.x,s.y);dlgAll();console.log('  shard',s.el,R('!!S.shards["'+s.el+'"]'))}
   const g=ent(e=>e.type==='gate'&&e.zone===z);walkToEnt(g);console.log('gate',JSON.stringify(g),R('[P.x,P.y]'),$('#dtext').textContent,$('#dch').textContent);dlgAll(PRE?'Go':'Battle');assert(vis('#modal'),'battle not open '+z);
@@ -76,7 +77,12 @@ const SOLVE={
  }
  click($('#bag'));for(const t of ['elements','notes','options','quests']){click($(`.tabs button[data-t=${t}]`))}click($('.tabs button[data-t=elements]'));click($('#tabb [data-s="Fe"]'));assert($('#efact .fact'),'fact');click($('#mx'));
  const b=ent(e=>e.type==='boss');walkToEnt(b);dlgAll(PRE?'Go':'Face');assert(vis('#modal'),'boss battle');await battleAll(true);
- dlgAll();assert(vis('#modal'),'ending modal');console.log('ending:',$('#mb').textContent.replace(/\s+/g,' ').slice(0,200));click($('#kex'));
+ const a0=R('ACT');dlgAll();if(R('S.won'))break;
+ assert(R('ACT')===a0+1&&R('S.act')===a0+1&&!Object.keys(R('S.done')).length&&!Object.keys(R('S.gates')).length,'next world not set up');tick(3);
+ const sv=JSON.parse(win.localStorage.getItem(R('SAVEKEY')));assert(sv.act===a0+1,'act not saved');
+ console.log('  new world:',R('WORLDS[ACT].title'),'pos',R('[P.x,P.y]'),'goal:',$('#goal').textContent,'village:',R('ZD.village.name'),'sign:',R('ZD.village.sign'),'grass',R('PAL.village.g'));
+ }
+ console.log('worlds played:',acts);assert(vis('#modal'),'ending modal');console.log('ending:',$('#mb').textContent.replace(/\s+/g,' ').slice(0,200));click($('#kex'));
  assert(R('S.won'),'not won');console.log('won. shards',Object.keys(R('S.shards')).length,'potions',R('S.potions'),'dialogs',dlgCount,'goal:',$('#goal').textContent);
  if(!PRE){walkToEnt(ent(e=>e.role==='teacher'&&e.zone==='sky'));dlgAll('Read my notes');assert(vis('#modal'),'notes');click($('#nok'))}
  const sv=win.localStorage.getItem(R('SAVEKEY'));assert(sv&&JSON.parse(sv).won,'save missing');

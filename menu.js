@@ -1,7 +1,7 @@
 // ===== Satchel, ending, input, loop, boot =====
 function openSatchel(tab){
  tab=tab||'quests';
- openModal('Satchel',`Level ${lvl()} · ${S.xp} XP · ${Object.keys(S.shards).length} of 21 shards`,`<div class="tabs" role="tablist">${[['quests','Quests'],['elements','Elements'],['notes','Notes'],['options','Options']].map(([k,l])=>`<button role="tab" data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div><div id="tabb"></div>`,'#103b3c');
+ openModal('Satchel',`${ACTS[LEVEL].length>1?'World '+(ACT+1)+' · ':''}Level ${lvl()} · ${S.xp} XP · ${Object.keys(S.shards).length} of 21 shards`,`<div class="tabs" role="tablist">${[['quests','Quests'],['elements','Elements'],['notes','Notes'],['options','Options']].map(([k,l])=>`<button role="tab" data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div><div id="tabb"></div>`,'#103b3c');
  $('#sheet').querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{$('#sheet').querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));showTab(b.dataset.t)});
  showTab(tab);
 }
@@ -53,6 +53,7 @@ const helpPages=()=>LEVEL==='pre'?preHelp():[flick('Tap the ground to walk there
  flick('Each land has a teacher, a challenge, and a Murkling at the gate. Shiny element shards are hidden everywhere!')];
 
 function winGame(){
+ if(ACT<(ACTS[LEVEL]||[]).length-1)return nextWorld();
  S.won=true;AU.play('heart');S.hearts=maxH();save();snd('win');gainXP(100);
  const n=Object.keys(S.shards).length;
  if(LEVEL==='pre')return preWin(n);
@@ -60,9 +61,23 @@ function winGame(){
   flick('You did it! The seven Keystones are glowing on the Great Table again!'),
   who('tock','Archivist Tock',LEVEL==='gs'?'The Vale is in order. Atoms, the table, states of matter, bonds, reactions, acids and bases, and the mole. That is real high school chemistry, Keeper.':LVDATA[LEVEL].ending)],
   ()=>{openModal('The Vale is saved!','Victory',`<div class="end"><svg viewBox="0 0 200 120" style="width:220px;max-width:70%">${ORDER.map((z,i)=>{const a=Math.PI+i/6*Math.PI;return `<circle cx="${100+Math.cos(a)*70}" cy="${105+Math.sin(a)*70}" r="13" fill="${ZD[z].key}" stroke="#fff" stroke-width="3"/>`}).join('')}<text x="100" y="104" text-anchor="middle" font-size="34" font-weight="900" fill="#103b3c">7/7</text></svg>
-   <div class="big2">Level ${lvl()}</div><p>You restored the Great Table of Elements and beat the Muddle.</p><p><b>${n} of 21</b> element shards found.${n<21?' The rest are still hidden around the Vale.':' You found every one!'}</p>
+   <div class="big2">Level ${lvl()}</div><p>You restored the Great Table of Elements and beat the Muddle${ACTS[LEVEL].length===2?' in both worlds':ACTS[LEVEL].length>2?' in all '+ACTS[LEVEL].length+' worlds':''}.</p><p><b>${n} of 21</b> element shards found.${n<21?' The rest are still hidden around the Vale.':' You found every one!'}</p>
    <button class="btn wide" id="kex">Keep exploring</button></div>`,'#c79a2a',false);
    $('#kex').onclick=()=>{closeModal();updHUD()}});
+}
+
+// after the boss of a world that is not the last: the Muddle flees deeper, and a new world opens
+function nextWorld(){
+ AU.play('heart');S.hearts=maxH();snd('win');gainXP(100);
+ const nx=ACT+1,Wd=WORLDS[nx];
+ say([who('boss','The Muddle','Bah! You beat me up here, Keeper. But the Vale goes much deeper than you know. Follow me if you dare!'),
+  flick(`It dove through a crack under the Great Table! There is a whole new world down there. Tock calls it ${Wd.title}.`),
+  who('tock','Archivist Tock',Wd.tock),
+  flick('Your Keystones will have to be won again down there, one land at a time. You keep your level, your hearts and your shards. Ready? Let’s jump!')],
+  ()=>{S.act=nx;S.done={};S.gates={};S.talked={};S.chests={};applyAct(nx);S.act=ACT;S.x=START[0];S.y=START[1];S.dir='down';S.hearts=maxH();
+   placePlayer();path=[];pending=null;save();AU.zone(zoneAt(P.x,P.y));updHUD();
+   banner(ZD[zoneAt(P.x,P.y)].name,`World ${nx+1}: ${Wd.title}`);
+   say([flick(`Welcome to ${ZD.village.name}, the first land of World ${nx+1}. ${ZD.village.t.name} came with us and has a new lab ready. Follow the yellow arrow!`)])});
 }
 
 // ---- layout & input
@@ -111,20 +126,20 @@ function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;place
    flick('Let’s start right here in Hearthmoor. Smith Oona knows all about atoms. Follow the yellow arrow!')])}
  else banner(ZD[zoneAt(P.x,P.y)].name,'Welcome back, Keeper');
 }
-function newGame(){S=fresh();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
+function newGame(){S=fresh();syncAct();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
 const LVINFO={pre:['Little Keeper','Ages 4 to 6, no reading needed. Every word is spoken. Picture games about ice and water, floating and sinking, hot and cold, mixing colors, sorting and counting.'],
  gs:['Grade school','Ages 8 to 13. Atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole.'],
- hs:['High school','A full year of general chemistry, with a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.'],
- col:['College','The whole AP Chemistry course at full depth, plus intro organic and polymer chemistry. Built to get you ready for a 5.']};
+ hs:['High school','Two worlds. The first starts gently with the grade school lands. After its boss, a deeper world opens with a full year of general chemistry and a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.'],
+ col:['College','Three worlds that ramp up. Grade school basics first, then the high school labs, then the whole AP Chemistry course at full depth plus intro organic and polymer chemistry. Built to get you ready for a 5.']};
 const LVICON={pre:'🧸',gs:'🎒',hs:'🔬',col:'🎓'};
-function lvProgress(L){try{const o=JSON.parse(localStorage.getItem(LVKEY[L])||'null');if(o&&o.v===1)return o.won?'Finished':`${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}catch(e){}return ''}
+function lvProgress(L){try{const o=JSON.parse(localStorage.getItem(LVKEY[L])||'null');if(o&&o.v===1){const w=ACTS[L].length>1?`World ${actOfSave(o,L)+1} of ${ACTS[L].length}, `:'';return o.won?'Finished':`${w}${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}}catch(e){}return ''}
 function pickScreen(){
  $('#tsub').textContent='Choose your level. Each level keeps its own save.';
  $('#tbx').innerHTML=['pre','gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='pre'?'':' alt'} lvb${L==='pre'?' lvpre':''}" id="l${L}"><span class="lvi">${LVICON[L]}</span><b>${LVINFO[L][0]}</b>${p?` <small>(${p})</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
  for(const L of ['pre','gs','hs','col'])$('#l'+L).onclick=()=>{AU.unlock();snd('pick');levelScreen(L)};
 }
 function levelScreen(L){
- useLevel(L);const sv=loadSave();S=sv||fresh();
+ useLevel(L);const sv=loadSave();S=sv||fresh();syncAct();
  if(L==='pre'){
   $('#tsub').textContent=LVINFO.pre[0]+': '+LVINFO.pre[1];
   $('#tbx').innerHTML=`<button class="btn go bigplay" id="${sv?'bcont':'bnew'}" aria-label="Play">▶</button><button class="btn alt" id="bback" aria-label="Choose another level">🔙</button>${sv?'<button class="btn alt small" id="bnew">Start over (grown-ups)</button>':''}`;
@@ -145,7 +160,7 @@ function toTitle(){AU.hush();started=false;path=[];pending=null;held=[];$('#hud'
 function start(hot){
  const hs=hot&&hot.S&&hot.S.v===1?hot.S:null;
  resize();requestAnimationFrame(loop);
- useLevel(hs&&hs.lvl||'gs');S=hs||fresh();
+ useLevel(hs&&hs.lvl||'gs');S=hs||fresh();syncAct();
  if(hs&&hot.started){begin()}else pickScreen();
  setTimeout(resize,200);
 }

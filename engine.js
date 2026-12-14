@@ -5,7 +5,7 @@ const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').ma
 let SAVEKEY='keepers-vale-v1';
 let T=40,DPR=1,VW=300,VH=300,NOW=0,S=null,started=false;
 genWorld();
-const fresh=()=>({v:1,lvl:typeof LEVEL==='string'?LEVEL:'gs',music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
+const fresh=()=>({v:1,lvl:typeof LEVEL==='string'?LEVEL:'gs',act:0,music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
 function loadSave(){try{const r=localStorage.getItem(SAVEKEY);const o=r?JSON.parse(r):null;return o&&o.v===1?o:null}catch(e){return null}}
 function save(){if(!S)return;S.x=P.x;S.y=P.y;S.dir=P.dir;try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
 const lvl=()=>1+Math.floor(S.xp/100);
@@ -149,7 +149,7 @@ function objective(){
  if(!S)return{text:''};
  if(S.won){const n=Object.keys(S.shards).length;return{text:n<21?`The Table is whole! ${21-n} element shards are still hidden.`:'You found all 21 shards. You are a true Keeper!'}}
  const z=nextZone();
- if(!z)return{text:'Take all 7 Keystones to the Heart of the Vale and face the Muddle.',target:[24,21]};
+ if(!z)return{text:`Take all 7 Keystones to the ${ZD.heart.name} and face the Muddle.`,target:[24,21]};
  const d=ZD[z];
  if(!S.done[z]){const e=ents.find(e=>e.role==='teacher'&&e.zone===z);return{text:`Find ${d.t.name} in ${d.name}.`,target:[e.x,e.y]}}
  const g=ents.find(e=>e.type==='gate'&&e.zone===z);return{text:`Beat the Murkling at the gate to ${ZD[d.gateTo].name}.`,target:[g.x,g.y]};
@@ -241,5 +241,5 @@ function bossTalk(){if(LEVEL==='pre')return preBoss();
 }
 function faint(){
  S.hearts=maxH();P.x=P.fx=START[0];P.y=P.fy=START[1];P.t=1;P.moving=false;F.x=F.fx=START[0];F.y=F.fy=START[1]+1;path=[];pending=null;save();
- say([flick('Whew! You fainted, so I carried you back to Hearthmoor. Nothing you learned was lost. Talk to a teacher or drink from the well, then try again!')]);
+ say([flick(`Whew! You fainted, so I carried you back to ${ZD.village.name}. Nothing you learned was lost. Talk to a teacher or drink from the well, then try again!`)]);
 }

@@ -15,6 +15,7 @@ $N title.js >/dev/null 2>&1 || true
 $N static-lv.js >/dev/null 2>&1
 for lv in hs col pre; do
  for s in 1 2 3 4 5 6; do LV=$lv SEED=$s $N fuzz.js >/dev/null 2>&1; done
+ if [ $lv != pre ]; then for a in 1 2; do for s in 1 2 3 4 5 6; do ACT=$a LV=$lv SEED=$s $N fuzz.js >/dev/null 2>&1; done; done; fi
  for i in 1 2 3; do LV=$lv $N play.js >/dev/null 2>&1; done
 done
 $N static-pre.js >/dev/null 2>&1

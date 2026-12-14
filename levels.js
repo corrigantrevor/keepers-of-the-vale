@@ -4,12 +4,43 @@ const LVNAME={pre:'Little Keeper',gs:'Grade school',hs:'High school',col:'Colleg
 const LVKEY={pre:'keepers-vale-pre-v1',gs:'keepers-vale-v1',hs:'keepers-vale-hs-v1',col:'keepers-vale-col-v1'};
 const ZDG={};for(const z of ORDER){const d=ZD[z];ZDG[z]={title:d.title,topic:d.topic,chal:d.chal,lesson:d.lesson,recap:d.recap,flines:d.f.lines,sign:d.sign}}
 const LVDATA={};   // filled by hs.js and col.js: {zones:{z:{title,topic,kname,chal,lesson,recap,lab}},qb:{topic:[...]},ending:'...'}
+// High school and College play in worlds: world 1 is the grade school Vale, and each world after the boss goes deeper
+let ACT=0;
+const ACTS={pre:['pre'],gs:['gs'],hs:['gs','hs'],col:['gs','hs','col']};
+const SRC=()=>(ACTS[LEVEL]||['gs'])[ACT]||'gs';
+const VZP=()=>{const s=SRC();return s==='gs'?'':s+':'};
+const ZN0={};for(const z of [...ORDER,'heart','sea'])ZN0[z]=ZD[z].name;
+const PAL0=JSON.parse(JSON.stringify(PAL));
+const WORLDS=[{title:'The Vale'},
+ {title:'The Starforge Reaches',tint:[-55,1.05,1],names:{village:'Starforge Citadel',woods:'Silverbark Forest',lake:'Mistral Lagoon',caves:'Prism Depths',ember:'Cinder Crown',marsh:'Glasswater Fen',sky:'Aurora Spire',heart:'Hollow Heart',sea:'The Amber Sea'},
+  tock:'Those lands were the basics. Down here, every teacher runs a real lab: gases, stoichiometry, titrations, electrochemistry and nuclear decay.'},
+ {title:'The Deep Vale',tint:[150,.65,.82],names:{village:'Obsidian Keep',woods:'Moonroot Wilds',lake:'Tidewell Abyss',caves:'Quartz Labyrinth',ember:'Solar Furnace',marsh:'Alchemist Mire',sky:'Celestial Library',heart:'Core of the Vale',sea:'The Night Sea'},
+  tock:'This is the deepest layer of the Vale. The labs here go all the way: the full AP course, then organic and polymer chemistry.'}];
+const SHORT0={village:'Hearthmoor'};
+function renm(t){if(!t||!ACT)return t;if(Array.isArray(t))return t.map(renm);const N=WORLDS[ACT].names;let s=t;for(const z of Object.keys(N))s=s.split(ZN0[z]).join(N[z]);for(const z of Object.keys(SHORT0))s=s.split(SHORT0[z]).join(N[z]);return s}
+function tintHex(h,[dh,sm,lm]){const n=parseInt(h.slice(1),16);let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
+ const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0,L=(mx+mn)/2;const d=mx-mn;
+ if(d){S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}
+ H=((H+dh)%360+360)%360;S=Math.min(1,S*sm);L=Math.min(1,L*lm);
+ const f=k=>{const a=S*Math.min(L,1-L),kk=(k+H/30)%12;return L-a*Math.max(-1,Math.min(kk-3,9-kk,1))};
+ return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}
+function applyAct(a){
+ ACT=Math.max(0,Math.min(a|0,(ACTS[LEVEL]||['gs']).length-1));const src=SRC(),Wd=WORLDS[ACT]||WORLDS[0];
+ for(const z of ORDER){const sz=src==='gs'?ZDG[z]:LVDATA[src].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=sz[k]??ZDG[z][k];
+  d.lesson=renm(d.lesson);d.lab=src==='gs'?null:sz.lab;d.f.lines=renm(sz.flines||ZDG[z].flines);d.sign=renm(sz.sign||ZDG[z].sign)}
+ for(const z of [...ORDER,'heart','sea'])ZD[z].name=ACT&&Wd.names?Wd.names[z]:ZN0[z];
+ if(src!=='gs')Object.assign(QB,LVDATA[src].qb);
+ for(const z of Object.keys(PAL))for(const k of ['g','g2','p','p2','lf','lf2','lf3'])if(PAL0[z][k])PAL[z][k]=Wd.tint?tintHex(PAL0[z][k],Wd.tint):PAL0[z][k];
+ try{cache.clear()}catch(e){}
+}
 function useLevel(L){
  LEVEL=(L==='pre'||L==='hs'||L==='col')&&LVDATA[L]?L:'gs';SAVEKEY=LVKEY[LEVEL];
  try{document.body.classList.toggle('pre',LEVEL==='pre')}catch(e){}
- for(const z of ORDER){const src=LEVEL==='gs'?ZDG[z]:LVDATA[LEVEL].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=src[k]??ZDG[z][k];d.lab=LEVEL==='gs'?null:src.lab;d.f.lines=src.flines||ZDG[z].flines;d.sign=src.sign||ZDG[z].sign}
- if(LEVEL!=='gs')Object.assign(QB,LVDATA[LEVEL].qb);
+ applyAct(0);
 }
+// which world a save is in; older High school and College saves had no worlds, so they carry on in the world with their labs
+function actOfSave(o,L){if(!o)return 0;if(o.act!=null)return o.act|0;const i=(ACTS[L]||[]).indexOf(L);return i>0&&(Object.keys(o.done||{}).length||o.won)?i:0}
+function syncAct(){if(!S)return;applyAct(actOfSave(S,LEVEL));S.act=ACT}
 // ---- lab runner: a lab is a list of steps; each step draws into #lab and calls next()
 let LABAUTO=null;   // used by the automated tests to finish an interactive step
 function runLab(z,rep){
