@@ -1,0 +1,11 @@
+// Cloudflare Workers config: serve the static game from the public folder (no build step, no script).
+// Cloudflare Pages ignores this file; Pages uses the dashboard setting "Build output directory: public".
+{
+  "name": "keepers-of-the-vale",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}
