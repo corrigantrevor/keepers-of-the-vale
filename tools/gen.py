@@ -76,7 +76,7 @@ for k, (i, t, o, z) in lines.items():
 names = sorted(packs)
 fn = lambda z: z.replace(':', '-')
 for z in names:
-    open(os.path.join(OUT, fn(z) + '.bin'), 'wb').write(packs[z])
+    open(os.path.join(OUT, fn(z) + '.mp3'), 'wb').write(packs[z])
 index = {'v': 1, 'p': [fn(z) for z in names], 'c': {k: [names.index(v[0]), v[1], v[2]] for k, v in idx.items()},
          'z': {z: [fn(z)] for z in names}}
 json.dump(index, open(os.path.join(OUT, 'index.json'), 'w'), separators=(',', ':'))

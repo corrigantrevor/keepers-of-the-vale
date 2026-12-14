@@ -180,7 +180,7 @@ const AU=(()=>{
  let VIDX=null,vidxP=null,idxDone=false,idxWait=0;const PACKS={},DEC=new Map();
  const vbase=()=>{try{return new URL('voice/',document.baseURI).href}catch(e){return 'voice/'}};
  function loadIdx(){if(vidxP)return vidxP;if(typeof fetch!=='function'){idxDone=true;return vidxP=Promise.resolve(null)}vidxP=fetch(vbase()+'index.json').then(r=>r.ok?r.json():null).then(j=>{VIDX=j;idxDone=true;return j}).catch(()=>{idxDone=true;return null});return vidxP}
- function loadPack(n){if(!PACKS[n])PACKS[n]=fetch(vbase()+n+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete PACKS[n];return null});return PACKS[n]}
+ function loadPack(n){if(!PACKS[n])PACKS[n]=fetch(vbase()+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete PACKS[n];return null});return PACKS[n]}
  const vkey=(id,t)=>id+'|'+t.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim();
  function clipOf(it){if(!VIDX)return null;return VIDX.c[vkey(it.id,it.text)]||null}
  function decodeClip(c){const k=c.join(',');if(DEC.has(k))return DEC.get(k);
