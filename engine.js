@@ -66,7 +66,7 @@ function arrive(){
  P.moving=false;P.t=1;
  const sh=ents.find(e=>e.type==='shard'&&e.x===P.x&&e.y===P.y&&!S.shards[e.el]);
  if(sh){collectShard(sh)}
- const z=zoneAt(P.x,P.y);if(z!==lastZone){lastZone=z;AU.zone(z);banner(ZD[z].name,z==='heart'&&!S.won?'The Muddle waits here':'');updHUD()}
+ const z=zoneAt(P.x,P.y);if(z!==lastZone){lastZone=z;AU.zone(z);banner(ZD[z].name,z==='heart'&&!S.won?'The Muddle waits here':'');if(LEVEL==='pre'&&!busy())AU.speak('flick',`${ZD[z].name}!`,'replace');updHUD()}
  if(!path.length&&pending){const e=pending;pending=null;if(near(P,e)&&entActive(e)){faceTo(e);interact(e)}}
  save();
 }
@@ -178,7 +178,7 @@ function showPage(){
  $('#dwho').textContent=p.name||'';$('#dtext').textContent=p.text;
  const ch=$('#dch');ch.innerHTML='';
  const list=p.choices||[{label:DQ.i<DQ.pages.length-1?'Next':'OK'}];
- list.forEach((o,i)=>{const b=document.createElement('button');b.className='btn'+(i>0?' alt':'');b.textContent=o.label;b.onclick=ev=>{ev.stopPropagation();choose(o)};ch.appendChild(b)});
+ const pre=LEVEL==='pre';list.forEach((o,i)=>{const b=document.createElement('button');b.className='btn'+(i>0?' alt':'');if(pre){const lb=p.choices?o.label:'▶️';const m=lb.match(/^(\S+)\s*(.*)$/);b.innerHTML=`<span class="em">${m[1]}</span>${m[2]?`<small>${m[2]}</small>`:''}`;b.setAttribute('aria-label',m[2]||'Next');b.classList.add('pb')}else b.textContent=o.label;b.onclick=ev=>{ev.stopPropagation();choose(o)};ch.appendChild(b)});
  snd('talk');AU.speak(p.who&&p.who.startsWith('shard')?'quiz':p.who,p.text,'replace');
  setTimeout(()=>{const b=ch.querySelector('button');b&&b.focus({preventScroll:true})},30);
 }
@@ -202,7 +202,7 @@ function interact(e){
  if(e.type==='boss')return bossTalk();
 }
 function folkTalk(e){const d=ZD[e.zone].f;S.talked['f'+e.zone]=(S.talked['f'+e.zone]||0)+1;const line=d.lines[(S.talked['f'+e.zone]-1)%d.lines.length];say([who(d.id,d.name,line)])}
-function teacherTalk(z){
+function teacherTalk(z){if(LEVEL==='pre')return preTeacher(z);
  const d=ZD[z],T0=d.t;const heal=S.hearts<maxH();S.hearts=maxH();save();
  const tp=(text,ch)=>who(T0.id,T0.name,text,ch);
  const start={label:`Start the ${d.chal}`,fn:()=>startMini(z)};
@@ -219,21 +219,21 @@ function teacherTalk(z){
  say([tp(`Ready for the ${d.chal}?`,[start,{label:'Hear the lesson again',fn:()=>{S.talked[z]=0;teacherTalk(z)}},{label:'Not yet'}])]);
 }
 function openChest(e){
- if(S.chests[e.zone])return say([who('chest','Treasure chest','Empty. You already took the Fizz Tonic.')]);
+ if(S.chests[e.zone])return say([who('chest','Treasure chest',LEVEL==='pre'?'It is empty. You already looked inside.':'Empty. You already took the Fizz Tonic.')]);
  S.chests[e.zone]=true;S.potions++;snd('pick');save();
- say([who('chest','Treasure chest','You found a Fizz Tonic! In a battle, drink it to get 3 hearts back.')],()=>gainXP(10));
+ say([who('chest','Treasure chest',LEVEL==='pre'?'You found a treasure chest! Inside is a yummy berry drink.':'You found a Fizz Tonic! In a battle, drink it to get 3 hearts back.')],()=>gainXP(10));
 }
 function collectShard(e){
  S.shards[e.el]=true;snd('pick');save();
  const z=SYMZ[e.el],nm=e.el==='Fe'?FE.n:EL[z][1];
- say([who(`shard:${e.el}:${ZD[e.zone].key}`,`${nm} (${e.el})`,`Element shard! ${nm}, atomic number ${z}. ${FACTS[e.el]}`)],()=>gainXP(10));
+ say([who(`shard:${e.el}:${ZD[e.zone].key}`,`${nm} (${e.el})`,LEVEL==='pre'?`Sparkle! You found a magic stone. It is called ${nm}.`:`Element shard! ${nm}, atomic number ${z}. ${FACTS[e.el]}`)],()=>gainXP(10));
 }
-function gateTalk(e){
+function gateTalk(e){if(LEVEL==='pre')return preGate(e);
  const d=ZD[e.zone],to=ZD[e.to].name;
  if(!S.done[e.zone])return say([who('murk','Murkling','Hold it right there! Nobody gets past the Muddle’s goo. Off with you!'),flick(`It feeds on confusion. We need to learn from ${d.t.name} first. Then we can beat it with clear thinking!`)]);
  say([who('murk','Murkling',`Hah! So you want to reach ${to}? Then answer my riddles about ${d.title.toLowerCase()}. Get them wrong and back you go!`,[{label:'Battle!',fn:()=>battle({topic:d.topic,hp:3,name:'Murkling',col:'#6d5a8a',onWin:()=>{S.gates[e.zone]=true;save();say([flick(`It popped like a bubble! The way to ${to} is open.`)],()=>gainXP(30))}})},{label:'Not yet'}])]);
 }
-function bossTalk(){
+function bossTalk(){if(LEVEL==='pre')return preBoss();
  if(S.won)return say([who('sign','The Great Table','The Great Table of Elements glows with all seven Keystones. The Vale is in order again.')]);
  S.hearts=maxH();save();
  say([who('boss','The Muddle','So! The little Keeper has gathered the Keystones. Well, I’ve muddled stronger heads than yours. Let’s see if your facts stay straight!'),

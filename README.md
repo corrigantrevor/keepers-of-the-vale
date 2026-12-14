@@ -2,24 +2,48 @@
 
 **Play it here: https://keepers-of-the-vale.corrigantrevor.workers.dev**
 
-A fantasy exploration RPG that teaches chemistry at three levels: grade school, a full year of high school general chemistry, and college level (AP Chemistry plus intro organic and polymer chemistry). The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and beats a riddle battle to open the road to the next land. In the end the Keeper restores the Table and faces the Muddle.
+A fantasy exploration RPG that teaches chemistry at four levels: Little Keeper (for children who cannot read yet), grade school, a full year of high school general chemistry, and college level (AP Chemistry plus intro organic and polymer chemistry). The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and beats a riddle battle to open the road to the next land. In the end the Keeper restores the Table and faces the Muddle.
 
 - **Play it:** https://keepers-of-the-vale.corrigantrevor.workers.dev
-- **Levels:** Grade school (ages 8 to 13), High school, and College. Pick one on the title screen; each keeps its own save. Every line is read aloud.
+- **Levels:** Little Keeper (ages 4 to 6, no reading needed), Grade school (ages 8 to 13), High school, and College. Pick one on the title screen; each keeps its own save. Every line is read aloud.
 - **Devices:** iPhone and iPad (Safari), and any desktop browser. Tap to walk, or use the arrow keys.
-- **Length:** about 1 to 2 hours for the grade school level; the high school and college levels take longer because of the labs.
+- **Length:** Little Keeper takes about 5 minutes a land, so a young child can play one land at a sitting; about 1 to 2 hours for the grade school level; the high school and college levels take longer because of the labs.
 
 ## Levels
 
-The title screen asks for a level first. Each level has its own save, so three children can play three levels on one device. **Change level** is in Satchel > Options.
+The title screen asks for a level first. Each level has its own save, so four children can play four levels on one device. The level buttons have pictures (a teddy bear for Little Keeper), and each one says its name aloud when tapped. **Change level** is in Satchel > Options.
 
 | Level | For | What it covers |
 | --- | --- | --- |
+| Little Keeper | Ages 4 to 6, no reading needed | Picture games with every word spoken: tiny pieces (atoms), sorting with a magnet, ice, water and steam, floating and sinking, hot and cold, mixing colors, and counting. Wrong taps cost nothing. |
 | Grade school | Ages 8 to 13 | The original game: atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole. |
 | High school | A full-year high school or first-year college general chemistry course | Atomic structure, bonding and shape, gases, stoichiometry, thermochemistry and rates, equilibrium with acids, bases and titrations, electrochemistry, and nuclear chemistry. Every land has a hands-on lab. |
 | College | AP Chemistry, all nine units, plus intro organic and polymer chemistry | The full AP course framework at exam depth, then functional groups, reaction types and polymer chemistry. Every land has a lab built around real data. |
 
 The map, characters and story are the same in every level. The lessons, labs, notes and riddle battles change. In the high school and college levels each land's challenge is a lab: the player runs an instrument or an experiment on screen, reads the data, and then answers calculation questions about it. Every answer comes with a worked explanation.
+
+## Little Keeper level: learning objectives
+
+Little Keeper is for a child of about 5 who cannot read yet. Nothing in it needs reading:
+
+- **Everything is spoken** in the same natural recorded voices as the rest of the game: every lesson, every game prompt, every riddle and its answer choices, and every bit of praise. A speaker button in each game says the prompt again, and tapping a character's picture repeats what they said.
+- **Answers are pictures, colors or counts.** Buttons are big, with a picture first and a small word under it for a grown-up. A big green arrow means go on. Tapping is all it takes: no typing and no dragging.
+- **No-fail.** A wrong tap makes the picture wiggle and fade, the guide says "Try again", and nothing is lost. Riddle battles never take hearts away.
+- **Short sessions.** Each land is a short lesson (three or four sentences), one game of four to six rounds, and a riddle battle, about 5 minutes in all. The game saves by itself after every step.
+- **Safety lines** are built in: never touch something hot, and never taste a potion without a grown-up.
+
+| Land and teacher | Big idea | The game | The child can |
+| --- | --- | --- | --- |
+| Hearthmoor Village, Oona | Everything is made of tiny pieces called atoms, too small to see, that stick together like blocks | Building game: match a ball model, count the balls in a water piece, find the smallest thing, pick out the water piece | Match shapes, count to 3, compare sizes, say that things are made of tiny pieces |
+| Whispering Woods, Rowan | Things can be sorted by what they are made of | Magnet game: find the three things a magnet picks up, then pick the wooden, the soft and the metal thing | Sort objects by material and say that a magnet pulls some metal things |
+| Frostfall Lake, Tull | Water can be ice (a solid), water (a liquid) or steam (a gas), and heating or cooling changes it | Melting game: pick ice, water you can pour, what happens in the sun, on the stove and in the freezer | Name the three forms of water and say what melting and freezing do |
+| Glimmer Caves, Ziva | Some things float and some sink | Splash game: guess float or sink for a duck, rock, wood, key, apple and coin, then watch it happen | Predict, then check the prediction |
+| Ember Peak, Brann | Hot and cold, heat changes things, and vinegar on baking soda makes bubbles (a chemical reaction) | Hot or cold game, then the fizz trick | Sort hot and cold things, say never to touch something hot, describe a reaction as making something new |
+| Bitterbog Marsh, Wren | Mixing two colors makes a new one; red cabbage juice changes color with sour lemon | Potion game: red and yellow, blue and yellow, red and blue, red and white, the cabbage trick, and what to do with a strange bottle | Predict the secondary colors, see a color change as a sign of chemistry, say never to taste a potion |
+| Sky Archive, Tock | Scientists count and compare | Counting game: count stars, moons and planets, find which jar has more and which plate has fewer | Count to 5 and compare more and fewer |
+| Heart of the Vale | Review | The Muddle asks picture riddles from every land | Recall each land's big idea |
+
+These line up with early science goals for preschool and kindergarten: observing and describing properties of materials, sorting, simple cause and effect with heating and cooling, and predicting and checking (as in NGSS K-PS2 on pushes and pulls like a magnet's, K-PS3 on the sun warming things, and 2-PS1 on sorting by properties and on heating and cooling, at an early level), plus counting and comparing from early math.
 
 ## Grade school level: learning objectives
 
@@ -243,9 +267,9 @@ The college level covers every unit of the AP course and asks questions at exam 
 
 ## How to play
 
-1. Open the page, pick a level, and tap **Start a new quest**. Turn the sound on: music plays in every land and the characters talk.
+1. Open the page, pick a level, and tap **Start a new quest** (in Little Keeper, the big green arrow). Turn the sound on: music plays in every land and the characters talk.
 2. Follow the yellow arrow. Talk to the teacher in each land to hear the lesson, then take on the challenge to earn the land's Keystone.
-3. Beat the Murkling at the gate with riddles about what you learned. Wrong answers cost a heart. Fizz Tonics from chests restore hearts.
+3. Beat the Murkling at the gate with riddles about what you learned. Wrong answers cost a heart, except in Little Keeper, where they cost nothing. Fizz Tonics from chests restore hearts.
 4. Collect all seven Keystones, then face the Muddle in the Heart of the Vale.
 5. The Satchel (top bar) holds quests, the element shards you have found, the teachers' notes, and options for music, voices and sound effects.
 
@@ -292,6 +316,7 @@ python3 build.py        # writes public/index.html (and game.js for the tests) f
 | `levels.js` | Level switching, the lab runner, and the lab instruments (spectrometer, piston, mixer, calorimeter, buret, cells, decay chamber, rate plots, polymer reactor) |
 | `hs.js` | High school lessons, labs and question banks |
 | `col.js` | College lessons, labs and question banks |
+| `pre.js` | Little Keeper: the picture games, picture riddles and spoken dialogs |
 | `menu.js` | Satchel, title screen, input and the ending |
 | `public/` | The website itself: `index.html`, and `voice/` with the recorded clips packed per land plus `index.json` |
 | `tools/` | Scripts that collect the spoken lines and record them |

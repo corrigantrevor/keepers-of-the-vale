@@ -151,7 +151,7 @@ const AU=(()=>{
  const UNIT={mL:'milliliters',L:'liters',atm:'atmospheres',K:'kelvin',kJ:'kilojoules',J:'joules',M:'molar',mM:'millimolar',V:'volts',u:'atomic mass units',g:'grams',mol:'moles',min:'minutes',s:'seconds',A:'amps',nm:'nanometers',C:'coulombs',days:'days'};
  const sup2d=x=>x.split('').map(c=>SUPD.indexOf(c)).join('');
  function clean(t){
-  t=String(t).replace(/<[^>]*>/g,' ');
+  t=String(t).replace(/<[^>]*>/g,' ').replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D\u20E3●]/gu,' ').replace(/^\s*[,.]\s*/,'');
   for(const [a,b] of SPHR)t=t.split(a).join(' '+b+' ');
   t=t.replace(/(\d)\.(?=\)|\s+[a-z(])/g,'$1').replace(/=\s*\?/g,' equals what?').replace(/\blog\(/g,'log of (').replace(/\bHA\b/g,'H A').replace(/(\d)\/\s*/g,'$1 over ').replace(/(\d\.\d+) A\b/g,'$1 amps');
   if(/\bMw\b/.test(t))t=t.replace(/\bM([nw])\b/g,'M $1');

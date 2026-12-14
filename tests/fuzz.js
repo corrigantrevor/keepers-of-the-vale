@@ -1,6 +1,6 @@
 // Random play of each puzzle and battle to gather the lines they speak
 process.env.STUBS='1';process.env.VOLOG=process.env.VOLOG||'/home/user/tts/lines.jsonl';
-const {win,R}=require('./run.js');const $=s=>win.document.querySelector(s);
+const {win,R,errs}=require('./run.js');const $=s=>win.document.querySelector(s);
 const seed=+process.env.SEED||1;let x=seed*9301+49297;const rnd=()=>(x=(x*9301+49297)%233280)/233280;
 R(`Math.random=(()=>{let s=${seed*7+3};return()=>(s=(s*16807)%2147483647)/2147483647})()`);
 const steps=+process.env.STEPS||400;
@@ -23,4 +23,4 @@ for(const z of zones){
  for(let i=0;i<60&&!win.document.getElementById('modal').hidden;i++){const els=[...win.document.querySelectorAll('#sheet .opt, #bn')];if(!els.length)break;els[Math.floor(rnd()*els.length)].click()}
  R('if(!$("#modal").hidden)closeModal();DQ=null;$("#dlg").hidden=true;S.hearts=maxH()');
 }
-console.log('fuzz done seed',seed);process.exit(0);
+console.log('fuzz done seed',seed,errs.length?'ERRORS '+errs.slice(0,5).join(' | '):'no errors');process.exit(0);

@@ -48,13 +48,14 @@ function showTab(t){
    $('#oyes').onclick=()=>{try{localStorage.removeItem(SAVEKEY)}catch(e){}closeModal();newGame()}};
  }
 }
-const helpPages=()=>[flick('Tap the ground to walk there. On a computer, the arrow keys or W A S D work too.'),
+const helpPages=()=>LEVEL==='pre'?preHelp():[flick('Tap the ground to walk there. On a computer, the arrow keys or W A S D work too.'),
  flick('Walk into people, signs and chests to talk or open them. The yellow arrow always points to your next goal.'),
  flick('Each land has a teacher, a challenge, and a Murkling at the gate. Shiny element shards are hidden everywhere!')];
 
 function winGame(){
  S.won=true;AU.play('heart');S.hearts=maxH();save();snd('win');gainXP(100);
  const n=Object.keys(S.shards).length;
+ if(LEVEL==='pre')return preWin(n);
  say([who('boss','The Muddle','No! No, no! Everything is so… clear. Bah! I’m fizzling out!'),
   flick('You did it! The seven Keystones are glowing on the Great Table again!'),
   who('tock','Archivist Tock',LEVEL==='gs'?'The Vale is in order. Atoms, the table, states of matter, bonds, reactions, acids and bases, and the mole. That is real high school chemistry, Keeper.':LVDATA[LEVEL].ending)],
@@ -102,7 +103,7 @@ function loop(ts){const t=ts/1000;const dt=Math.min(.05,last?t-last:0);last=t;NO
 function placePlayer(){P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir=S.dir||'down';P.moving=false;F.x=F.fx=S.x;F.y=F.fy=Math.min(H-1,S.y+1);if(solid(F.x,F.y)){F.y=F.fy=S.y}F.t=1;lastZone=zoneAt(P.x,P.y)}
 function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;placePlayer();AU.play(zoneAt(P.x,P.y));updHUD();$('#hud').classList.add('on');$('#goal').classList.add('on');
  if(!S.intro){S.intro=true;save();
-  say([flick('Hello! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
+  if(LEVEL==='pre')say(preIntro());else say([flick('Hello! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
    flick('The Great Table of Elements sits in the Heart of the Vale. It keeps everything in order: every atom, every reaction.'),
    flick('But the Muddle, a big gloopy mess of confusion, shattered it. Its Murklings now block every road.'),
    flick('Each land has a teacher who guards one of the 7 Keystones. Learn from them, win their challenge, and we can fix the Table!'),
@@ -111,17 +112,28 @@ function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;place
  else banner(ZD[zoneAt(P.x,P.y)].name,'Welcome back, Keeper');
 }
 function newGame(){S=fresh();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
-const LVINFO={gs:['Grade school','Ages 8 to 13. Atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole.'],
+const LVINFO={pre:['Little Keeper','Ages 4 to 6, no reading needed. Every word is spoken. Picture games about ice and water, floating and sinking, hot and cold, mixing colors, sorting and counting.'],
+ gs:['Grade school','Ages 8 to 13. Atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole.'],
  hs:['High school','A full year of general chemistry, with a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.'],
  col:['College','The whole AP Chemistry course at full depth, plus intro organic and polymer chemistry. Built to get you ready for a 5.']};
+const LVICON={pre:'🧸',gs:'🎒',hs:'🔬',col:'🎓'};
 function lvProgress(L){try{const o=JSON.parse(localStorage.getItem(LVKEY[L])||'null');if(o&&o.v===1)return o.won?'Finished':`${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}catch(e){}return ''}
 function pickScreen(){
  $('#tsub').textContent='Choose your level. Each level keeps its own save.';
- $('#tbx').innerHTML=['gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='gs'?'':' alt'} lvb" id="l${L}"><b>${LVINFO[L][0]}</b>${p?` <small>(${p})</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
- for(const L of ['gs','hs','col'])$('#l'+L).onclick=()=>{snd('pick');levelScreen(L)};
+ $('#tbx').innerHTML=['pre','gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='pre'?'':' alt'} lvb${L==='pre'?' lvpre':''}" id="l${L}"><span class="lvi">${LVICON[L]}</span><b>${LVINFO[L][0]}</b>${p?` <small>(${p})</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
+ for(const L of ['pre','gs','hs','col'])$('#l'+L).onclick=()=>{AU.unlock();snd('pick');levelScreen(L)};
 }
 function levelScreen(L){
  useLevel(L);const sv=loadSave();S=sv||fresh();
+ if(L==='pre'){
+  $('#tsub').textContent=LVINFO.pre[0]+': '+LVINFO.pre[1];
+  $('#tbx').innerHTML=`<button class="btn go bigplay" id="${sv?'bcont':'bnew'}" aria-label="Play">▶</button><button class="btn alt" id="bback" aria-label="Choose another level">🔙</button>${sv?'<button class="btn alt small" id="bnew">Start over (grown-ups)</button>':''}`;
+  AU.speak('flick',sv?'Little Keeper! Welcome back! Tap the big green arrow to keep playing.':'Little Keeper! Tap the big green arrow to play.','replace');
+  let armed=false;
+  if(sv)$('#bcont').onclick=()=>{snd('good');begin()};
+  $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
+  $('#bback').onclick=()=>{AU.hush();pickScreen()};return}
+ AU.speak('quiz',LVINFO[L][0]+'.','replace');
  $('#tsub').textContent=LVINFO[L][0]+': '+LVINFO[L][1];
  $('#tbx').innerHTML=`${sv?'<button class="btn" id="bcont">Continue your quest</button>':''}<button class="btn${sv?' alt':''}" id="bnew">Start a new quest</button><button class="btn alt" id="bback">Choose another level</button>`;
  let armed=false;

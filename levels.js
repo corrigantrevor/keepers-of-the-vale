@@ -1,12 +1,13 @@
 // ===== Levels: Grade school (the original lands), High school and College labs =====
 let LEVEL='gs';
-const LVNAME={gs:'Grade school',hs:'High school',col:'College'};
-const LVKEY={gs:'keepers-vale-v1',hs:'keepers-vale-hs-v1',col:'keepers-vale-col-v1'};
-const ZDG={};for(const z of ORDER){const d=ZD[z];ZDG[z]={title:d.title,topic:d.topic,chal:d.chal,lesson:d.lesson,recap:d.recap}}
+const LVNAME={pre:'Little Keeper',gs:'Grade school',hs:'High school',col:'College'};
+const LVKEY={pre:'keepers-vale-pre-v1',gs:'keepers-vale-v1',hs:'keepers-vale-hs-v1',col:'keepers-vale-col-v1'};
+const ZDG={};for(const z of ORDER){const d=ZD[z];ZDG[z]={title:d.title,topic:d.topic,chal:d.chal,lesson:d.lesson,recap:d.recap,flines:d.f.lines,sign:d.sign}}
 const LVDATA={};   // filled by hs.js and col.js: {zones:{z:{title,topic,kname,chal,lesson,recap,lab}},qb:{topic:[...]},ending:'...'}
 function useLevel(L){
- LEVEL=(L==='hs'||L==='col')&&LVDATA[L]?L:'gs';SAVEKEY=LVKEY[LEVEL];
- for(const z of ORDER){const src=LEVEL==='gs'?ZDG[z]:LVDATA[LEVEL].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=src[k]??ZDG[z][k];d.lab=LEVEL==='gs'?null:src.lab}
+ LEVEL=(L==='pre'||L==='hs'||L==='col')&&LVDATA[L]?L:'gs';SAVEKEY=LVKEY[LEVEL];
+ try{document.body.classList.toggle('pre',LEVEL==='pre')}catch(e){}
+ for(const z of ORDER){const src=LEVEL==='gs'?ZDG[z]:LVDATA[LEVEL].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=src[k]??ZDG[z][k];d.lab=LEVEL==='gs'?null:src.lab;d.f.lines=src.flines||ZDG[z].flines;d.sign=src.sign||ZDG[z].sign}
  if(LEVEL!=='gs')Object.assign(QB,LVDATA[LEVEL].qb);
 }
 // ---- lab runner: a lab is a list of steps; each step draws into #lab and calls next()
@@ -16,8 +17,9 @@ function runLab(z,rep){
  openModal(d.chal,`${LVNAME[LEVEL]} lab ${ORDER.indexOf(z)+1}: ${d.title}`,`<div class="task" id="tk"></div><div id="lab"></div><div id="fb" class="fb"></div><div id="mcq"></div>`,d.key);
  const next=()=>{LABAUTO=null;fb('');$('#lab').innerHTML='';$('#mcq').innerHTML='';
   if(i<steps.length){steps[i++](next);$('#sheet').scrollTop=0;return}
-  $('#tk').innerHTML=`Lab complete!<small>${d.t.name} signs your lab notebook.</small>`;
-  $('#mcq').innerHTML='<button class="btn wide" id="lok">Claim the Keystone</button>';$('#lok').onclick=()=>finishMini(z,rep)};
+  if(LEVEL==='pre'){$('#tk').textContent='You did it! Tap the trophy to get your Keystone.';$('#mcq').innerHTML='<button class="btn wide go" id="lok" aria-label="Get the Keystone">🏆</button>'}
+  else{$('#tk').innerHTML=`Lab complete!<small>${d.t.name} signs your lab notebook.</small>`;
+  $('#mcq').innerHTML='<button class="btn wide" id="lok">Claim the Keystone</button>'}$('#lok').onclick=()=>finishMini(z,rep)};
  next();
 }
 const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||c).join('');

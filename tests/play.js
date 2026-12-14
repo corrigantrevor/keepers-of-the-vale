@@ -1,4 +1,5 @@
 const {win,R,errs}=require('./run.js');const $=s=>win.document.querySelector(s);const $$=s=>[...win.document.querySelectorAll(s)];
+const PRE=process.env.LV==='pre',STARTL=PRE?'Play':'Start';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const assert=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1;throw new Error(m)}};
 const click=el=>{assert(el,'click on missing element');el.click()};
@@ -6,12 +7,13 @@ const vis=s=>!$(s).hidden;
 function tick(n=1){for(let i=0;i<n;i++){R('update(1/60);NOW+=1/60;render()')}}
 let dlgCount=0;
 function dlgAll(prefer){let k=0;while(vis('#dlg')&&k++<60){const bs=$$('#dch button');let b=bs[0];if(prefer){const f=bs.find(x=>x.textContent.includes(prefer));if(f)b=f}dlgCount++;click(b)}}
-function walkToEnt(e){R(`tapTile(${e.x},${e.y})`);let k=0;while(!vis('#modal')&&k++<4000){if(vis('#dlg')){if($('#dtext').textContent.startsWith('Element shard')){console.log('  (picked up a shard on the way)',R('[P.x,P.y]'),R('path.length'));dlgAll();continue}break}tick()}assert(k<4000,'never reached '+JSON.stringify(e))}
+function walkToEnt(e){R(`tapTile(${e.x},${e.y})`);let k=0;while(!vis('#modal')&&k++<4000){if(vis('#dlg')){if(/^(Element shard|Sparkle)/.test($('#dtext').textContent)){console.log('  (picked up a shard on the way)',R('[P.x,P.y]'),R('path.length'));dlgAll();continue}break}tick()}assert(k<4000,'never reached '+JSON.stringify(e))}
 function walkToTile(x,y){R(`tapTile(${x},${y})`);let k=0;while(R(`P.x!==${x}||P.y!==${y}||P.moving`)&&k++<5000){tick();if(vis('#dlg'))dlgAll()}assert(k<5000,'never reached tile '+x+','+y)}
 const QA={};const tmp=win.document.createElement('div');
 const mkQA=()=>{for(const [t,arr] of Object.entries(R('QB')))for(const q of arr){tmp.innerHTML=q.q;QA[tmp.textContent]=q.a}};mkQA();
 async function battleAll(wrongFirst){let k=0;while(vis('#modal')&&$('#bq')&&k++<40){const q=$('#bq .q').textContent;const a=QA[q];assert(a,'unknown q '+q);const opts=$$('#bq .opt');
- let b=opts.find(o=>o.textContent===a);if(wrongFirst&&k===1)b=opts.find(o=>o.textContent!==a);assert(b,'answer not among options '+q);click(b);
+ let b=opts.find(o=>o.textContent===a);if(wrongFirst&&k===1){const w=opts.find(o=>o.textContent!==a);click(w);if(PRE){assert(!$('#bq .why')&&w.disabled&&R('S.hearts')===R('maxH()'),'pre wrong answer should cost nothing');console.log('  pre wrong answer: faded, no heart lost')}else b=null}
+ if(b){assert(b,'answer not among options '+q);click(b)}
  assert($('#bq .why'),'no why');click($('#bn'))}}
 async function mcAll(){let k=0;while($('#mcq .opt')&&k++<10){click($('#mcq .opt'));click($('#mcn'))}}
 const ent=f=>R('ents').find(f);
@@ -63,20 +65,20 @@ const SOLVE={
   const t=ent(e=>e.role==='teacher'&&e.zone===z);
   const f=ent(e=>e.type==='npc'&&e.role!=='teacher'&&e.zone===z);walkToEnt(f);assert(vis('#dlg'),'folk '+z);dlgAll();
   walkToEnt(t);assert(vis('#dlg'),'teacher dlg '+z);
-  let pages=0;while(vis('#dlg')&&!$$('#dch button').some(b=>b.textContent.startsWith('Start')) && pages++<20)click($('#dch button'));
-  click($$('#dch button').find(b=>b.textContent.startsWith('Start')));assert(vis('#modal'),'mini not open '+z);
+  let pages=0;while(vis('#dlg')&&!$$('#dch button').some(b=>b.textContent.includes(STARTL)) && pages++<20)click($('#dch button'));
+  click($$('#dch button').find(b=>b.textContent.includes(STARTL)));assert(vis('#modal'),'mini not open '+z);
   if(R('LEVEL')!=='gs')await labSolve(z);else await SOLVE[z]();assert(!vis('#modal'),'mini not closed '+z);assert(R(`S.done.${z}`),'not done '+z);dlgAll();
   const ch=ent(e=>e.type==='chest'&&e.zone===z);walkToEnt(ch);dlgAll();
   for(const s of R('ents').filter(e=>e.type==='shard'&&e.zone===z)){walkToTile(s.x,s.y);dlgAll();console.log('  shard',s.el,R('!!S.shards["'+s.el+'"]'))}
-  const g=ent(e=>e.type==='gate'&&e.zone===z);walkToEnt(g);console.log('gate',JSON.stringify(g),R('[P.x,P.y]'),$('#dtext').textContent,$('#dch').textContent);dlgAll('Battle');assert(vis('#modal'),'battle not open '+z);
+  const g=ent(e=>e.type==='gate'&&e.zone===z);walkToEnt(g);console.log('gate',JSON.stringify(g),R('[P.x,P.y]'),$('#dtext').textContent,$('#dch').textContent);dlgAll(PRE?'Go':'Battle');assert(vis('#modal'),'battle not open '+z);
   await battleAll(z==='woods');assert(!vis('#modal'),'battle open '+z);dlgAll();assert(R(`S.gates.${z}`),'gate not open '+z);
   console.log(z,'ok  level',R('lvl()'),'hearts',R('S.hearts'),'pos',R('[P.x,P.y]'),'goal:',$('#goal').textContent);
  }
  click($('#bag'));for(const t of ['elements','notes','options','quests']){click($(`.tabs button[data-t=${t}]`))}click($('.tabs button[data-t=elements]'));click($('#tabb [data-s="Fe"]'));assert($('#efact .fact'),'fact');click($('#mx'));
- const b=ent(e=>e.type==='boss');walkToEnt(b);dlgAll('Face');assert(vis('#modal'),'boss battle');await battleAll(true);
+ const b=ent(e=>e.type==='boss');walkToEnt(b);dlgAll(PRE?'Go':'Face');assert(vis('#modal'),'boss battle');await battleAll(true);
  dlgAll();assert(vis('#modal'),'ending modal');console.log('ending:',$('#mb').textContent.replace(/\s+/g,' ').slice(0,200));click($('#kex'));
  assert(R('S.won'),'not won');console.log('won. shards',Object.keys(R('S.shards')).length,'potions',R('S.potions'),'dialogs',dlgCount,'goal:',$('#goal').textContent);
- walkToEnt(ent(e=>e.role==='teacher'&&e.zone==='sky'));dlgAll('Read my notes');assert(vis('#modal'),'notes');click($('#nok'));
+ if(!PRE){walkToEnt(ent(e=>e.role==='teacher'&&e.zone==='sky'));dlgAll('Read my notes');assert(vis('#modal'),'notes');click($('#nok'))}
  const sv=win.localStorage.getItem(R('SAVEKEY'));assert(sv&&JSON.parse(sv).won,'save missing');
  walkToEnt(ent(e=>e.type==='boss'));dlgAll();if(vis('#modal'))click($('#mx'));const before=R('[P.x,P.y]');
  click($('#bag'));click($('.tabs button[data-t=options]'));click($('#onew'));click($('#oyes'));tick(5);

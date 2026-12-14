@@ -24,7 +24,7 @@ function mcRun(box,qs,done){
    box.querySelector('#mcn').onclick=()=>{box.dataset.lock='0';next()}})};
  next();
 }
-function finishMini(z,replay){
+function finishMini(z,replay){if(LEVEL==='pre')return preFinish(z,replay);
  closeModal();snd('win');
  const d=ZD[z];
  if(replay){S.hearts=maxH();save();return say([who(d.t.id,d.t.name,'Splendid practice! Your mind is as sharp as ever.')])}
@@ -269,14 +269,16 @@ function battle(o){AU.who='quiz';
   $('#pot').textContent=`Drink a Fizz Tonic (${S.potions} left)`;$('#pot').disabled=!S.potions||S.hearts>=maxH()};
  $('#pot').onclick=()=>{if(!S.potions)return;S.potions--;S.hearts=Math.min(maxH(),S.hearts+3);snd('pick');save();hud();updHUD()};
  const ask=()=>{const q=bank[qi++%bank.length];const opts=shuffle([q.a,...q.w]);lock=false;
-  $('#bq').innerHTML=`<p class="q">${q.q}</p><div class="opts">${opts.map(x=>`<button class="opt">${x}</button>`).join('')}</div><div id="bw"></div>`;
+  $('#bq').innerHTML=`<p class="q">${q.q}</p><div class="opts">${opts.map(x=>`<button class="opt">${preOpt(x)}</button>`).join('')}</div><div id="bw"></div>`;
   $('#bq').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const ok=b.textContent===q.a;
+   if(!ok&&LEVEL==='pre'){b.classList.add('wiggle','dim');b.disabled=true;snd('bad');AU.speak('quiz',oneOf(PREOOPS),'replace');lock=false;return}
    $('#bq').querySelectorAll('.opt').forEach(x=>{if(x.textContent===q.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
    const tt=(performance.now()-t0)/1000;
    if(ok){hp--;hitT=tt;snd('hit');AU.cry(o.boss)}else{AU.hush();S.hearts--;hurtT=tt;snd('bad');save();updHUD()}
    hud();
    const end=hp<=0?'win':S.hearts<=0?'lose':null;
-   $('#bw').innerHTML=`<div class="why">${ok?(o.boss?'Flick blasts a spark! ':'Flick shoots a spark! '):'Ouch, the goo splats you. '}${q.why}</div><button class="btn wide" id="bn" style="margin-top:10px">${end==='win'?'Victory!':end==='lose'?'Oh no…':'Next riddle'}</button>`;
+   $('#bw').innerHTML=`<div class="why">${ok?(o.boss?'Flick blasts a spark! ':'Flick shoots a spark! '):'Ouch, the goo splats you. '}${q.why}</div><button class="btn wide${LEVEL==='pre'?' go':''}" id="bn" style="margin-top:10px"${LEVEL==='pre'?' aria-label="Next"':''}>${LEVEL==='pre'?'▶':end==='win'?'Victory!':end==='lose'?'Oh no…':'Next riddle'}</button>`;
    $('#bn').onclick=()=>{if(end==='win'){closeModal();snd('win');o.onWin()}else if(end==='lose'){closeModal();faint()}else ask()}})};
+ if(LEVEL==='pre')$('#pot').hidden=true;
  hud();ask();
 }
