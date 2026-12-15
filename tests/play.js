@@ -11,7 +11,17 @@ function walkToEnt(e){R(`tapTile(${e.x},${e.y})`);let k=0;while(!vis('#modal')&&
 function walkToTile(x,y){R(`tapTile(${x},${y})`);let k=0;while(R(`P.x!==${x}||P.y!==${y}||P.moving`)&&k++<5000){tick();if(vis('#dlg'))dlgAll()}assert(k<5000,'never reached tile '+x+','+y)}
 const QA={};const tmp=win.document.createElement('div');
 const mkQA=()=>{for(const [t,arr] of Object.entries(R('QB')))for(const q of arr){tmp.innerHTML=q.q;QA[tmp.textContent]=q.a}};mkQA();
-async function battleAll(wrongFirst){let k=0;while(vis('#modal')&&$('#bq')&&k++<40){const q=$('#bq .q').textContent;const a=QA[q];assert(a,'unknown q '+q);const opts=$$('#bq .opt');
+const PICK=`(()=>{const C=cbState();if(!C)return null;const f=C.foes[C.tgt];let best=null,bv=-1;for(const m of myMoves()){if(m.cost>C.energy||m.id==='shield')continue;const [mu]=effect(m,f.tags);const v=(mu<0?-1:m.base*mu)*(m.aoe?C.foes.filter(x=>x.hp>0).length:1)-m.cost*.1;if(v>bv){bv=v;best=m.id}}return best})()`;
+const fightLog=[];
+async function fightAll(wrongFirst,tag){let k=0,turns=0,rid=0;const h0=R('S.hearts');
+ while(vis('#modal')&&k++<3000){
+  if($('#bn')){click($('#bn'));await sleep(2);continue}
+  if($('#bq .opt')&&!$('#bq .right')){const q=$('#bq .q').textContent;const a=QA[q];assert(a,'unknown q '+q);const opts=$$('#bq .opt');rid++;
+   let b=opts.find(o=>o.textContent===a);if(wrongFirst&&rid===1)b=opts.find(o=>o.textContent!==a);click(b);assert($('#bq .right'),'riddle not marked');await sleep(2);continue}
+  if(R('cbState()&&!cbState().lock')){const id=R(PICK);const b=$(`.mv[data-m="${id}"]`);assert(b&&!b.disabled,'move button '+id);turns++;click(b);fightLog.push((tag||'')+' '+id+': '+$('#clog').textContent);await sleep(2);continue}
+  await sleep(2)}
+ assert(k<3000,'fight stuck '+tag);return{turns,rid,lost:h0-R('S.hearts')}}
+async function battleAll(wrongFirst){if(!PRE)return fightAll(wrongFirst,'battle');let k=0;while(vis('#modal')&&$('#bq')&&k++<40){const q=$('#bq .q').textContent;const a=QA[q];assert(a,'unknown q '+q);const opts=$$('#bq .opt');
  let b=opts.find(o=>o.textContent===a);if(wrongFirst&&k===1){const w=opts.find(o=>o.textContent!==a);click(w);if(PRE){assert(!$('#bq .why')&&w.disabled&&R('S.hearts')===R('maxH()'),'pre wrong answer should cost nothing');console.log('  pre wrong answer: faded, no heart lost')}else b=null}
  if(b){assert(b,'answer not among options '+q);click(b)}
  assert($('#bq .why'),'no why');click($('#bn'))}}
@@ -30,7 +40,7 @@ async function labSolve(z){let k=0;
   await sleep(50)}
  assert(k<400,'lab stuck '+z+' '+$('#sheet').textContent.slice(0,300))}
 const SOLVE={
- async village(){const T=[[1,0,1],[2,2,2],[3,4,3],[6,6,6],[8,8,8],[11,12,10]];
+ async village(){const T=[[2,2,2],[6,6,6],[8,8,8],[11,12,10]];
   click($('#chk'));assert($('#fb').className.includes('bad'),'atom wrong not flagged');
   for(const [p,n,e] of T){plus('.cnt button[data-k=p][data-d="1"]',p);plus('.cnt button[data-k=n][data-d="1"]',n);plus('.cnt button[data-k=e][data-d="1"]',e);click($('#chk'));assert($('#fb').className.includes('good'),'atom fail '+p+' '+$('#fb').textContent);await sleep(5)}
   click($('#chk'))},
@@ -40,9 +50,9 @@ const SOLVE={
   click($('#tok'))},
  async lake(){const s=$('#tsl');for(const v of [0,-20,50,120]){s.value=String(v);s.dispatchEvent(new win.Event('input'));click($('#chk'));if(v===0)assert($('#fb').className.includes('bad'),'0 accepted');else assert($('#fb').className.includes('good'),'states '+v+' '+$('#fb').textContent)}
   await sleep(800);await mcAll();click($('#sok'))},
- async caves(){const steps=[[2],[3],[4],[1],[0,0],[0,1],[1,2]];
+ async caves(){const steps=[[2],[4],[1],[0,0],[1,2]];
   for(const [a,b] of steps){plus('#bct button[data-k=a][data-d="1"]',a);if(b!=null)plus('#bct button[data-k=b][data-d="1"]',b);click($('#chk'));assert($('#fb').className.includes('good'),'bonds '+a+','+b+' '+$('#fb').textContent)}click($('#chk'))},
- async ember(){const C=[[2,1,2],[1,3,2],[2,1,2],[1,2,1,2],[4,3,2]];
+ async ember(){const C=[[2,1,2],[2,1,2],[1,2,1,2],[4,3,2]];
   click($('#chk'));assert($('#fb').className.includes('bad'),'eq unbalanced accepted');
   for(const cs of C){cs.forEach((c,j)=>plus(`#eqv button[data-j="${j}"][data-d="1"]`,c-1));click($('#chk'));assert($('#fb').className.includes('good'),'eq '+cs+' '+$('#fb').textContent)}click($('#chk'))},
  async marsh(){const M={'Lemon juice':'Acid','Vinegar':'Acid','Tomato juice':'Acid','Pure water':'Neutral','Baking soda water':'Base','Soapy water':'Base','Ammonia cleaner':'Base'};
@@ -71,12 +81,13 @@ const SOLVE={
   if(R('!!ZD.'+z+'.lab'))await labSolve(z);else await SOLVE[z]();assert(!vis('#modal'),'mini not closed '+z);assert(R(`S.done.${z}`),'not done '+z);dlgAll();
   const ch=ent(e=>e.type==='chest'&&e.zone===z);walkToEnt(ch);dlgAll();
   for(const s of R('ents').filter(e=>e.type==='shard'&&e.zone===z)){walkToTile(s.x,s.y);dlgAll();console.log('  shard',s.el,R('!!S.shards["'+s.el+'"]'))}
-  const g=ent(e=>e.type==='gate'&&e.zone===z);walkToEnt(g);console.log('gate',JSON.stringify(g),R('[P.x,P.y]'),$('#dtext').textContent,$('#dch').textContent);dlgAll(PRE?'Go':'Battle');assert(vis('#modal'),'battle not open '+z);
-  await battleAll(z==='woods');assert(!vis('#modal'),'battle open '+z);dlgAll();assert(R(`S.gates.${z}`),'gate not open '+z);
+  const g=ent(e=>e.type==='gate'&&e.zone===z);walkToEnt(g);console.log('gate',JSON.stringify(g),R('[P.x,P.y]'),$('#dtext').textContent,$('#dch').textContent);dlgAll(PRE?'Go':'Fight');assert(vis('#modal'),'battle not open '+z);
+  const br=await battleAll(z==='woods');if(br)console.log('  gate fight: turns',br.turns,'riddles',br.rid,'hearts lost',br.lost);assert(!vis('#modal'),'battle open '+z);dlgAll();assert(R(`S.gates.${z}`),'gate not open '+z);
+  if(!PRE){const n0=R('MOBS.filter(m=>!m.dead&&m.z==="'+z+'").length');assert(n0>0,'no monsters in '+z);R('mobGrace=0;startMobFight(MOBS.find(m=>!m.dead&&m.z==="'+z+'"))');assert(R('!!cbState()'),'mob fight not open');const fr=await fightAll(false,'mob '+z);dlgAll();console.log('  monster fight in',z,': turns',fr.turns,'hearts lost',fr.lost,'xp',R('S.xp'));}
   console.log(z,'ok  level',R('lvl()'),'hearts',R('S.hearts'),'pos',R('[P.x,P.y]'),'goal:',$('#goal').textContent);
  }
  click($('#bag'));for(const t of ['elements','notes','options','quests']){click($(`.tabs button[data-t=${t}]`))}click($('.tabs button[data-t=elements]'));click($('#tabb [data-s="Fe"]'));assert($('#efact .fact'),'fact');click($('#mx'));
- const b=ent(e=>e.type==='boss');walkToEnt(b);dlgAll(PRE?'Go':'Face');assert(vis('#modal'),'boss battle');await battleAll(true);
+ const b=ent(e=>e.type==='boss');walkToEnt(b);dlgAll(PRE?'Go':'Face');assert(vis('#modal'),'boss battle');const fx0=R('S.x+","+S.y');const bb=await battleAll(true);if(bb)console.log('  boss fight: turns',bb.turns,'riddles',bb.rid,'hearts lost',bb.lost);
  const a0=R('ACT');dlgAll();if(R('S.won'))break;
  assert(R('ACT')===a0+1&&R('S.act')===a0+1&&!Object.keys(R('S.done')).length&&!Object.keys(R('S.gates')).length,'next world not set up');tick(3);
  const sv=JSON.parse(win.localStorage.getItem(R('SAVEKEY')));assert(sv.act===a0+1,'act not saved');
@@ -93,6 +104,6 @@ const SOLVE={
  assert(after[0]===st[0]&&after[1]===st[1]&&sv2.x===st[0]&&sv2.y===st[1]&&!sv2.won&&!Object.keys(sv2.done).length,'start over did not reset');
  dlgAll();tick(30);
  click($('#bag'));click($('.tabs button[data-t=options]'));console.log('level row:',$('#olvl').textContent);click($('#olvl'));assert(vis('#title'),'picker not shown');console.log('picker after change:',$$('.lvb').map(b=>b.querySelector('b').textContent+' '+(b.querySelector('small:not(.lvd)')||{textContent:''}).textContent).join(' | '),'started',R('started'),'keys',Object.keys(win.localStorage).join(','));
- require('fs').writeFileSync('/home/user/testenv/lablog-'+(process.env.LV||'gs')+'.txt',labLog.join('\n'));console.log(errs.length?'ERRORS '+errs.join('\n'):'no console errors');
+ require('fs').writeFileSync('/home/user/testenv/fightlog-'+(process.env.LV||'gs')+'.txt',fightLog.join('\n'));require('fs').writeFileSync('/home/user/testenv/lablog-'+(process.env.LV||'gs')+'.txt',labLog.join('\n'));console.log(errs.length?'ERRORS '+errs.join('\n'):'no console errors');
  process.exit(process.exitCode||0);
 })().catch(e=>{console.log('EXC',e.stack);process.exit(1)});

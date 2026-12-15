@@ -29,17 +29,17 @@ walkToEnt(ent(e=>e.role==='teacher'&&e.zone==='village'));console.log('repeat ta
 $('#mx').click();assert(!vis('#modal'),'leave');
 // force done and battle with wrong answers to faint
 R('S.done.village=true;S.hearts=2');
-walkToEnt(ent(e=>e.type==='gate'&&e.zone==='village'));dlgAll('Battle');assert(vis('#modal'),'battle');
+walkToEnt(ent(e=>e.type==='gate'&&e.zone==='village'));dlgAll('Fight');assert(vis('#modal'),'battle');
 // run away first
 $('#mx').click();assert(!vis('#modal'),'run away');console.log('toast:',$('#toast').textContent);
-walkToEnt(ent(e=>e.type==='gate'&&e.zone==='village'));dlgAll('Battle');
+walkToEnt(ent(e=>e.type==='gate'&&e.zone==='village'));dlgAll('Fight');
 // potion
 const pot=$('#pot');console.log('potion button:',pot.textContent,'disabled',pot.disabled);pot.click();console.log('hearts after potion',R('S.hearts'),'potions',R('S.potions'));
-let k=0;while(vis('#modal')&&k++<20){const q=$('#bq .q').textContent;const opts=$$('#bq .opt');const bank=Object.values(R('QB')).flat();const a=bank.find(x=>x.q===q).a;opts.find(o=>o.textContent!==a).click();$('#bn').click()}
+(async()=>{R('window.__cbfast=true;S.hearts=1');let k=0;while(vis('#modal')&&k++<400){await new Promise(r=>setTimeout(r,3));if($('#bn')){$('#bn').click();continue}if($('#bq .opt')&&!$('#bq .right')){const q=$('#bq .q').textContent;const bank=Object.values(R('QB')).flat();const a=bank.find(x=>x.q===q);[...win.document.querySelectorAll('#bq .opt')].find(o=>!a||o.textContent!==a.a).click();continue}if(R('cbState()&&!cbState().lock'))$('.mv[data-m="strike"]').click()}
 assert(vis('#dlg')&&/fainted/.test($('#dtext').textContent),'no faint dialog');dlgAll();
 console.log('after faint pos',R('[P.x,P.y]'),'hearts',R('S.hearts'),'/',R('maxH()'));
 // desktop size render
 R('resize()');tick(5);
 console.log(errs.length?'ERRORS '+errs.join('\n'):'no console errors');
 console.log('SAVE='+win.localStorage.getItem('keepers-vale-v1'));
-process.exit(0);
+process.exit(0)})();

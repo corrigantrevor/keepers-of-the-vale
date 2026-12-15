@@ -188,7 +188,7 @@ const AU=(()=>{
    return new Promise(res=>{let d=false;const ok=b=>{if(!d){d=true;res(b)}},no=()=>{if(!d){d=true;res(null)}};try{const r=ac.decodeAudioData(sl,ok,no);if(r&&r.then)r.then(ok,no)}catch(e){no()}})});
   DEC.set(k,pr);if(DEC.size>80)DEC.delete(DEC.keys().next().value);return pr}
  function prefetch(z){loadIdx().then(j=>{if(!j)return;const L=typeof VZP==='function'?VZP():'';const n=j.z&&(j.z[L+z]||j.z[z]);(n||[]).forEach(loadPack)})}
- const DEVP={quiz:[1,1],flick:[1.3,1.05],murk:[.92,1],boss:[.86,.95]};
+ const DEVP={quiz:[1,1],flick:[1.12,1],murk:[.92,1],boss:[.86,.95]};
  let Q=[],speaking=null,gen=0,cancelAt=0,pumpT=0,wd=0,src=null;
  function hush(){Q.length=0;gen++;if(src){try{src.onended=null;src.stop()}catch(e){}src=null}
   if(speaking||(canSpeak&&(SS.speaking||SS.pending))){speaking=null;try{SS.cancel()}catch(e){}cancelAt=performance.now()}speaking=null;clearTimeout(wd);clearTimeout(pumpT);pumpT=0;duck(false)}
@@ -246,6 +246,5 @@ const AU=(()=>{
  return{ctx,sfxOut,unlock,play,hush,speak,clean,musicLevel,
   set who(w){modalWho=w},get who(){return modalWho},
   zone(z){if(started)play(z);prefetch(z)},prefetch,items,vkey,loadIdx,get idx(){return VIDX},
-  cry(boss){const c=boss?['Argh! Lucky guess!','Bah! You’ll not beat me!','Hrmph! Again, then!','Oof! My poor goo!']:['Oof! Right on the nose!','Bah! Lucky!','Argh, my goo!','Hah! That one stung!'];speak(boss?'boss':'murk',c[Math.floor(Math.random()*c.length)],'replace')},
   canSpeak,get voices(){return VMAP}}
 })();

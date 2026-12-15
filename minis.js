@@ -29,17 +29,16 @@ function finishMini(z,replay){if(LEVEL==='pre')return preFinish(z,replay);
  const d=ZD[z];
  if(replay){S.hearts=maxH();save();return say([who(d.t.id,d.t.name,'Splendid practice! Your mind is as sharp as ever.')])}
  S.done[z]=true;S.hearts=maxH();save();updHUD();
- const nextName=ZD[d.gateTo].name;
- say([who(d.t.id,d.t.name,`You did it! This is the ${d.kname}. Keep it safe.`),
-  who(d.t.id,d.t.name,`A Murkling guards the road to ${nextName}. It will test you on ${d.title.toLowerCase()}, so remember what you learned!`),
-  flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! I'll point the way with the yellow arrow.`)],()=>gainXP(50));
+ const nextName=ZD[d.gateTo].name;const nm=ACT?[]:moveUnlockedBy(z).map(m=>m.n);
+ say([who(d.t.id,d.t.name,`You did it! This is the ${d.kname}.`+(nm.length?` And you learned ${nm.join(' and ')}!`:'')),
+  flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! Now let’s beat the Murkling at the gate to ${nextName}.`)],()=>gainXP(50));
 }
 function startMini(z,replay){AU.who=ZD[z].t.id;if(ZD[z].lab)return runLab(z,!!replay);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
 function showNotes(z){const d=ZD[z];openModal(d.title,`${d.t.name}'s notes`,`<div class="les"><ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul></div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
 
 // ---------- 1. Atom Forge
 function miniAtom(z,rep){
- const tasks=[{p:1,n:0,e:1,t:'Build a neutral hydrogen-1 atom.',h:'Hydrogen-1: mass number 1.'},{p:2,n:2,e:2,t:'Build a neutral helium-4 atom.',h:'Helium-4: mass number 4.'},{p:3,n:4,e:3,t:'Build a neutral lithium-7 atom.',h:'Lithium-7: mass number 7.'},{p:6,n:6,e:6,t:'Build a neutral carbon-12 atom.',h:'Carbon-12: mass number 12.'},{p:8,n:8,e:8,t:'Build a neutral oxygen-16 atom.',h:'Oxygen-16: mass number 16.'},{p:11,n:12,e:10,t:'Build a sodium-23 ion with a +1 charge.',h:'Sodium-23: mass number 23. It lost one electron.'}];
+ const tasks=[{p:2,n:2,e:2,t:'Build a neutral helium-4 atom.',h:'Helium-4: mass number 4.'},{p:6,n:6,e:6,t:'Build a neutral carbon-12 atom.',h:'Carbon-12: mass number 12.'},{p:8,n:8,e:8,t:'Build a neutral oxygen-16 atom.',h:'Oxygen-16: mass number 16.'},{p:11,n:12,e:10,t:'Build a sodium-23 ion with a +1 charge.',h:'Sodium-23: mass number 23. It lost one electron.'}];
  let i=0,c={p:0,n:0,e:0};const max={p:12,n:14,e:12};
  openModal('Atom Forge','Lesson 1: Atoms',`<div class="task" id="tk"></div><div class="two"><svg class="big" id="asvg" viewBox="-115 -115 230 230" aria-label="Atom picture"></svg><div class="read" id="ard"></div></div>
  <div class="ctr">${[['p','Protons (+)','#e8412f'],['n','Neutrons','#9aa3ad'],['e','Electrons (−)','#2f7fe0']].map(([k,l,col])=>`<div class="cnt"><span class="lab"><i class="dot" style="background:${col}"></i>${l}</span><button data-k="${k}" data-d="-1" aria-label="Remove">−</button><b id="c${k}">0</b><button data-k="${k}" data-d="1" aria-label="Add">+</button></div>`).join('')}</div>
@@ -72,7 +71,7 @@ function miniTable(z,rep){
  openModal('Table Restoration','Lesson 2: The periodic table',`<div class="task" id="tk"></div><div class="ptab" id="pt"></div><div class="cards" id="cd"></div><div id="fb" class="fb"></div><div id="tend"></div>`,ZD[z].key);
  const rng=()=>round===0?[1,10]:[11,20];
  let deck=[];
- const setup=()=>{const [a,b]=rng();deck=shuffle(Array.from({length:b-a+1},(_,k)=>a+k));draw();
+ const setup=()=>{if(!$("#pt"))return;const [a,b]=rng();deck=shuffle(Array.from({length:b-a+1},(_,k)=>a+k));draw();
   $('#tk').innerHTML=round===0?'Round 1: Put elements 1 to 10 back in order.<small>Tap a stone, then tap its spot. Rows go left to right, like reading.</small>':'Round 2: Now elements 11 to 20.<small>Row 3 starts again at the left with sodium (11).</small>'};
  const draw=()=>{let g='';const [a,b]=rng();
   for(let r=0;r<4;r++)for(let col=0;col<8;col++){const zn=[...Array(20)].map((_,k)=>k+1).find(k=>{const p=tpos(k);return p[0]===r&&p[1]===col});
@@ -124,7 +123,7 @@ function miniStates(z,rep){
   snd('good');i++;
   if(i<3){fb(goal==='solid'?'The lake freezes solid! The molecules lock into place and just wiggle.':'Splash! The molecules slide past each other now.','good');draw();return}
   fb('Whoosh! Steam spins the mill. The molecules fly apart and fill the space.','good');$('#chk').hidden=true;
-  setTimeout(()=>{$('#tk').innerHTML='Last part: Tull has three riddles about other materials.<small>Different substances melt and boil at different temperatures.</small>';
+  setTimeout(()=>{if(!$('#tk'))return;$('#tk').innerHTML='Last part: Tull has three riddles about other materials.<small>Different substances melt and boil at different temperatures.</small>';
    mcRun($('#mcq'),[
     {q:'Iron melts at 1,538 °C. At 1,000 °C, iron is a…',a:'Solid',w:['Liquid','Gas'],why:'1,000 °C is below iron’s melting point, so it stays solid, even though it glows red-hot.'},
     {q:'Oxygen boils at −183 °C. In a warm room, oxygen is a…',a:'Gas',w:['Solid','Liquid'],why:'Room temperature is far above −183 °C, so oxygen is a gas.'},
@@ -135,8 +134,8 @@ function miniStates(z,rep){
 
 // ---------- 4. Bond builder
 function miniBonds(z,rep){
- const tasks=[{k:'cov',f:'H₂O',c:'O',v:2,n:'water'},{k:'cov',f:'NH₃',c:'N',v:3,n:'ammonia'},{k:'cov',f:'CH₄',c:'C',v:4,n:'methane'},{k:'co2',f:'CO₂',n:'carbon dioxide'},
-  {k:'ion',f:'NaCl',m:'Na',mq:1,x:'Cl',xq:-1,n:'table salt'},{k:'ion',f:'CaCl₂',m:'Ca',mq:2,x:'Cl',xq:-1,n:'calcium chloride'},{k:'ion',f:'Al₂O₃',m:'Al',mq:3,x:'O',xq:-2,n:'aluminum oxide (the gem ruby is mostly this!)'}];
+ const tasks=[{k:'cov',f:'H₂O',c:'O',v:2,n:'water'},{k:'cov',f:'CH₄',c:'C',v:4,n:'methane'},{k:'co2',f:'CO₂',n:'carbon dioxide'},
+  {k:'ion',f:'NaCl',m:'Na',mq:1,x:'Cl',xq:-1,n:'table salt'},{k:'ion',f:'Al₂O₃',m:'Al',mq:3,x:'O',xq:-2,n:'aluminum oxide (the gem ruby is mostly this!)'}];
  let i=0,a=0,b=1;
  openModal('Bond Builder','Lesson 4: Chemical bonds',`<div class="task" id="tk"></div><svg class="big" id="bsv" viewBox="-120 -100 240 200"></svg><div class="read" id="brd"></div><div class="ctr" id="bct"></div><div id="fb" class="fb"></div><button class="btn wide" id="chk">Build it!</button>`,ZD[z].key);
  const atom=(x,y,sym,r,txt)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${AC[sym]||'#ccc'}" stroke="#1d2827" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-weight="900" font-size="${r>20?20:15}" fill="${['H','Al'].includes(sym)?'#1d2827':'#fff'}">${txt||sym}</text>`;
@@ -170,7 +169,7 @@ function miniBonds(z,rep){
 // ---------- 5. Equation forge
 const SP={H2:['H₂',{H:2}],O2:['O₂',{O:2}],H2O:['H₂O',{H:2,O:1}],N2:['N₂',{N:2}],NH3:['NH₃',{N:1,H:3}],Na:['Na',{Na:1}],Cl2:['Cl₂',{Cl:2}],NaCl:['NaCl',{Na:1,Cl:1}],CH4:['CH₄',{C:1,H:4}],CO2:['CO₂',{C:1,O:2}],Fe:['Fe',{Fe:1}],Fe2O3:['Fe₂O₃',{Fe:2,O:3}]};
 function miniEq(z,rep){
- const eqs=[{l:['H2','O2'],r:['H2O'],n:'Making water'},{l:['N2','H2'],r:['NH3'],n:'Making ammonia for plant food'},{l:['Na','Cl2'],r:['NaCl'],n:'Making table salt'},{l:['CH4','O2'],r:['CO2','H2O'],n:'Burning methane gas'},{l:['Fe','O2'],r:['Fe2O3'],n:'Making rust'}];
+ const eqs=[{l:['H2','O2'],r:['H2O'],n:'Making water'},{l:['Na','Cl2'],r:['NaCl'],n:'Making table salt'},{l:['CH4','O2'],r:['CO2','H2O'],n:'Burning methane gas'},{l:['Fe','O2'],r:['Fe2O3'],n:'Making rust'}];
  let i=0,co=[];
  openModal('Equation Forge','Lesson 5: Chemical reactions',`<div class="task" id="tk"></div><div class="eq" id="eqv"></div><table class="tally" id="tal"></table><div id="fb" class="fb"></div><button class="btn wide" id="chk">Balance it!</button>`,ZD[z].key);
  const count=(side,off)=>{const m={};side.forEach((k,j)=>{for(const [e,n] of Object.entries(SP[k][1]))m[e]=(m[e]||0)+n*co[off+j]});return m};
@@ -238,7 +237,7 @@ function miniMole(z,rep){
   const line=`${tk.f} = ${Object.entries(tk.c).map(([e,n])=>n>1?`${n} × ${MM[e]}`:MM[e]).join(' + ')} = ${s} g/mol. So one mole of ${tk.n} weighs ${s} grams.`;
   if(i<tasks.length){fb(line,'good');pan=[];draw();return}
   fb(line,'good');$('#chk').hidden=$('#und').hidden=true;$('#mb').querySelectorAll('.wt').forEach(b=>b.disabled=true);
-  setTimeout(()=>{$('#tk').innerHTML='Tock has three counting puzzles for you.<small>Remember: moles = grams ÷ molar mass.</small>';
+  setTimeout(()=>{if(!$('#tk'))return;$('#tk').innerHTML='Tock has three counting puzzles for you.<small>Remember: moles = grams ÷ molar mass.</small>';
    mcRun($('#mcq'),[
     {q:'Water is 18 g/mol. How much do 2 moles of water weigh?',a:'36 g',w:['18 g','9 g','20 g'],why:'2 × 18 g = 36 g.'},
     {q:'Carbon dioxide is 44 g/mol. How many moles are in 88 g of it?',a:'2 moles',w:['44 moles','1 mole','4 moles'],why:'88 ÷ 44 = 2 moles.'},
@@ -248,7 +247,7 @@ function miniMole(z,rep){
 }
 
 // ---------- Battle
-function battle(o){AU.who='quiz';
+function quizBattle(o){AU.who='quiz';
  const bank=o.topic==='all'?shuffle(ORDER.map(z=>shuffle(QB[ZD[z].topic]).slice(0,2)).flat()):shuffle(QB[o.topic]);
  let hp=o.hp,qi=0,lock=false,hitT=-9,hurtT=-9;
  openModal(o.name,o.boss?'Final battle':'Riddle battle',`<canvas id="bcv"></canvas><div class="bt" style="margin-top:8px"><div><b>${o.name}</b><div class="hp"><i id="ehp" style="width:100%"></i></div></div><div style="text-align:right"><span id="bh"></span></div></div>
@@ -274,7 +273,7 @@ function battle(o){AU.who='quiz';
    if(!ok&&LEVEL==='pre'){b.classList.add('wiggle','dim');b.disabled=true;snd('bad');AU.speak('quiz',oneOf(PREOOPS),'replace');lock=false;return}
    $('#bq').querySelectorAll('.opt').forEach(x=>{if(x.textContent===q.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
    const tt=(performance.now()-t0)/1000;
-   if(ok){hp--;hitT=tt;snd('hit');AU.cry(o.boss)}else{AU.hush();S.hearts--;hurtT=tt;snd('bad');save();updHUD()}
+   if(ok){hp--;hitT=tt;snd('hit')}else{AU.hush();S.hearts--;hurtT=tt;snd('bad');save();updHUD()}
    hud();
    const end=hp<=0?'win':S.hearts<=0?'lose':null;
    $('#bw').innerHTML=`<div class="why">${ok?(o.boss?'Flick blasts a spark! ':'Flick shoots a spark! '):'Ouch, the goo splats you. '}${q.why}</div><button class="btn wide${LEVEL==='pre'?' go':''}" id="bn" style="margin-top:10px"${LEVEL==='pre'?' aria-label="Next"':''}>${LEVEL==='pre'?'▶':end==='win'?'Victory!':end==='lose'?'Oh no…':'Next riddle'}</button>`;

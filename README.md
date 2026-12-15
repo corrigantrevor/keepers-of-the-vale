@@ -2,7 +2,7 @@
 
 **Play it here: https://keepers-of-the-vale.corrigantrevor.workers.dev**
 
-A fantasy exploration RPG that teaches chemistry at four levels: Little Keeper (for children who cannot read yet), grade school, a full year of high school general chemistry, and college level (AP Chemistry plus intro organic and polymer chemistry). The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and beats a riddle battle to open the road to the next land. In the end the Keeper restores the Table and faces the Muddle. In the high school and college levels the Muddle escapes into deeper worlds, and the chemistry gets more detailed in each one.
+A fantasy exploration RPG that teaches chemistry at four levels: Little Keeper (for children who cannot read yet), grade school, a full year of high school general chemistry, and college level (AP Chemistry plus intro organic and polymer chemistry). The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and fights the monsters the Muddle has let loose. Every fight is won with chemistry: each new move the Keeper learns is a real reaction or property, and picking the move that beats what a monster is made of wins the fight. In the end the Keeper restores the Table and faces the Muddle. In the high school and college levels the Muddle escapes into deeper worlds, and the chemistry gets more detailed in each one.
 
 - **Play it:** https://keepers-of-the-vale.corrigantrevor.workers.dev
 - **Levels:** Little Keeper (ages 4 to 6, no reading needed), Grade school (ages 8 to 13), High school, and College. Pick one on the title screen; each keeps its own save. Every line is read aloud.
@@ -20,7 +20,7 @@ The title screen asks for a level first. Each level has its own save, so four ch
 | High school | A full-year high school or first-year college general chemistry course | World 1 is the grade school lands, as a gentle start. World 2: atomic structure, bonding and shape, gases, stoichiometry, thermochemistry and rates, equilibrium with acids, bases and titrations, electrochemistry, and nuclear chemistry, with a hands-on lab in every land. |
 | College | AP Chemistry, all nine units, plus intro organic and polymer chemistry | World 1 is the grade school lands and World 2 the high school labs, so the course ramps up. World 3: the full AP course framework at exam depth, then functional groups, reaction types and polymer chemistry. Every land there has a lab built around real data. |
 
-The map, characters and story are the same in every level. The lessons, labs, notes and riddle battles change.
+The map, characters and story are the same in every level. The lessons, labs, notes and the riddles inside the fights change. Little Keeper has no monsters: its gentle picture riddles never take anything away.
 
 ### Worlds in the high school and college levels
 
@@ -61,7 +61,7 @@ These line up with early science goals for preschool and kindergarten: observing
 
 ## Grade school level: learning objectives
 
-Each land teaches one big idea. The teacher gives a short lesson, the challenge has the player use it, and the riddle battle at the land's gate checks it with multiple-choice questions that explain every answer.
+Each land teaches one big idea. The teacher gives a quick two-line lesson (the full lesson is one tap away, under **Tell me more**), the challenge has the player use it, and the fights use it too: winning the challenge unlocks a new battle move built on that land's chemistry, and the gate Murkling throws riddles from the land in the middle of the fight. Every riddle explains its answer.
 
 ### 1. Hearthmoor Village: Atoms (Smith Oona, Atom Forge)
 
@@ -100,9 +100,9 @@ Concepts: why atoms bond (full outer shells); covalent bonds and bond counts for
 
 After this land a player can:
 - Explain that atoms bond to fill their outer shell.
-- Build simple molecules such as H₂O, NH₃, CH₄ and CO₂ using the right number of bonds per atom.
+- Build simple molecules such as H₂O, CH₄ and CO₂ using the right number of bonds per atom.
 - Tell a covalent bond (shared electrons) from an ionic bond (electrons given from a metal to a nonmetal).
-- Write the formula of a simple ionic compound by balancing the charges, such as NaCl, MgO and CaCl₂.
+- Write the formula of a simple ionic compound by balancing the charges, such as NaCl and MgO.
 
 ### 5. Ember Peak: Chemical Reactions (Forgemaster Brann, Equation Forge)
 
@@ -137,6 +137,16 @@ After this land a player can:
 ### Heart of the Vale: Final review
 
 The Muddle battle mixes questions from all seven lands, so it works as a cumulative review. The Elements tab in the Satchel holds 21 element shards hidden around the Vale, each with a short fact. Each teacher's notes stay in the Satchel for review.
+
+### Chemistry used in the fights
+
+The battle moves add a few ideas that the fights test by doing, not by reading:
+- Alkali metals react hard with water, while noble gases hardly react at all.
+- Opposite charges attract and like charges repel.
+- Cooling a gas makes it condense or freeze.
+- Fire needs fuel and oxygen, so adding oxygen feeds it.
+- An acid and a base cancel each other out (neutralization).
+- A mole is a huge count, so a mole-sized move hits every monster at once.
 
 ### Related standards
 
@@ -298,15 +308,31 @@ The college level covers every unit of the AP course and asks questions at exam 
 
 1. Open the page, pick a level, and tap **Start a new quest** (in Little Keeper, the big green arrow). Turn the sound on: music plays in every land and the characters talk.
 2. Follow the yellow arrow. Talk to the teacher in each land to hear the lesson, then take on the challenge to earn the land's Keystone.
-3. Beat the Murkling at the gate with riddles about what you learned. Wrong answers cost a heart, except in Little Keeper, where they cost nothing. Fizz Tonics from chests restore hearts.
+3. Fight. Monsters roam every land; bump into one to start a battle. The Murkling at each land's gate guards the road and asks riddles about the land during the fight: a right answer stuns it and refills spark, a wrong one costs a heart. In Little Keeper there are no monsters, and its picture riddles cost nothing. Fizz Tonics from chests restore hearts, and you can run from a roaming monster.
 4. Collect all seven Keystones, then face the Muddle in the Heart of the Vale. In the high school and college levels, beating it there opens the next world, until the last one.
 5. The Satchel (top bar) holds quests, the element shards you have found, the teachers' notes, and options for music, voices and sound effects.
 
 Progress saves on the device, separately for each level, and the title screen shows which world each save is in. **Start over** and **Change level** are in Satchel > Options, and starting a new quest from the title screen also starts over.
 
+### Battles
+
+Each turn you pick a move and a target, then the monsters act. Moves cost spark (shown as pips, up to 5); Strike is free and builds spark. You start with Strike and Heat Spark (heat melts frozen monsters), and each Keystone adds a move:
+
+| Move | Unlocked in | The chemistry |
+| --- | --- | --- |
+| Proton Bolt and Electron Bolt | Hearthmoor Village | Opposite charges attract, like charges repel |
+| Water Splash | Whispering Woods | Alkali metals react hard with water; noble gases ignore everything |
+| Frost | Frostfall Lake | Cooling makes gases condense and slows particles, so the monster skips a turn |
+| Bond Shield | Glimmer Caves | A full shell is stable: the shield blocks every hit for a turn |
+| Oxygen Burst | Ember Peak | Burning needs fuel and oxygen, so it hurts fuels and feeds fires |
+| Acid Splash and Base Splash | Bitterbog Marsh | Neutralization cancels the opposite kind |
+| Mole Swarm | Sky Archive | A mole is a huge count, so it hits every monster |
+
+There are 13 kinds of monster (fire sprites, noble gas ghosts, sodium imps, acid and base blobs, charged orbs and more), each made of something a move works on, and the battle says why each hit was super effective or did nothing. Monsters' names and descriptions grow more technical in the high school and college levels. The Muddle boss changes what it is made of every few turns, calls in helpers, and asks riddles from all seven lands, so it is a full review. Fainting carries you back to the village with full hearts; nothing is lost.
+
 ## Sound and voices
 
-Every land has its own original music, made in the browser with the Web Audio API. The lines spoken by the guides, the quiz narrator and the monsters are recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open text-to-speech model (Apache 2.0), and served from `public/voice/`. Each character has a different voice. If a recording is missing, the game falls back to the device's own speech, and prefers Premium or Enhanced voices when they are installed.
+Every land has its own original music, made in the browser with the Web Audio API. The lines spoken by the guides, the quiz narrator and the monsters are recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open text-to-speech model (Apache 2.0), and served from `public/voice/`. Each character has a different voice, chosen from Kokoro's most natural-sounding ones and blended for the side characters. Pronunciation goes through [misaki](https://github.com/hexgrad/misaki), Kokoro's own pronunciation dictionary, with `tools/lexicon.py` adding the game's names (Hearthmoor, Oona, Murkling and others) and science words it would say wrongly. If a recording is missing, the game falls back to the device's own speech, and prefers Premium or Enhanced voices when they are installed.
 
 ## Hosting (Cloudflare)
 
@@ -341,14 +367,15 @@ python3 build.py        # writes public/index.html (and game.js for the tests) f
 | `sprites.js` | Drawn art for characters, tiles and monsters |
 | `audio.js` | Music, sound effects, recorded voices and the speech fallback |
 | `engine.js` | Movement, dialog, saving and the world loop |
-| `minis.js` | The seven grade school challenges and the riddle battles |
+| `minis.js` | The seven grade school challenges and Little Keeper's riddle battles |
+| `combat.js` | Battles: moves, monsters, roaming monsters, gate and boss fights |
 | `levels.js` | Level switching, the lab runner, and the lab instruments (spectrometer, piston, mixer, calorimeter, buret, cells, decay chamber, rate plots, polymer reactor) |
 | `hs.js` | High school lessons, labs and question banks |
 | `col.js` | College lessons, labs and question banks |
 | `pre.js` | Little Keeper: the picture games, picture riddles and spoken dialogs |
 | `menu.js` | Satchel, title screen, input and the ending |
 | `public/` | The website itself: `index.html`, and `voice/` with the recorded clips packed per land plus `index.json` |
-| `tools/` | Scripts that collect the spoken lines and record them |
+| `tools/` | `gen.py` records the spoken lines; `lexicon.py` fixes how names and science words are said |
 | `tests/` | Headless playthrough tests (Node and jsdom) |
 
 To re-record the voices after changing any text, run the line collection tests in `tests/`, then `tools/gen.py` (see the notes at the top of each file).

@@ -17,7 +17,7 @@ let path=[],pending=null,held=[],tapMark=null,lastZone=null;
 
 // ---- sound
 let actx=null;
-function snd(kind){if(!S||!S.sound)return;try{actx=AU.ctx();if(!actx||actx.state!=='running')return;const seq={good:[[660,.08],[990,.14]],bad:[[180,.18]],pick:[[880,.06],[1175,.06],[1568,.12]],talk:[[520,.04]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],hit:[[300,.06],[600,.08]]}[kind]||[];let t0=actx.currentTime;for(const [f,d] of seq){const o=actx.createOscillator(),g=actx.createGain();o.type=kind==='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AU.sfxOut());o.start(t0);o.stop(t0+d+.02);t0+=d*.9}}catch(e){}}
+function snd(kind){if(!S||!S.sound)return;try{actx=AU.ctx();if(!actx||actx.state!=='running')return;const seq={good:[[660,.08],[990,.14]],bad:[[180,.18]],pick:[[880,.06],[1175,.06],[1568,.12]],talk:[[520,.04]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],hit:[[300,.06],[600,.08]],growl:[[140,.09],[95,.16]]}[kind]||[];let t0=actx.currentTime;for(const [f,d] of seq){const o=actx.createOscillator(),g=actx.createGain();o.type=kind==='bad'||kind==='growl'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AU.sfxOut());o.start(t0);o.stop(t0+d+.02);t0+=d*.9}}catch(e){}}
 
 // ---- tiles cache
 const cache=new Map();
@@ -67,13 +67,15 @@ function arrive(){
  const sh=ents.find(e=>e.type==='shard'&&e.x===P.x&&e.y===P.y&&!S.shards[e.el]);
  if(sh){collectShard(sh)}
  const z=zoneAt(P.x,P.y);if(z!==lastZone){lastZone=z;AU.zone(z);banner(ZD[z].name,z==='heart'&&!S.won?'The Muddle waits here':'');if(LEVEL==='pre'&&!busy())AU.speak('flick',`${ZD[z].name}!`,'replace');updHUD()}
- if(!path.length&&pending){const e=pending;pending=null;if(near(P,e)&&entActive(e)){faceTo(e);interact(e)}}
+ checkMob();
+ if(!path.length&&pending&&!busy()){const e=pending;pending=null;if(near(P,e)&&entActive(e)){faceTo(e);interact(e)}}
  save();
 }
 function update(dt){
- const sp=5.5*dt;
+ const sp=7*dt;
  if(F.t<1)F.t=Math.min(1,F.t+sp);
  if(busy())return;
+ updMobs(dt);
  if(P.moving){P.t+=sp;if(P.t>=1)arrive();return}
  if(held.length){const d=held[held.length-1];const [dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];path=[];pending=null;tryStep(P.x+dx,P.y+dy);return}
  if(path.length){const [nx,ny]=path.shift();tryStep(nx,ny)}
@@ -101,6 +103,7 @@ function render(){
  if(started){
   const fx=(F.fx+(F.x-F.fx)*F.t),fy=(F.fy+(F.y-F.fy)*F.t);
   list.push([fy+.45,()=>newt(ctx,fx*T-cx+T/2,fy*T-cy+T*.95,T,F.dir,NOW)]);
+  for(const m of MOBS){if(m.dead||m.x<x0-2||m.x>x1+2||m.y<y0-2||m.y>y1+2)continue;list.push([m.fy+(m.y-m.fy)*m.t+.5,()=>drawMob(m,cx,cy)])}
   list.push([py+.5,()=>person(ctx,px*T-cx+T/2,py*T-cy+T*.97,T,LK.you,P.dir,NOW,P.moving)]);
  }
  list.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
@@ -209,14 +212,15 @@ function teacherTalk(z){if(LEVEL==='pre')return preTeacher(z);
  if(S.done[z]){
   return say([tp(`You have mastered ${d.title}, Keeper. Take my notes with you, and come back any time to practice.`,[{label:`Play the ${d.chal} again`,fn:()=>startMini(z,true)},{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
  }
+ const more={label:'Tell me more',fn:()=>{const pg=d.lesson.map(t=>tp(t));pg[pg.length-1].choices=[start,{label:'Not yet'}];say(pg)}};
  if(!S.talked[z]){
   S.talked[z]=1;save();
-  const pages=d.lesson.map(t=>tp(t));
-  pages[pages.length-1].choices=[start,{label:'Not yet'}];
-  if(heal)pages.unshift(flick('You look tired. A rest here filled your hearts back up.'));
+  const pages=quickFor(z).map(t=>tp(t));
+  pages[pages.length-1].choices=[start,more,{label:'Not yet'}];
+  if(heal)pages.unshift(flick('A rest here filled your hearts back up.'));
   return say(pages);
  }
- say([tp(`Ready for the ${d.chal}?`,[start,{label:'Hear the lesson again',fn:()=>{S.talked[z]=0;teacherTalk(z)}},{label:'Not yet'}])]);
+ say([tp(`Ready for the ${d.chal}?`,[start,more,{label:'Not yet'}])]);
 }
 function openChest(e){
  if(S.chests[e.zone])return say([who('chest','Treasure chest',LEVEL==='pre'?'It is empty. You already looked inside.':'Empty. You already took the Fizz Tonic.')]);
@@ -230,16 +234,17 @@ function collectShard(e){
 }
 function gateTalk(e){if(LEVEL==='pre')return preGate(e);
  const d=ZD[e.zone],to=ZD[e.to].name;
- if(!S.done[e.zone])return say([who('murk','Murkling','Hold it right there! Nobody gets past the Muddle’s goo. Off with you!'),flick(`It feeds on confusion. We need to learn from ${d.t.name} first. Then we can beat it with clear thinking!`)]);
- say([who('murk','Murkling',`Hah! So you want to reach ${to}? Then answer my riddles about ${d.title.toLowerCase()}. Get them wrong and back you go!`,[{label:'Battle!',fn:()=>battle({topic:d.topic,hp:3,name:'Murkling',col:'#6d5a8a',onWin:()=>{S.gates[e.zone]=true;save();say([flick(`It popped like a bubble! The way to ${to} is open.`)],()=>gainXP(30))}})},{label:'Not yet'}])]);
+ if(!S.done[e.zone])return say([who('murk','Murkling','Nobody gets past the Muddle’s goo.'),flick(`It's too strong for us right now. Let's win ${d.t.name}'s challenge first.`)]);
+ say([who('murk','Murkling',`You want to reach ${to}? You'll have to beat me first.`,[{label:'Fight!',fn:()=>battle({topic:d.topic,zone:e.zone,hp:3,name:'Murkling',col:'#6d5a8a',onWin:()=>{S.gates[e.zone]=true;save();say([flick(`It popped like a bubble! The way to ${to} is open.`)],()=>gainXP(30))}})},{label:'Not yet'}])]);
 }
 function bossTalk(){if(LEVEL==='pre')return preBoss();
  if(S.won)return say([who('sign','The Great Table','The Great Table of Elements glows with all seven Keystones. The Vale is in order again.')]);
  S.hearts=maxH();save();
- say([who('boss','The Muddle','So! The little Keeper has gathered the Keystones. Well, I’ve muddled stronger heads than yours. Let’s see if your facts stay straight!'),
-  flick('I warmed you up, your hearts are full. Everything we learned, all at once. You can do this!',[{label:'Face the Muddle',fn:()=>battle({topic:'all',hp:8,name:'The Muddle',col:'#4b3a6a',boss:true,onWin:winGame})},{label:'Not yet'}])]);
+ say([who('boss','The Muddle','So, the little Keeper has all seven Keystones. Let’s see if your head stays clear.'),
+  flick('Your hearts are full. The Muddle keeps changing what it’s made of, so watch it and pick the right move!',[{label:'Face the Muddle',fn:()=>battle({topic:'all',hp:8,name:'The Muddle',col:'#4b3a6a',boss:true,onWin:winGame})},{label:'Not yet'}])]);
 }
 function faint(){
  S.hearts=maxH();P.x=P.fx=START[0];P.y=P.fy=START[1];P.t=1;P.moving=false;F.x=F.fx=START[0];F.y=F.fy=START[1]+1;path=[];pending=null;save();
- say([flick(`Whew! You fainted, so I carried you back to ${ZD.village.name}. Nothing you learned was lost. Talk to a teacher or drink from the well, then try again!`)]);
+ mobGrace=3;
+ say([flick(`Whew! You fainted, so I carried you back to ${ZD.village.name}. Your hearts are full again.`)]);
 }

@@ -49,8 +49,8 @@ function showTab(t){
  }
 }
 const helpPages=()=>LEVEL==='pre'?preHelp():[flick('Tap the ground to walk there. On a computer, the arrow keys or W A S D work too.'),
- flick('Walk into people, signs and chests to talk or open them. The yellow arrow always points to your next goal.'),
- flick('Each land has a teacher, a challenge, and a Murkling at the gate. Shiny element shards are hidden everywhere!')];
+ flick('Bump into a monster to battle it. Pick the move whose chemistry beats what the monster is made of.'),
+ flick('Each teacher’s challenge wins a Keystone and a new move. The yellow arrow points to your next goal.')];
 
 function winGame(){
  if(ACT<(ACTS[LEVEL]||[]).length-1)return nextWorld();
@@ -75,7 +75,7 @@ function nextWorld(){
   who('tock','Archivist Tock',Wd.tock),
   flick('Your Keystones will have to be won again down there, one land at a time. You keep your level, your hearts and your shards. Ready? Let’s jump!')],
   ()=>{S.act=nx;S.done={};S.gates={};S.talked={};S.chests={};applyAct(nx);S.act=ACT;S.x=START[0];S.y=START[1];S.dir='down';S.hearts=maxH();
-   placePlayer();path=[];pending=null;save();AU.zone(zoneAt(P.x,P.y));updHUD();
+   placePlayer();spawnMobs();mobGrace=2;path=[];pending=null;save();AU.zone(zoneAt(P.x,P.y));updHUD();
    banner(ZD[zoneAt(P.x,P.y)].name,`World ${nx+1}: ${Wd.title}`);
    say([flick(`Welcome to ${ZD.village.name}, the first land of World ${nx+1}. ${ZD.village.t.name} came with us and has a new lab ready. Follow the yellow arrow!`)])});
 }
@@ -116,14 +116,12 @@ function loop(ts){const t=ts/1000;const dt=Math.min(.05,last?t-last:0);last=t;NO
 
 // ---- title & boot
 function placePlayer(){P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir=S.dir||'down';P.moving=false;F.x=F.fx=S.x;F.y=F.fy=Math.min(H-1,S.y+1);if(solid(F.x,F.y)){F.y=F.fy=S.y}F.t=1;lastZone=zoneAt(P.x,P.y)}
-function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;placePlayer();AU.play(zoneAt(P.x,P.y));updHUD();$('#hud').classList.add('on');$('#goal').classList.add('on');
+function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;placePlayer();spawnMobs();mobGrace=2;AU.play(zoneAt(P.x,P.y));updHUD();$('#hud').classList.add('on');$('#goal').classList.add('on');
  if(!S.intro){S.intro=true;save();
-  if(LEVEL==='pre')say(preIntro());else say([flick('Hello! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
-   flick('The Great Table of Elements sits in the Heart of the Vale. It keeps everything in order: every atom, every reaction.'),
-   flick('But the Muddle, a big gloopy mess of confusion, shattered it. Its Murklings now block every road.'),
-   flick('Each land has a teacher who guards one of the 7 Keystones. Learn from them, win their challenge, and we can fix the Table!'),
+  if(LEVEL==='pre')say(preIntro());else say([flick('Hi! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
+   flick('The Muddle smashed the Great Table of Elements, and its monsters are loose all over the Vale. Let’s go fight them!'),
    ...helpPages().slice(0,2),
-   flick('Let’s start right here in Hearthmoor. Smith Oona knows all about atoms. Follow the yellow arrow!')])}
+   flick('Smith Oona lives right here in Hearthmoor. Follow the yellow arrow!')])}
  else banner(ZD[zoneAt(P.x,P.y)].name,'Welcome back, Keeper');
 }
 function newGame(){S=fresh();syncAct();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
