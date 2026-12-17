@@ -50,7 +50,8 @@ function showTab(t){
 }
 const helpPages=()=>LEVEL==='pre'?preHelp():[flick('Tap the ground to walk there. On a computer, the arrow keys or W A S D work too.'),
  flick('Bump into a monster to battle it. Pick the move whose chemistry beats what the monster is made of.'),
- DEPTH()?flick('Each teacher’s lab wins a Keystone. You already know every move. The yellow arrow points to your next goal.'):flick('Each teacher’s challenge wins a Keystone and a new move. The yellow arrow points to your next goal.')];
+ DEPTH()?flick('Each teacher’s lab wins a Keystone. You already know every move. The yellow arrow points to your next goal.'):flick('Each teacher’s challenge wins a Keystone and a new move. The yellow arrow points to your next goal.'),
+ flick(`The orange house in ${ZD.village.name} is the Tinker’s Workshop. Visit it for tools you can open any time.`)];
 
 function winGame(){
  if(ACT<(ACTS[LEVEL]||[]).length-1)return nextWorld();
@@ -93,6 +94,9 @@ cv.addEventListener('pointerdown',ev=>{if(!started||busy())return;const r=cv.get
  const tx=Math.floor((ev.clientX-r.left+CAM.x)/T),ty=Math.floor((ev.clientY-r.top+CAM.y)/T);if(tx<0||ty<0||tx>=W||ty>=H)return;held=[];tapTile(tx,ty)});
 const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
 window.addEventListener('keydown',ev=>{
+ if(!$('#tools').hidden){if(ev.key==='Escape'){ev.preventDefault();closeTools();return}
+  if(TL.tab==='calc'&&TL.press&&!ev.metaKey&&!ev.ctrlKey&&!(ev.target&&ev.target.tagName==='BUTTON'&&(ev.key==='Enter'||ev.key===' '))){const m={'*':'×','/':'÷','-':'−','+':'+','^':'^','(':'(',')':')','.':'.',Enter:'=','=':'=',Backspace:'del',Delete:'clr'}[ev.key]||(/^[0-9]$/.test(ev.key)?ev.key:null);if(m){ev.preventDefault();TL.press(m)}}
+  return}
  if(!$('#dlg').hidden){if(['Enter',' '].includes(ev.key)&&DQ&&!DQ.pages[DQ.i].choices){ev.preventDefault();choose({})}if(ev.key==='Escape'&&DQ&&!DQ.pages[DQ.i].choices)closeDlg();return}
  if(!$('#modal').hidden){if(ev.key==='Escape'&&!$('#mx').hidden)$('#mx').click();return}
  if(!started)return;
@@ -106,7 +110,9 @@ function updAud(){const on=S&&(S.music!==false||S.voice!==false||S.sound);const 
 $('#aud').onclick=()=>{if(!S)return;AU.unlock();const on=S.music!==false||S.voice!==false||S.sound;S.music=S.voice=S.sound=!on;save();if(on)AU.hush();AU.musicLevel();updAud();toast(on?'Music, voices and sounds off':'Music, voices and sounds on')};
 $('#por').addEventListener('click',ev=>{ev.stopPropagation();if(DQ){const p=DQ.pages[DQ.i];AU.unlock();AU.speak(p.who&&p.who.startsWith('shard')?'quiz':p.who,p.text,'replace')}});
 ['pointerdown','touchend','keydown'].forEach(t=>window.addEventListener(t,()=>{if(started)AU.unlock()},{capture:true,passive:true}));
-$('#bag').onclick=()=>{if(started&&$('#dlg').hidden)openSatchel()};
+$('#bag').onclick=()=>{if(started&&$('#dlg').hidden&&$('#tools').hidden)openSatchel()};
+$('#tbtn').onclick=()=>{if(started&&$('#dlg').hidden)openTools()};
+$('#tools').addEventListener('click',ev=>{if(ev.target===$('#tools'))closeTools()});
 $('#goal').onclick=()=>{if(started&&$('#dlg').hidden)openSatchel('quests')};
 $('#modal').addEventListener('click',ev=>{if(ev.target===$('#modal')&&!$('#mx').hidden)$('#mx').click()});
 
@@ -116,7 +122,7 @@ function loop(ts){const t=ts/1000;const dt=Math.min(.05,last?t-last:0);last=t;NO
 
 // ---- title & boot
 function placePlayer(){P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir=S.dir||'down';P.moving=false;F.x=F.fx=S.x;F.y=F.fy=Math.min(H-1,S.y+1);if(solid(F.x,F.y)){F.y=F.fy=S.y}F.t=1;lastZone=zoneAt(P.x,P.y)}
-function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;placePlayer();spawnMobs();mobGrace=2;AU.play(zoneAt(P.x,P.y));updHUD();$('#hud').classList.add('on');$('#goal').classList.add('on');
+function begin(){AU.unlock();updAud();updTools();$('#title').hidden=true;started=true;placePlayer();spawnMobs();mobGrace=2;AU.play(zoneAt(P.x,P.y));updHUD();$('#hud').classList.add('on');$('#goal').classList.add('on');
  if(!S.intro){S.intro=true;save();
   if(LEVEL==='pre')say(preIntro());else if(DEPTH())say(realmIntro());else say([flick('Hi! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
    flick('The Muddle smashed the Great Table of Elements, and its monsters are loose all over the Vale. Let’s go fight them!'),
@@ -162,7 +168,7 @@ function levelScreen(L){
  $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase this level’s save and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
  $('#bback').onclick=pickScreen;
 }
-function toTitle(){AU.hush();started=false;path=[];pending=null;held=[];$('#hud').classList.remove('on');$('#goal').classList.remove('on');$('#dlg').hidden=true;$('#title').hidden=false;pickScreen()}
+function toTitle(){AU.hush();closeTools();started=false;path=[];pending=null;held=[];$('#hud').classList.remove('on');$('#goal').classList.remove('on');$('#dlg').hidden=true;$('#title').hidden=false;pickScreen()}
 function start(hot){
  const hs=hot&&hot.S&&hot.S.v===1?hot.S:null;
  resize();requestAnimationFrame(loop);

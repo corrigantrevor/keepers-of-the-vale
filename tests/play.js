@@ -7,8 +7,8 @@ const vis=s=>!$(s).hidden;
 function tick(n=1){for(let i=0;i<n;i++){R('update(1/60);NOW+=1/60;render()')}}
 let dlgCount=0;
 function dlgAll(prefer){let k=0;while(vis('#dlg')&&k++<60){const bs=$$('#dch button');let b=bs[0];if(prefer){const f=bs.find(x=>x.textContent.includes(prefer));if(f)b=f}dlgCount++;click(b)}}
-function walkToEnt(e){R(`tapTile(${e.x},${e.y})`);let k=0;while(!vis('#modal')&&k++<4000){if(vis('#dlg')){if(/^(Element shard|Sparkle)/.test($('#dtext').textContent)){console.log('  (picked up a shard on the way)',R('[P.x,P.y]'),R('path.length'));dlgAll();continue}break}tick()}assert(k<4000,'never reached '+JSON.stringify(e))}
-function walkToTile(x,y){R(`tapTile(${x},${y})`);let k=0;while(R(`P.x!==${x}||P.y!==${y}||P.moving`)&&k++<5000){tick();if(vis('#dlg'))dlgAll()}assert(k<5000,'never reached tile '+x+','+y)}
+function walkToEnt(e){R(`tapTile(${e.x},${e.y})`);let k=0;while(!vis("#modal")&&k++<4000){R("mobGrace=9");if(vis('#dlg')){if(/^(Element shard|Sparkle)/.test($('#dtext').textContent)){console.log('  (picked up a shard on the way)',R('[P.x,P.y]'),R('path.length'));dlgAll();continue}break}tick()}assert(k<4000,'never reached '+JSON.stringify(e))}
+function walkToTile(x,y){R(`tapTile(${x},${y})`);let k=0;while(R(`P.x!==${x}||P.y!==${y}||P.moving`)&&k++<5000){R("mobGrace=9");tick();if(vis('#dlg'))dlgAll()}if(k>=5000)console.log("  stuck at",R("[P.x,P.y]"),"modal",vis("#modal"),"cb",R("!!cbState()"),"tools",vis("#tools"),"dlg",vis("#dlg"),"path",R("path.length"));assert(k<5000,"never reached tile "+x+","+y)}
 const QA={};const tmp=win.document.createElement('div');
 const mkQA=()=>{for(const [t,arr] of Object.entries(R('QB')))for(const q of arr){tmp.innerHTML=q.q;QA[tmp.textContent]=q.a}};mkQA();
 const PICK=`(()=>{const C=cbState();if(!C)return null;const f=C.foes[C.tgt];let best=null,bv=-1;for(const m of myMoves()){if(m.cost>C.energy||m.id==='shield')continue;const [mu]=effect(m,f.tags);const v=(mu<0?-1:m.base*mu)*(m.aoe?C.foes.filter(x=>x.hp>0).length:1)-m.cost*.1;if(v>bv){bv=v;best=m.id}}return best})()`;

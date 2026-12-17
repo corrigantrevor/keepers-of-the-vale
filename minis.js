@@ -7,8 +7,9 @@ const chg=q=>q===0?'0':(q>0?'+':'−')+Math.abs(q);
 const supc=q=>{const m=Math.abs(q);return (m>1?['','','²','³'][m]:'')+(q>0?'⁺':'⁻')};
 let modalClose=null;
 function openModal(title,small,body,col,onClose){
- $('#sheet').innerHTML=`<div class="mh" style="--k:${col||'#13a090'}"><div><small>${small}</small><h2>${title}</h2></div><button class="x" id="mx">${onClose===false?'':'Leave'}</button></div><div class="mb" id="mb">${body}</div>`;
+ $('#sheet').innerHTML=`<div class="mh" style="--k:${col||'#13a090'}"><div><small>${small}</small><h2>${title}</h2></div><button class="x tl" id="mtl" aria-label="Open the toolkit"${hasTools()?'':' hidden'}>${LEVEL==='pre'?'🧰':'Tools'}</button><button class="x" id="mx">${onClose===false?'':'Leave'}</button></div><div class="mb" id="mb">${body}</div>`;
  $('#modal').hidden=false;held=[];$('#sheet').scrollTop=0;
+ $('#mtl').onclick=ev=>{ev.stopPropagation();openTools()};
  modalClose=onClose||null;const x=$('#mx');if(onClose===false)x.hidden=true;else x.onclick=()=>{closeModal();modalClose&&modalClose()};
 }
 function closeModal(){AU.hush();$('#modal').hidden=true;$('#sheet').innerHTML='';stopAnim();updHUD()}

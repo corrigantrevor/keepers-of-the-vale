@@ -240,17 +240,18 @@ const AU=(()=>{
  function first(t,max){const s=((String(t).replace(/<[^>]*>/g,' ').trim().match(/^(?:[^.!?]|[.!?]+(?!["”’)]*(?:\s|$)))+[.!?]*["”’)]*/)||[''])[0]).trim();if(!s||!/[a-z0-9]/i.test(s))return '';if(nwords(clean(s))<=max)return s;
   const c=s.split(':')[0].trim();return c!==s&&/[a-z]/i.test(c)&&nwords(clean(c))<=6?c+'.':''}
  let cueAt=-1e9;   // a feedback cue said in the same tap as a new screen finishes first, then the new screen's words follow
- function cue(who,text,max){cueAt=performance.now();if(isPre())return speak(who,text,'replace');const s=first(text,max||10);if(s)speak(who,s,'replace');else hush()}
+ const toolsUp=()=>{const t=document.getElementById('tools');return !!(t&&!t.hidden)};
+ function cue(who,text,max){if(toolsUp())return;cueAt=performance.now();if(isPre())return speak(who,text,'replace');const s=first(text,max||10);if(s)speak(who,s,'replace');else hush()}
  const tkMode=()=>performance.now()-cueAt<400?'next':'replace';
  function scan(){
-  const sh=document.getElementById('sheet');if(!sh||document.getElementById('modal').hidden)return;
+  const sh=document.getElementById('sheet');if(!sh||document.getElementById('modal').hidden)return;const mute=toolsUp(),say=mute?()=>{}:speak,quiet=mute?()=>{}:hush;
   const tk=sh.querySelector('#tk');
   if(tk&&last.get(tk)!==tk.textContent){last.set(tk,tk.textContent);const sm=tk.querySelector('small');const main=tk.textContent.slice(0,tk.textContent.length-(sm?sm.textContent.length:0));
-   const s=isPre()?main+(sm?'. '+sm.textContent:''):first(main,12);if(s)speak(modalWho,s,tkMode());else if(tkMode()==='replace')hush()}
+   const s=isPre()?main+(sm?'. '+sm.textContent:''):first(main,12);if(s)say(modalWho,s,tkMode());else if(tkMode()==='replace')quiet()}
   sh.querySelectorAll('.q').forEach(q=>{if(last.get(q))return;last.set(q,1);
    if(isPre()){const opts=[...q.parentNode.querySelectorAll('.opt')].map(o=>o.textContent);
-    speak('quiz',[q.textContent,...(opts.length>1?['Is it:',...opts.slice(0,-1).map(o=>({opt:o})),'Or:',{opt:opts[opts.length-1]}]:[])],'replace');return}
-   speak('quiz',nwords(clean(q.textContent))<=14?q.textContent:'Pick the answer.','replace')});
+    say('quiz',[q.textContent,...(opts.length>1?['Is it:',...opts.slice(0,-1).map(o=>({opt:o})),'Or:',{opt:opts[opts.length-1]}]:[])],'replace');return}
+   say('quiz',nwords(clean(q.textContent))<=14?q.textContent:'Pick the answer.','replace')});
   sh.querySelectorAll('.why').forEach(w=>{if(last.get(w))return;last.set(w,1);cue('quiz',w.textContent,8)});
  }
  try{document.getElementById('modal').addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('button,.opt,[data-m],[data-z]'))hush()},true)}catch(e){}

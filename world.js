@@ -44,7 +44,7 @@ function genWorld(){
  // village houses (2x2)
  const [vx,vy]=ZORG.village;
  [[2,2,'#c94f3d'],[12,2,'#2f7f9e'],[2,9,'#4f8a3c'],[12,9,'#8a5bb8'],[7,1,'#d98a2b']].forEach(([a,b,col])=>{
-  const X=vx+a,Y=vy+b;houses.push({x:X,y:Y,col});for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)setT(X+dx,Y+dy,TH)});
+  const X=vx+a,Y=vy+b;houses.push({x:X,y:Y,col,tool:col==='#d98a2b'});for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)setT(X+dx,Y+dy,TH)});
  // openings
  for(const L of LINKS){setT(...L.a,TP);setT(...L.b,TP)}
  // carve paths
@@ -77,6 +77,8 @@ function genWorld(){
   place(z,TOFF,{type:'npc',role:'teacher',zone:z,id:d.t.id,name:d.t.name});
   place(z,FOFF,{type:'npc',role:'folk',zone:z,id:d.f.id,name:d.f.name});
  }
+ // the Tinker's Workshop (orange house): tapping any of its four tiles opens it
+ houses.filter(h=>h.tool).forEach(h=>{for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)ents.push({type:'tools',zone:'village',x:h.x+dx,y:h.y+dy})});
  // well in village
  place('village',[[-2,-2],[2,-2],[-3,-1]],{type:'well',zone:'village'});
  // signs at each zone's entrance

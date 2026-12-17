@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm');const {JSDOM}=require('jsdom');
 const html=fs.readFileSync('/home/user/chemrpg/shell.html','utf8').replace('/*GAME*/','');
-const code=['data','world','sprites','audio','engine','minis','combat','levels','hs','col','pre','menu'].map(f=>fs.readFileSync(`/home/user/chemrpg/${f}.js`,'utf8')).join('\n');
+const code=['data','world','sprites','audio','engine','minis','combat','levels','hs','col','pre','ptdata','tools','menu'].map(f=>fs.readFileSync(`/home/user/chemrpg/${f}.js`,'utf8')).join('\n');
 const W0=+process.env.VWID||390,H0=+process.env.VHGT||700;
 const dom=new JSDOM(html,{url:'https://x.test/',runScripts:'outside-only',pretendToBeVisual:true});
 const win=dom.window;const errs=[];

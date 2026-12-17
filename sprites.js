@@ -106,6 +106,16 @@ function houseArt(c,x,y,s,col){
  c.fillStyle='#ffe08a';c.fillRect(x+s*.35,y+s*1.15,s*.32,s*.28);c.fillRect(x+w-s*.67,y+s*1.15,s*.32,s*.28);
  c.fillStyle='#7a5230';c.fillRect(x+s*.5,y+s*1.15,s*.03,s*.28);c.fillRect(x+w-s*.52,y+s*1.15,s*.03,s*.28);
 }
+function toolSign(c,x,y,s,still){// the Tinker's Workshop: a hanging board with a flask and a gear, and a bobbing toolbox until the Keeper has visited
+ const w=s*2,bx=x+w*.06,by=y+s*1.02,bw=s*.62,bh=s*.36;
+ c.strokeStyle='#5b3c22';c.lineWidth=Math.max(1,s*.03);c.beginPath();c.moveTo(bx+bw*.2,by-s*.08);c.lineTo(bx+bw*.2,by);c.moveTo(bx+bw*.8,by-s*.08);c.lineTo(bx+bw*.8,by);c.stroke();
+ c.fillStyle='#8a5a2e';rr(c,bx,by,bw,bh,s*.06);c.fillStyle='#b07a42';rr(c,bx+s*.03,by+s*.03,bw-s*.06,bh-s*.06,s*.04);
+ c.fillStyle='#e9f6fb';c.beginPath();c.moveTo(bx+bw*.22,by+bh*.22);c.lineTo(bx+bw*.34,by+bh*.22);c.lineTo(bx+bw*.34,by+bh*.4);c.lineTo(bx+bw*.46,by+bh*.8);c.lineTo(bx+bw*.1,by+bh*.8);c.lineTo(bx+bw*.22,by+bh*.4);c.fill();
+ c.fillStyle='#3fc06a';c.beginPath();c.moveTo(bx+bw*.16,by+bh*.62);c.lineTo(bx+bw*.4,by+bh*.62);c.lineTo(bx+bw*.46,by+bh*.8);c.lineTo(bx+bw*.1,by+bh*.8);c.fill();
+ c.fillStyle='#f4c542';circ(c,bx+bw*.72,by+bh*.5,bh*.27);c.fillStyle='#b07a42';circ(c,bx+bw*.72,by+bh*.5,bh*.1);
+ if(!still&&typeof S!=='undefined'&&S&&!S.tools&&typeof started!=='undefined'&&started){const t=typeof NOW==='number'?NOW:0;const b=Math.sin(t*4)*s*.06;
+  c.font=`${Math.round(s*.5)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;c.textAlign='center';c.textBaseline='alphabetic';c.fillText('🧰',x+w/2,y-s*.02+b)}
+}
 function altarArt(c,x,y,s,t,restored){
  const cx=x+s/2;c.fillStyle='rgba(0,0,0,.22)';elp(c,cx,y+s*.88,s*.5,s*.12);
  c.fillStyle='#cfc4dc';c.fillRect(x-s*.1,y+s*.45,s*1.2,s*.42);c.fillStyle='#f7f2fb';c.fillRect(x-s*.1,y+s*.45,s*.6,s*.42);

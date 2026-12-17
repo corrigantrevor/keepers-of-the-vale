@@ -297,13 +297,45 @@ The player runs a radical chain-growth reactor for polyethylene and a step-growt
 
 The college level covers every unit of the AP course and asks questions at exam depth, so a student who finishes it has met every topic the exam tests. Getting a 5 also takes practice the game does not give: timed multiple-choice sets, full free-response questions written out by hand, and a few complete practice exams.
 
+## The Keeper's Toolkit
+
+Every level has a **Tinker's Workshop**: the orange house at the top of the village, straight north of where you start. The village is Hearthmoor Village in Little Keeper and Grade school, Starforge Citadel in the Starforge Reaches (High school) and Obsidian Keep in the Deep Vale (College). A spinning toolbox floats over the roof until you visit. Walk into the house once and the Tinker gives you the toolkit (and a little XP). From then on a **Tools** button (🧰 in Little Keeper) sits in the top bar, and the same button is in the corner of every forge, challenge, lab and battle. The toolkit opens as a sheet over the question, the question stays exactly where it was, and closing the toolkit (✕, tapping outside it, or Escape) puts you straight back. Battles wait while it is open, and the voice stays quiet behind it.
+
+What is in the toolkit depends on the level:
+
+| Level | Calculator | Element table | Molecule builder |
+| --- | --- | --- | --- |
+| Little Keeper | none | **Pictures**: 14 everyday elements as big pictures (a water drop, a balloon, a pencil, salt, a soda can and more); tap one to hear what it is | **Build**: snap colored balls together (white H, red O, black C, blue N) to make water, oxygen, carbon dioxide, methane and ammonia; the game says the name when you get it |
+| Grade school | Basic: + − × ÷, brackets, squares, square roots | All 118 elements colored by family; tap one for its number, mass, family, group and period | H, C, N, O and Cl on a grid; tap a gap to add a single, double or triple bond; it checks every atom has the right number of bonds, names the molecule and gives its molar mass |
+| Starforge Reaches and Deep Vale | Scientific: powers, ×10ˣ entry, log, ln, √, π, Ans, and keys for Avogadro's number, R (two units), h, c, F, the Boltzmann constant and e | Four views: **Families**, **Electronegativity**, **Atom size** and **Ionization energy**, each shaded light to dark with a legend and a line on the trend; tapping an element also shows its electron configuration | Adds F, Br, S, P and B, expanded octets for S and P, a 🔍 tool that names the shape around any atom (linear, bent, trigonal planar, trigonal pyramidal, tetrahedral and the rest from VSEPR), and isomer names (for example ethanol versus dimethyl ether) |
+
+Learning objectives the toolkit supports:
+
+- Use a periodic table to find an element's atomic number, atomic mass, group, period and family (all levels above Little Keeper).
+- Describe and explain the periodic trends in electronegativity, atomic radius and first ionization energy, and spot the exceptions (for example nitrogen versus oxygen) (Starforge Reaches, Deep Vale).
+- Build a molecule from atoms that each make their usual number of bonds, write its formula and work out its molar mass (Grade school and up).
+- Predict molecular shape from bonding and lone pairs with VSEPR, and tell isomers apart (Starforge Reaches, Deep Vale).
+- Do the arithmetic of chemistry with scientific notation, logarithms (pH) and the constants used in mole, gas law and energy problems (Starforge Reaches, Deep Vale).
+- Match everyday things to the elements in them, and see that water, air and carbon dioxide are made of smaller parts put together (Little Keeper).
+
+### Where the element numbers come from
+
+The table's data is in `ptdata.js`, written by `tools/ptdata.py` from version 1.4.0 of the [mendeleev](https://github.com/lmmentel/mendeleev) Python package, which compiles these sources:
+
+- **Atomic weights**: IUPAC Commission on Isotopic Abundances and Atomic Weights (CIAAW), J. Meija et al., "Atomic weights of the elements 2013", *Pure Appl. Chem.* 88, 265 (2016). For elements with no stable isotopes, the number in brackets is the mass number of the longest-lived isotope.
+- **Electronegativity**: the Pauling scale, from W. M. Haynes (ed.), *CRC Handbook of Chemistry and Physics*, 95th ed., CRC Press (2014). Elements that source gives no Pauling value (helium, neon, argon, krypton, radon, a few lanthanides and most elements past uranium) are left blank.
+- **Atom size**: single-bond covalent radii in picometres, from B. Cordero et al., "Covalent radii revisited", *Dalton Trans.* 2832 (2008). For carbon and for manganese, iron and cobalt, whose radii Cordero lists by bonding type or spin state, the value shown is the average of the listed values.
+- **First ionization energy**: the NIST Atomic Spectra Database (A. Kramida, Yu. Ralchenko, J. Reader and the NIST ASD Team), converted from electronvolts to kJ/mol (1 eV = 96.485 kJ/mol). Values from rutherfordium (104) on are calculated, not measured, and the game says so; the heaviest elements have none.
+- **Electron configurations** and families are from the same package. Lutetium and lawrencium are shaded with the lanthanides and actinides because they sit in those rows of the game's table.
+
 ## How to play
 
 1. Open the page, pick a level, and tap **Start a new quest** (in Little Keeper, the big green arrow). Turn the sound on: music plays in every land and the characters talk.
 2. Follow the yellow arrow. Talk to the teacher in each land to hear the lesson, then take on the challenge to earn the land's Keystone.
 3. Fight. Monsters roam every land; bump into one to start a battle. The Murkling at each land's gate guards the road and asks riddles about the land during the fight: a right answer stuns it and refills spark, a wrong one costs a heart. In Little Keeper there are no monsters, and its picture riddles cost nothing. Fizz Tonics from chests restore hearts, and you can run from a roaming monster.
 4. Collect all seven Keystones, then face the Muddle in the Heart of the Vale.
-5. The Satchel (top bar) holds quests, the element shards you have found, the teachers' notes, and options for music, voices and sound effects.
+5. Visit the orange Tinker's Workshop in the village for the Keeper's Toolkit (see above), then tap **Tools** any time, even in the middle of a question or a battle.
+6. The Satchel (top bar) holds quests, the element shards you have found, the teachers' notes, and options for music, voices and sound effects.
 
 Progress saves on the device, separately for each level, and the title screen shows which world each save is in. **Start over** and **Change level** are in Satchel > Options, and starting a new quest from the title screen also starts over.
 
@@ -374,9 +406,11 @@ python3 build.py        # writes public/index.html (and game.js for the tests) f
 | `hs.js` | High school lessons, labs and question banks |
 | `col.js` | College lessons, labs and question banks |
 | `pre.js` | Little Keeper: the picture games, picture riddles and spoken dialogs |
+| `ptdata.js` | The table of all 118 elements used by the toolkit (written by `tools/ptdata.py`) |
+| `tools.js` | The Keeper's Toolkit: calculator, element tables, molecule builder, and Little Keeper's picture tools |
 | `menu.js` | Satchel, title screen, input and the ending |
 | `public/` | The website itself: `index.html`, and `voice/` with the recorded clips packed per land plus `index.json` |
-| `tools/` | `gen.py` records the spoken lines; `lexicon.py` fixes how names and science words are said; `share-card/` draws the share pictures |
+| `tools/` | `gen.py` records the spoken lines; `lexicon.py` fixes how names and science words are said; `ptdata.py` writes the element table; `share-card/` draws the share pictures |
 | `share/` | The share pictures for posts (not served by the site) |
 | `tests/` | Headless playthrough tests (Node and jsdom) |
 

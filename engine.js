@@ -43,7 +43,7 @@ function bfs(sx,sy,goals){
  const prev=new Int32Array(W*H).fill(-2);prev[sy*W+sx]=-1;const q=[sy*W+sx];let qi=0;
  while(qi<q.length){const c=q[qi++];const cx=c%W,cy=(c-cx)/W;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(prev[n]!==-2||solid(nx,ny))continue;prev[n]=c;if(gs.has(n)){const out=[];let k=n;while(k!==sy*W+sx){out.unshift([k%W,(k-k%W)/W]);k=prev[k]}return out}q.push(n)}}
  return null}
-const busy=()=>!$('#dlg').hidden||!$('#modal').hidden||!$('#title').hidden;
+const busy=()=>!$('#dlg').hidden||!$('#modal').hidden||!$('#title').hidden||!$('#tools').hidden;
 const near=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)===1;
 const faceTo=(e)=>{P.dir=e.x>P.x?'right':e.x<P.x?'left':e.y>P.y?'down':'up'};
 function tapTile(tx,ty){
@@ -98,7 +98,7 @@ function render(){
  if(tapMark&&NOW-tapMark.t<.6){const a=1-(NOW-tapMark.t)/.6;ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(tapMark.x*T-cx+T/2,tapMark.y*T-cy+T*.8,T*.3*(1.4-a*.4),T*.12*(1.4-a*.4),0,0,7);ctx.stroke()}
  // drawables
  const list=[];
- for(const hs of houses)list.push([hs.y+1.9,()=>houseArt(ctx,hs.x*T-cx,hs.y*T-cy,T,hs.col)]);
+ for(const hs of houses)list.push([hs.y+1.9,()=>{houseArt(ctx,hs.x*T-cx,hs.y*T-cy,T,hs.col);if(hs.tool)toolSign(ctx,hs.x*T-cx,hs.y*T-cy,T)}]);
  for(const e of ents){if(e.x<x0-2||e.x>x1+2||e.y<y0-2||e.y>y1+2)continue;if(!entActive(e))continue;list.push([e.y+.5,()=>drawEnt(e,e.x*T-cx,e.y*T-cy)])}
  if(started){
   const fx=(F.fx+(F.x-F.fx)*F.t),fy=(F.fy+(F.y-F.fy)*F.t);
@@ -172,6 +172,7 @@ function drawPortrait(who){
  if(who==='sign'){signArt(c,10,10,132);return}
  if(who==='chest'){chestArt(c,10,6,132,true);return}
  if(who==='well'){wellArt(c,14,24,120);return}
+ if(who==='house'){houseArt(c,8,14,68,'#d98a2b');toolSign(c,8,14,68,true);return}
  if(who&&who.startsWith('shard:')){const [, el,col]=who.split(':');shardArt(c,10,10,132,0,col,el);return}
  if(LK[who]){c.save();person(c,76,190,s*1.25,LK[who],'down',0,false);c.restore()}
 }
@@ -199,6 +200,7 @@ const flick=(text,choices)=>who('flick','Flick',text,choices);
 function interact(e){
  if(e.type==='npc')return e.role==='teacher'?teacherTalk(e.zone):folkTalk(e);
  if(e.type==='sign')return say([who('sign','Signpost',ZD[e.zone].sign)]);
+ if(e.type==='tools')return toolHouse();
  if(e.type==='well'){S.hearts=maxH();save();return say([who('well','Village well','You drink the cool, clear water. Your hearts are full again!')])}
  if(e.type==='chest')return openChest(e);
  if(e.type==='gate')return gateTalk(e);
