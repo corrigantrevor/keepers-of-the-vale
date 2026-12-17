@@ -352,6 +352,12 @@ Cloudflare Pages settings, if you ever use Pages instead:
 
 Every push to `main` redeploys the site within a minute or two. The repo stays private, but the website can be opened by anyone who has the link.
 
+### Sharing the link
+
+`index.html` carries Open Graph and X (Twitter) tags, so a pasted link shows a preview card with `public/share.png` (1200 x 630). The same picture and a 1080 x 1080 square for posting as an image are in `share/`. Social sites keep a copy of a preview for days, so after changing the picture, ask them to read the page again (Facebook's Sharing Debugger or LinkedIn's Post Inspector). If the web address ever changes, update the `og:url` and image addresses in `shell.html` and rebuild.
+
+The pictures are drawn by `tools/share-card/`: it opens the game in a headless browser, hides the menus, and draws the keeper, Flick and the monsters with the game's own sprite code over the live village.
+
 ## Building from source
 
 The game is one HTML file built from plain JavaScript parts. No libraries are needed to run it.
@@ -375,7 +381,8 @@ python3 build.py        # writes public/index.html (and game.js for the tests) f
 | `pre.js` | Little Keeper: the picture games, picture riddles and spoken dialogs |
 | `menu.js` | Satchel, title screen, input and the ending |
 | `public/` | The website itself: `index.html`, and `voice/` with the recorded clips packed per land plus `index.json` |
-| `tools/` | `gen.py` records the spoken lines; `lexicon.py` fixes how names and science words are said |
+| `tools/` | `gen.py` records the spoken lines; `lexicon.py` fixes how names and science words are said; `share-card/` draws the share pictures |
+| `share/` | The share pictures for posts (not served by the site) |
 | `tests/` | Headless playthrough tests (Node and jsdom) |
 
 To re-record the voices after changing any text, run the line collection tests in `tests/`, then `tools/gen.py` (see the notes at the top of each file).

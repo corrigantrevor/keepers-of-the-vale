@@ -1,0 +1,12 @@
+#hud,#title,#goal,#dlg,#toast,#banner,#modal{display:none!important}
+#pv{position:fixed;inset:0;z-index:50;pointer-events:none;font-family:Nunito,sans-serif;color:#fff}
+#pv .shade{position:absolute;inset:0}
+#pv canvas{position:absolute;inset:0}
+#pv .tx{position:absolute}
+#pv h1{margin:0;font:900 76px/0.98 "Cinzel Decorative",Georgia,serif;color:#ffe6a3;text-shadow:0 5px 0 #0a2a2b,0 0 34px rgba(0,0,0,.55)}
+#pv .tag{font-weight:900;font-size:30px;line-height:1.2;margin-top:16px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#pv .sub{font-weight:700;font-size:21px;line-height:1.35;margin-top:10px;color:#d8efe9;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#pv .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#pv .chip{background:#fffbf2;color:#1d2827;border-radius:999px;padding:7px 13px;font-weight:900;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#pv .chip.hot{background:#f2603c;color:#fff;box-shadow:0 3px 0 #b8432a}
+#pv .foot{position:absolute;font-weight:800;font-size:19px;color:#ffe8a8;text-shadow:0 2px 8px rgba(0,0,0,.7)}
