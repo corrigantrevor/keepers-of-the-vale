@@ -3,7 +3,7 @@ const pv=document.createElement('div');pv.id='pv';
 pv.innerHTML=`<div class="shade"></div><canvas></canvas><div class="tx"><h1>Keepers<br>of the Vale</h1>
 <div class="tag">A fantasy adventure where real chemistry is your magic.</div>
 <div class="sub">Explore seven lands, battle goo monsters with chemistry moves, and win back the Keystones.</div>
-<div class="chips"><span class="chip">Little Keeper (ages 4 to 6)</span><span class="chip">Grade school</span><span class="chip">High school</span><span class="chip">College</span></div></div>
+<div class="chips"><span class="chip hot">Ages 4 and up</span><span class="chip">Grade school to college chemistry</span><span class="chip">Battles and puzzles</span></div></div>
 <div class="foot">Free to play in your browser, on a phone or a computer</div>`;
 document.body.appendChild(pv);
 const shade=pv.querySelector('.shade'),tx=pv.querySelector('.tx'),foot=pv.querySelector('.foot'),cv=pv.querySelector('canvas');
