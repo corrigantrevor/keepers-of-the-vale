@@ -16,12 +16,12 @@ function dlgAll(){let k=0;while(vis('#dlg')&&k++<60){const bs=$$('#dch button');
  ok(R('S.tools===true'),'toolkit saved');ok(vis('#tools'),'toolkit opens from the dialogue');ok(vis('#tbtn'),'Tools button now in the top bar');
  ok(R('busy()'),'map is paused while the toolkit is open');
  const tabs=$$('#tlh [data-tt]').map(b=>b.dataset.tt);console.log('  tabs:',tabs.join(','));
- if(PRE){ok(tabs.join()==='pics,balls','Little Keeper gets pictures and ball builder');
+ if(PRE){ok(tabs.join()==='pics,balls,sims','Little Keeper gets pictures and ball builder');
   $$('.pic')[1].click();
   $$('#tlh [data-tt]')[1].click();const B=i=>$$('#tlb [data-b]')[i];B(0).click();B(0).click();B(1).click();ok($('#tray').classList.contains('made'),'two white and one red make water');
   $('#bclr').click();ok(!$('#tray').classList.contains('made'),'start again clears');
  }else{
-  ok(tabs.join()==='calc,table,mol','three tools');
+  ok(tabs.join()==='calc,table,mol,sims','three tools');
   const press=s=>R(`(()=>{${JSON.stringify(s)}.split('|').forEach(v=>TL.press(v))})()`);
   const val=()=>$('#cres').textContent;
   press('clr|2|+|3|×|4|=');ok(val()==='14','2+3×4 = 14 ('+val()+')');

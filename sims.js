@@ -1,0 +1,284 @@
+// ===== Simulators: slide the variables in each land's key equation and watch what happens =====
+// One simulator per land in each level. Grade school ones have one or two sliders; the Starforge Reaches and the
+// Deep Vale add more variables and the numbers behind them. Little Keeper has two picture simulators.
+// They are always optional: open one from the end of a lesson scroll, from the teacher, the toolkit or the topic library.
+
+const SIMFOR={
+ pre:{lake:'pstate',marsh:'pmix'},
+ gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
+ hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'heatcurve',marsh:'phlog',sky:'decay'},
+ col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'polymer'}};
+function simFor(z){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return m[z]||null}
+
+const SUPC='⁰¹²³⁴⁵⁶⁷⁸⁹',SUBC='₀₁₂₃₄₅₆₇₈₉';
+const supN=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>SUPC[d]);
+const subN=n=>String(n).replace(/\d/g,d=>SUBC[d]);
+function sci(x,d){if(x===0)return '0';if(!isFinite(x))return '∞';const e=Math.floor(Math.log10(Math.abs(x)));if(e>=-2&&e<=4)return +x.toPrecision(d||3)+'';
+ let m=x/Math.pow(10,e);if(Math.abs(+m.toFixed((d||3)-1))>=10){m/=10;return `${m.toFixed((d||3)-1)}×10${supN(e+1)}`}return `${m.toFixed((d||3)-1)}×10${supN(e)}`}
+const s_fx=(x,d)=>(+x).toFixed(d);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(lerp(v,B[i],t)).toString(16).padStart(2,'0')).join('')}
+function s_ramp(stops,x){if(x<=stops[0][0])return stops[0][1];for(let i=1;i<stops.length;i++)if(x<=stops[i][0]){const [a,ca]=stops[i-1],[b,cb]=stops[i];return mixHex(ca,cb,(x-a)/(b-a))}return stops[stops.length-1][1]}
+const CH='#f3f0e4',CH2='rgba(243,240,228,.55)',YEL='#ffd24a',BLU='#7fd3ff',RED='#ff7a6b',GRN='#8be38b';
+function ctext(c,s,x,y,o){o=o||{};c.fillStyle=o.col||CH;c.font=`${o.w||700} ${o.sz||12}px Nunito,system-ui,sans-serif`;c.textAlign=o.al||'left';c.textBaseline=o.bl||'alphabetic';c.fillText(s,x,y)}
+function dot(c,x,y,r,f,s){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=f;c.fill();if(s){c.strokeStyle=s;c.lineWidth=1;c.stroke()}}
+// A small line chart in a box: fn(x) over [x0,x1], marker at mx.
+function chart(c,X,Y,w,h,o){c.save();c.strokeStyle=CH2;c.lineWidth=1;c.strokeRect(X,Y,w,h);
+ const sx=x=>X+(x-o.x0)/(o.x1-o.x0)*w,sy=y=>Y+h-(y-o.y0)/(o.y1-o.y0)*h;
+ if(o.zero&&o.y0<0&&o.y1>0){c.setLineDash([3,3]);c.beginPath();c.moveTo(X,sy(0));c.lineTo(X+w,sy(0));c.stroke();c.setLineDash([])}
+ (o.vl||[]).forEach(([x,col])=>{if(x<o.x0||x>o.x1)return;c.strokeStyle=col;c.setLineDash([2,3]);c.beginPath();c.moveTo(sx(x),Y);c.lineTo(sx(x),Y+h);c.stroke();c.setLineDash([])});
+ c.beginPath();c.strokeStyle=o.col||BLU;c.lineWidth=2;let first=true;const n=o.n||120;
+ for(let i=0;i<=n;i++){const x=o.x0+(o.x1-o.x0)*i/n,y=o.fn(x);if(!isFinite(y)){first=true;continue}const py=clamp(sy(y),Y-2,Y+h+2);if(first){c.moveTo(sx(x),py);first=false}else c.lineTo(sx(x),py)}c.stroke();
+ if(o.mx!=null){const y=o.fn(o.mx);if(isFinite(y))dot(c,sx(o.mx),clamp(sy(y),Y,Y+h),4.5,YEL,'#3a2a00')}
+ if(o.xl)ctext(c,o.xl,X+w/2,Y+h+13,{al:'center',sz:10,col:CH2});if(o.yl)ctext(c,o.yl,X+3,Y+11,{sz:10,col:CH2});
+ c.restore()}
+
+// ---------- particles that sit in a lattice, slide as a liquid or fly as a gas ----------
+// phase: 0 solid, 1 liquid, 2 gas. frac: how far a melt or boil has got (the top particles change first). tn: 0 to 1, how hot.
+function partsInit(st,N){if(st.P&&st.P.length===N)return;st.P=[...Array(N)].map((_,i)=>({i,x:0,y:0,vx:0,vy:0,init:false}))}
+function partsDraw(c,X,Y,w,h,st,dt,from,frac,tn,col){const N=st.P.length,cols=6,rows=Math.ceil(N/cols);const s=Math.min(w/9,h/(rows+2.2));
+ const lx=X+w/2-(cols-1)*s/2,by=Y+h-s*.75;st.t=(st.t||0)+dt;
+ c.strokeStyle=CH2;c.lineWidth=1.5;c.strokeRect(X+1,Y+1,w-2,h-2);
+ for(const p of st.P){const r=Math.floor(p.i/cols),k=p.i%cols;const sx=lx+k*s,sy=by-(rows-1-r)*s;
+  // the top rows change first in a melt or boil
+  const order=p.i/N;let ph=from;if(frac>0&&order<frac)ph=from+1;
+  if(!p.init){p.x=sx;p.y=sy;p.init=true;const a=Math.random()*6.28;p.vx=Math.cos(a);p.vy=Math.sin(a)}
+  if(ph===0){const amp=s*(.05+.12*tn);p.x=lerp(p.x,sx+Math.sin(st.t*9+p.i*1.7)*amp,Math.min(1,dt*8));p.y=lerp(p.y,sy+Math.cos(st.t*11+p.i*2.3)*amp,Math.min(1,dt*8))}
+  else{const sp=(ph===1?s*(1.2+2.2*tn):s*(5+9*tn));p.vx+=(Math.random()-.5)*dt*4;p.vy+=(Math.random()-.5)*dt*4;const m=Math.hypot(p.vx,p.vy)||1;p.vx/=m;p.vy/=m;
+   p.x+=p.vx*sp*dt;p.y+=p.vy*sp*dt;
+   const top=ph===1?by-(rows-1)*s-s*.9:Y+s*.4;const x0=ph===1?lx-s*1.1:X+s*.4,x1=ph===1?lx+(cols-1)*s+s*1.1:X+w-s*.4;
+   if(p.x<x0){p.x=x0;p.vx=Math.abs(p.vx)}if(p.x>x1){p.x=x1;p.vx=-Math.abs(p.vx)}if(p.y<top){p.y=top;p.vy=Math.abs(p.vy)}if(p.y>by){p.y=by;p.vy=-Math.abs(p.vy)}}
+  dot(c,p.x,p.y,s*.36,col||BLU,'#0b3550')}}
+
+// ---------- 3D shapes for VSEPR ----------
+const DIRS={2:[[1,0,0],[-1,0,0]],3:[[1,0,0],[-.5,0,.866],[-.5,0,-.866]],4:[[0,1,0],[.943,-.333,0],[-.471,-.333,.816],[-.471,-.333,-.816]],
+ 5:[[1,0,0],[-.5,0,.866],[-.5,0,-.866],[0,1,0],[0,-1,0]],6:[[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]};
+// Which domains hold lone pairs: equatorial first for 5; opposite each other first for 6.
+const LPAT={5:[0,1,2],6:[0,1,2]};
+const VS={'2,0':['linear','linear','180°','sp','CO₂'],'3,0':['trigonal planar','trigonal planar','120°','sp²','BF₃'],'2,1':['trigonal planar','bent','just under 120°','sp²','SO₂'],
+ '4,0':['tetrahedral','tetrahedral','109.5°','sp³','CH₄'],'3,1':['tetrahedral','trigonal pyramidal','about 107°','sp³','NH₃'],'2,2':['tetrahedral','bent','about 104.5°','sp³','H₂O'],
+ '5,0':['trigonal bipyramidal','trigonal bipyramidal','90° and 120°','sp³d','PCl₅'],'4,1':['trigonal bipyramidal','seesaw','under 90° and 120°','sp³d','SF₄'],'3,2':['trigonal bipyramidal','T-shaped','under 90°','sp³d','ClF₃'],'2,3':['trigonal bipyramidal','linear','180°','sp³d','XeF₂'],
+ '6,0':['octahedral','octahedral','90°','sp³d²','SF₆'],'5,1':['octahedral','square pyramidal','under 90°','sp³d²','BrF₅'],'4,2':['octahedral','square planar','90°','sp³d²','XeF₄'],'3,3':['octahedral','T-shaped','under 90°','sp³d²','(rare)'],'2,4':['octahedral','linear','180°','sp³d²','(rare)']};
+const NONPOLAR=['2,0','3,0','4,0','5,0','6,0','2,3','4,2','2,4'];
+
+// ---------- the simulators ----------
+const s_ISO={1:[1,2],2:[3,4],3:[6,7],4:[9],5:[10,11],6:[12,13],7:[14,15],8:[16,17,18],9:[19],10:[20,21,22],11:[23],12:[24,25,26],13:[27],14:[28,29,30],15:[31],16:[32,33,34,36],17:[35,37],18:[36,38,40],19:[39,41],20:[40,42,43,44,46,48]};
+const shellsOf=e=>{const out=[];for(const cap of [2,8,8,2]){if(e<=0)break;out.push(Math.min(cap,e));e-=cap}return out};
+const chgStr=q=>q===0?'':q>0?(q>1?supN(q):'')+'⁺':(q<-1?supN(-q):'')+'⁻';
+const ION_M=[['Na',1,'sodium'],['K',1,'potassium'],['Mg',2,'magnesium'],['Ca',2,'calcium'],['Al',3,'aluminum']],ION_N=[['F',-1,'fluoride'],['Cl',-1,'chloride'],['O',-2,'oxide'],['S',-2,'sulfide'],['N',-3,'nitride']];
+const s_gcd=(a,b)=>b?s_gcd(b,a%b):a;
+const RXN={h2o:{l:[['H₂',{H:2}],['O₂',{O:2}]],r:[['H₂O',{H:2,O:1}]],ans:[2,1,2]},ch4:{l:[['CH₄',{C:1,H:4}],['O₂',{O:2}]],r:[['CO₂',{C:1,O:2}],['H₂O',{H:2,O:1}]],ans:[1,2,1,2]},
+ nh3:{l:[['N₂',{N:2}],['H₂',{H:2}]],r:[['NH₃',{N:1,H:3}]],ans:[1,3,2]},nacl:{l:[['Na',{Na:1}],['Cl₂',{Cl:2}]],r:[['NaCl',{Na:1,Cl:1}]],ans:[2,1,2]}};
+const ACOL={H:'#f4f4f4',O:'#e85a4f',C:'#3a3a3a',N:'#4a7bd8',Na:'#b39ddb',Cl:'#6fd36f'};
+const PHX=[[1.5,'stomach acid'],[2,'lemon juice'],[2.5,'vinegar'],[3.5,'orange juice'],[5,'coffee'],[6.5,'milk'],[7,'pure water'],[7.4,'blood'],[8.3,'baking soda water'],[10,'soapy water'],[11.5,'household ammonia'],[12.5,'bleach'],[14,'drain cleaner']];
+const CABB=[[0,'#c8102e'],[2,'#d8213b'],[4,'#d0457b'],[6,'#9c4fa0'],[7,'#6b5fb5'],[8,'#3f7fd0'],[10,'#2fa89a'],[12,'#4cbb3c'],[14,'#e7d43a']];
+const UNIV=[[0,'#c8102e'],[3,'#f0642a'],[5,'#f2c230'],[7,'#3fae49'],[9,'#2a7fc1'],[11,'#3b3da8'],[14,'#6a2b8f']];
+const s_MOLS=[['water','H₂O',18.02],['carbon dioxide','CO₂',44.01],['table salt','NaCl',58.44],['gold','Au',196.97],['table sugar','C₁₂H₂₂O₁₁',342.30]];
+function wlRGB(l){let r=0,g=0,b=0;if(l>=380&&l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else if(l<=750){r=1}
+ const f=l<420?.3+.7*(l-380)/40:l>700?.3+.7*(750-l)/50:1;const h=v=>Math.round(255*Math.pow(v*f,.8)).toString(16).padStart(2,'0');return l<380||l>750?null:'#'+h(r)+h(g)+h(b)}
+const HLINES=[[656.3,'3 → 2'],[486.1,'4 → 2'],[434.0,'5 → 2'],[410.2,'6 → 2']];
+const ISOT={c14:['Carbon-14',5730,'years','¹⁴₆C → ¹⁴₇N + ⁰₋₁e','beta'],i131:['Iodine-131',8.02,'days','¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e','beta (and gamma)'],co60:['Cobalt-60',5.27,'years','⁶⁰₂₇Co → ⁶⁰₂₈Ni + ⁰₋₁e','beta (and gamma)'],u238:['Uranium-238',4.47e9,'years','²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He','alpha']};
+function slater(Z){const sh=shellsOf(Z).slice(0,3);if(Z>18)return null;const n=sh.length,same=sh[n-1]-1,inner=n>=2?sh[n-2]:0,deep=n>=3?sh[0]:0;
+ return Z-(same*(n===1?.30:.35)+inner*(n===1?0:.85)+deep*1)}
+const s_PTZ=Z=>(typeof PT!=='undefined'?PT[Z-1]:null);
+const GIBBS={ice:['Ice melting',6.01,22.0,300],lime:['Limestone breaking down',178.3,160.6,1200],nh3:['Making ammonia',-92.2,-198.7,298]};
+const ACIDS={acetic:['acetic acid',4.74],formic:['formic acid',3.75],benzoic:['benzoic acid',4.20],ammonium:['ammonium ion',9.25]};
+function titrPH(pKa,Vb){const Ca=.1,Va=25,Cb=.1,Ka=Math.pow(10,-pKa),Kw=1e-14,Vt=Va+Vb,Ct=Ca*Va/Vt,Na=Cb*Vb/Vt;
+ let lo=-15,hi=1;for(let i=0;i<80;i++){const m=(lo+hi)/2,h=Math.pow(10,m);const f=h+Na-Ka*Ct/(Ka+h)-Kw/h;if(f>0)hi=m;else lo=m}return -(lo+hi)/2}
+const s_POLY={nylon:['nylon-6,6',113.16],pet:['PET (polyester)',96.09]};
+
+const SIMS={
+ // ===== Little Keeper =====
+ pstate:{title:'Ice, water, steam',who:'tull',pre:true,
+  ctl:[{k:'h',l:'🧊 Cold ←→ Hot 🔥',min:0,max:100,st:1,v:10}],
+  state:V=>V.h<34?0:V.h<67?1:2,
+  say:(V,o)=>{const a=SIMS.pstate.state(V),b=o?SIMS.pstate.state(o):-1;if(a===b)return null;if(a===0)return b>0?'Brrr! It froze into hard ice. Ice is a solid.':'Brrr! It is ice. Ice is a solid.';if(a===1)return b===2?'It cooled down. The steam turned back into water.':'It melted! Now it is water you can pour.';return 'So hot! The water turned into steam.'},
+  draw(c,W,H,V,st,dt){partsInit(st,24);const s=SIMS.pstate.state(V);partsDraw(c,8,8,W*.62,H-16,st,dt,s,0,(V.h%34)/34,'#8fd0ff');
+   ctext(c,['🧊','💧','☁️'][s],W*.83,H*.55,{al:'center',sz:64,bl:'middle'})},
+  out:V=>`<div class="simbig">${['🧊 Ice','💧 Water','☁️ Steam'][SIMS.pstate.state(V)]}</div>`},
+ pmix:{title:'Mix the colors',who:'wren',pre:true,
+  ctl:[{k:'a',l:'',opts:[['red','🔴'],['yellow','🟡'],['blue','🔵'],['white','⚪']],v:'red'},{k:'b',l:'',opts:[['red','🔴'],['yellow','🟡'],['blue','🔵'],['white','⚪']],v:'yellow'}],
+  mix(V){const k=[V.a,V.b].sort().join('+');return {'red+yellow':['orange','#f5902a'],'blue+yellow':['green','#3fae49'],'blue+red':['purple','#8a3fb5'],'red+white':['pink','#f6a3c0'],'blue+white':['light blue','#9fd4ff'],'white+yellow':['light yellow','#fff3a6'],'red+red':['red','#e02b2b'],'yellow+yellow':['yellow','#f5d63a'],'blue+blue':['blue','#2f6fd6'],'white+white':['white','#f8f8f8']}[k]},
+  base:{red:'#e02b2b',yellow:'#f5d63a',blue:'#2f6fd6',white:'#f8f8f8'},
+  say:(V,o)=>{if(o&&o.a===V.a&&o.b===V.b)return null;const m=SIMS.pmix.mix(V);const n={red:'Red',yellow:'Yellow',blue:'Blue',white:'White'};return V.a===V.b?`${n[V.a]} and ${V.b} make ${m[0]}.`:`${n[V.a]} and ${V.b} make ${m[0]}!`},
+  draw(c,W,H,V,st,dt){st.t=(st.t||0)+dt;const sp=SIMS.pmix;const m=sp.mix(V);const pot=(x,col,r)=>{c.fillStyle='#3a3f4a';c.beginPath();c.ellipse(x,H*.62,r,r*.8,0,0,Math.PI*2);c.fill();c.fillStyle=col;c.beginPath();c.ellipse(x,H*.5,r*.85,r*.3,0,0,Math.PI*2);c.fill()};
+   pot(W*.16,sp.base[V.a],W*.1);pot(W*.38,sp.base[V.b],W*.1);ctext(c,'+',W*.27,H*.55,{al:'center',sz:28,bl:'middle'});ctext(c,'=',W*.52,H*.55,{al:'center',sz:28,bl:'middle'});
+   pot(W*.76,m[1],W*.15);for(let i=0;i<5;i++){const y=H*.45-((st.t*30+i*20)%60);dot(c,W*.7+i*W*.03,y,4,m[1])}},
+  out:V=>{const m=SIMS.pmix.mix(V);return `<div class="simbig"><i class="sw" style="background:${m[1]}"></i> ${m[0]}</div>`}},
+
+ // ===== Grade school =====
+ atom:{title:'Atom builder',ctl:[{k:'p',l:'Protons',min:1,max:20,st:1,v:6},{k:'n',l:'Neutrons',min:0,max:26,st:1,v:6},{k:'e',l:'Electrons',min:0,max:20,st:1,v:6}],
+  draw(c,W,H,V,st,dt){st.t=(st.t||0)+dt;const cx=W/2,cy=H/2,tot=V.p+V.n,rn=Math.max(6,Math.sqrt(tot)*3.2);
+   for(let i=0;i<tot;i++){const a=i*2.39996,r=rn*Math.sqrt((i+.5)/tot),isP=Math.floor((i+1)*V.p/tot)>Math.floor(i*V.p/tot);dot(c,cx+r*Math.cos(a),cy+r*Math.sin(a),3.4,isP?'#e85a4f':'#c9c4b8','#222')}
+   shellsOf(V.e).forEach((e,k)=>{const R=rn+14+k*Math.min(18,(H/2-rn-16)/4);c.strokeStyle=CH2;c.setLineDash([3,3]);c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.stroke();c.setLineDash([]);
+    for(let j=0;j<e;j++){const a=j/e*Math.PI*2+st.t*(.9-k*.18);dot(c,cx+R*Math.cos(a),cy+R*Math.sin(a),4,BLU,'#0b3550')}})},
+  out(V){const q=V.p-V.e,s=EL[V.p][0],A=V.p+V.n;const stable=(s_ISO[V.p]||[]).includes(A);
+   return `<b>${EL[V.p][1]}</b>-${A} &nbsp;<span class="mono">${supN(A)}${s}${chgStr(q)}</span><br>Mass number = ${V.p} + ${V.n} = <b>${A}</b><br>Charge = ${V.p} − ${V.e} = <b>${q>0?'+':''}${q}</b> ${q===0?'(a neutral atom)':'(an ion)'}<br>Shells: ${shellsOf(V.e).join(', ')||'none'}<br>${stable?'✓ A real, stable isotope':'This isotope is not stable in nature'}${V.p===19&&A===40?' (potassium-40 is radioactive, but very slow)':''}`}},
+ table:{title:'Find it on the table',ctl:[{k:'z',l:'Atomic number',min:1,max:20,st:1,v:11}],
+  draw(c,W,H,V){const cw=Math.min((W-16)/8,42),ch=Math.min((H-16)/4,40),x0=(W-cw*8)/2,y0=(H-ch*4)/2;
+   for(let z=1;z<=20;z++){const [r,k]=tpos(z),x=x0+k*cw,y=y0+r*ch;const on=z===V.z;c.fillStyle=on?YEL:'rgba(243,240,228,.12)';c.fillRect(x+2,y+2,cw-4,ch-4);
+    ctext(c,EL[z][0],x+cw/2,y+ch/2+5,{al:'center',sz:14,w:900,col:on?'#2a2000':CH});ctext(c,z,x+4,y+12,{sz:8,col:on?'#2a2000':CH2})}},
+  out(V){const [r,k]=tpos(V.z),g=k<2?k+1:k+11,sh=shellsOf(V.z),s=EL[V.z][0];
+   return `<b>${EL[V.z][1]} (${s})</b>, ${FAM[s]||''}<br>Period ${r+1} (row) · Group ${g} (column)<br>Shells: ${sh.join(', ')} → <b>${sh[sh.length-1]}</b> outer electron${sh[sh.length-1]>1?'s':''}`}},
+ state:{title:'Heat up the particles',ctl:[{k:'T',l:'Temperature of water (°C)',min:-30,max:130,st:1,v:-10,f:v=>v+' °C'}],
+  ph(T){return T<0?[0,0]:T===0?[0,.5]:T<100?[1,0]:T===100?[1,.5]:[2,0]},
+  draw(c,W,H,V,st,dt){partsInit(st,24);const [p,f]=SIMS.state.ph(V.T);partsDraw(c,8,8,W-16,H-16,st,dt,p,f,clamp((V.T+30)/160,0,1))},
+  out(V){const [p,f]=SIMS.state.ph(V.T);const n=f?(p===0?'Melting: solid and liquid together':'Boiling: liquid and gas together'):['Solid (ice)','Liquid (water)','Gas (steam)'][p];
+   return `<b>${n}</b><br>${['Particles locked in a pattern, wiggling in place.','Particles close together, sliding past each other.','Particles far apart, flying fast.'][p]}<br>Water melts at 0 °C and boils at 100 °C.`}},
+ ionic:{title:'Balance the charges',ctl:[{k:'m',l:'Metal ion',opts:ION_M.map(([s,q])=>[s,s+chgStr(q)]),v:'Mg'},{k:'x',l:'Nonmetal ion',opts:ION_N.map(([s,q])=>[s,s+chgStr(q)]),v:'Cl'}],
+  calc(V){const M=ION_M.find(a=>a[0]===V.m),X=ION_N.find(a=>a[0]===V.x),l=M[1]*(-X[1])/s_gcd(M[1],-X[1]);return {M,X,nm:l/M[1],nx:l/(-X[1])}},
+  draw(c,W,H,V){const {M,X,nm,nx}=SIMS.ionic.calc(V);const tot=nm+nx,gap=Math.min(70,(W-30)/tot);let x=W/2-(tot-1)*gap/2;
+   for(let i=0;i<tot;i++){const cat=i<nm;const r=cat?16:22;dot(c,x,H/2,r,cat?'#b39ddb':'#6fd36f','#222');ctext(c,(cat?M[0]:X[0])+chgStr(cat?M[1]:X[1]),x,H/2+5,{al:'center',sz:12,w:900,col:'#111'});x+=gap}},
+  out(V){const {M,X,nm,nx}=SIMS.ionic.calc(V);const f=M[0]+(nm>1?subN(nm):'')+X[0]+(nx>1?subN(nx):'');
+   return `Formula: <b>${f}</b>, ${M[2]} ${X[2]}<br>Charges: ${nm} × (+${M[1]}) + ${nx} × (${X[1]}) = <b>0</b> ✓`}},
+ balance:{title:'Balance the equation',ctl:[{k:'r',l:'Reaction',opts:[['h2o','Water'],['ch4','Burning methane'],['nh3','Ammonia'],['nacl','Salt']],v:'h2o'},{k:'a',l:'1st',min:1,max:6,st:1,v:1},{k:'b',l:'2nd',min:1,max:6,st:1,v:1},{k:'c',l:'3rd',min:1,max:6,st:1,v:1},{k:'d',l:'4th',min:1,max:6,st:1,v:1}],
+  hide:V=>RXN[V.r].l.length+RXN[V.r].r.length<4?['d']:[],
+  count(V){const R=RXN[V.r],co=[V.a,V.b,V.c,V.d];const L={},Rt={};R.l.forEach(([,f],i)=>{for(const e in f)L[e]=(L[e]||0)+f[e]*co[i]});R.r.forEach(([,f],j)=>{for(const e in f)Rt[e]=(Rt[e]||0)+f[e]*co[R.l.length+j]});return {L,Rt,co,R}},
+  draw(c,W,H,V){const {L,Rt}=SIMS.balance.count(V);const tl=Object.values(L).reduce((a,b)=>a+b,0),tr=Object.values(Rt).reduce((a,b)=>a+b,0);const tilt=clamp((tr-tl)*.04,-.35,.35);
+   const cx=W/2,cy=H*.38,arm=W*.36;c.strokeStyle=CH;c.lineWidth=3;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx,H-12);c.stroke();c.save();c.translate(cx,cy);c.rotate(tilt);c.beginPath();c.moveTo(-arm,0);c.lineTo(arm,0);c.stroke();
+   [[L,-arm],[Rt,arm]].forEach(([side,x])=>{let i=0;for(const e in side)for(let j=0;j<side[e];j++){const col=i%6,row=Math.floor(i/6);dot(c,x-30+col*12,-10-row*12,5,ACOL[e]||'#ccc','#111');i++}});c.restore();dot(c,cx,cy,5,YEL)},
+  out(V){const {L,Rt,co,R}=SIMS.balance.count(V);const els=[...new Set([...Object.keys(L),...Object.keys(Rt)])];const ok=els.every(e=>L[e]===Rt[e]);const n=R.l.length+R.r.length;
+   const g=co.slice(0,n).reduce(s_gcd);const side=(arr,o)=>arr.map(([f],i)=>`${co[o+i]>1?co[o+i]:''}${f}`).join(' + ');
+   return `<span class="mono">${side(R.l,0)} → ${side(R.r,R.l.length)}</span><br>${els.map(e=>`${e}: ${L[e]||0} | ${Rt[e]||0}${L[e]===Rt[e]?' ✓':''}`).join(' &nbsp; ')}<br>${ok?(g===1?'<b>Balanced! ✓</b>':'Balanced, but every number can be divided by '+g+'. Use the smallest whole numbers.'):'Not balanced yet: the atom counts differ.'}`}},
+ ph:{title:'pH and cabbage juice',ctl:[{k:'p',l:'pH',min:0,max:14,st:.5,v:7}],
+  draw(c,W,H,V){const col=s_ramp(CABB,V.p);const bx=W*.12,bw=W*.3,bt=H*.15,bb=H-14;c.fillStyle=col;c.fillRect(bx,bt+(bb-bt)*.3,bw,(bb-bt)*.7);c.strokeStyle=CH;c.lineWidth=2;c.strokeRect(bx,bt,bw,bb-bt);
+   const sx=W*.5,sw=W*.44;for(let i=0;i<=56;i++){c.fillStyle=s_ramp(CABB,i/4);c.fillRect(sx+i/56*sw,H*.4,sw/56+1,22)}ctext(c,'acid',sx,H*.4-6,{sz:11});ctext(c,'base',sx+sw,H*.4-6,{sz:11,al:'right'});
+   const mx=sx+V.p/14*sw;c.fillStyle=YEL;c.beginPath();c.moveTo(mx,H*.4+26);c.lineTo(mx-7,H*.4+38);c.lineTo(mx+7,H*.4+38);c.fill();ctext(c,'pH '+V.p,mx,H*.4+52,{al:'center',sz:12})},
+  out(V){const t=V.p<7?'Acidic':V.p>7?'Basic':'Neutral';const near=PHX.reduce((a,b)=>Math.abs(b[0]-V.p)<Math.abs(a[0]-V.p)?b:a);const f=Math.pow(10,Math.abs(7-V.p));
+   return `<b>${t}</b>, like ${near[1]} (about pH ${near[0]})<br>${V.p===7?'Pure water is neutral.':`${f>=1e3?sci(f,2):Math.round(f*10)/10} times more ${V.p<7?'acidic':'basic'} than pure water`}<br>Red cabbage juice turns this color.`}},
+ mole:{title:'Grams to moles',ctl:[{k:'s',l:'Substance',opts:s_MOLS.map((m,i)=>[i,m[1]]),v:0},{k:'g',l:'Mass (g)',min:0,max:500,st:1,v:36,f:v=>v+' g'}],
+  draw(c,W,H,V){const m=s_MOLS[V.s],n=V.g/m[2];const cx=W/2,by=H-20;c.fillStyle='#8a8f99';c.fillRect(cx-60,by,120,8);c.fillRect(cx-6,by-40,12,40);
+   const piles=Math.min(80,Math.round(V.g/6));for(let i=0;i<piles;i++){const row=Math.floor(i/10),k=i%10;dot(c,cx-45+k*10+(row%2)*5,by-48-row*8,4.5,['#9fd4ff','#dcdcdc','#f3f3f3','#ffd24a','#fff7e6'][V.s],'#333')}
+   ctext(c,`${s_fx(n,2)} mol`,cx,22,{al:'center',sz:18,w:900,col:YEL})},
+  out(V){const m=s_MOLS[V.s],n=V.g/m[2];return `Molar mass of ${m[1]} (${m[0]}): ${m[2]} g/mol<br>moles = ${V.g} g ÷ ${m[2]} g/mol = <b>${s_fx(n,3)} mol</b><br>That is ${sci(n*6.022e23,3)} ${V.s==3?'atoms':V.s==2?'formula units':'molecules'}.`}},
+
+ // ===== Starforge Reaches =====
+ photon:{title:'Light and energy',ctl:[{k:'l',l:'Wavelength λ (nm)',min:200,max:900,st:1,v:656,f:v=>v+' nm'}],
+  draw(c,W,H,V,st,dt){st.t=(st.t||0)+dt;const col=wlRGB(V.l)||'#9a9aa8';const y0=H*.32,amp=H*.16,per=clamp(V.l/900*W*.35,12,W);c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();
+   for(let x=0;x<=W;x+=2){const y=y0+amp*Math.sin((x/per-st.t*1.2)*Math.PI*2);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+   const sy=H*.68,sh=18;for(let x=0;x<W-16;x++){const l=200+x/(W-16)*700;c.fillStyle=wlRGB(l)||'#2b3340';c.fillRect(8+x,sy,1.2,sh)}
+   ctext(c,'UV',12,sy-4,{sz:10,col:CH2});ctext(c,'IR',W-12,sy-4,{sz:10,col:CH2,al:'right'});
+   HLINES.forEach(([l])=>{const x=8+(l-200)/700*(W-16);c.fillStyle='#fff';c.fillRect(x,sy+sh+2,1.5,7)});ctext(c,'hydrogen lines',W-10,sy+sh+20,{sz:9,al:'right',col:CH2});
+   const mx=8+(V.l-200)/700*(W-16);c.fillStyle=YEL;c.beginPath();c.moveTo(mx,sy-2);c.lineTo(mx-6,sy-12);c.lineTo(mx+6,sy-12);c.fill()},
+  out(V){const nu=2.998e8/(V.l*1e-9),E=6.626e-34*nu,eV=E/1.602e-19,kj=E*6.022e23/1000;const hl=HLINES.find(h=>Math.abs(h[0]-V.l)<=3);const band=V.l<380?'ultraviolet':V.l>750?'infrared':'visible';
+   return `ν = c ÷ λ = <b>${sci(nu,3)} Hz</b><br>E = hν = <b>${sci(E,3)} J</b> = ${s_fx(eV,2)} eV per photon (${Math.round(kj)} kJ/mol)<br>${band[0].toUpperCase()+band.slice(1)} light.${hl?` Matches hydrogen’s n = ${hl[1]} line (${hl[0]} nm).`:''}`}},
+ vsepr:{title:'Shape builder (VSEPR)',maxD:4,ctl:[{k:'b',l:'Bonded atoms',min:1,max:4,st:1,v:2},{k:'lp',l:'Lone pairs on the center',min:0,max:3,st:1,v:2}],
+  fix(V,sp){if(V.b+V.lp>sp.maxD)V.lp=sp.maxD-V.b;if(V.b+V.lp<2&&V.b===1)V.lp=Math.max(V.lp,0)},
+  draw(c,W,H,V,st,dt){vsDraw(c,W,H,V,st,dt)},out(V){return vsOut(V,false)}},
+ gas:{title:'Gas in a piston',ctl:[{k:'V',l:'Volume V (L)',min:1,max:10,st:.5,v:5,f:v=>v+' L'},{k:'T',l:'Temperature T (K)',min:100,max:600,st:10,v:300,f:v=>v+' K'},{k:'n',l:'Amount n (mol)',min:.5,max:3,st:.1,v:1,f:v=>s_fx(v,1)+' mol'}],
+  draw(c,W,H,V,st,dt){const N=Math.round(V.n*14);if(!st.G||st.G.length!==N)st.G=[...Array(N)].map(()=>({x:Math.random(),y:Math.random(),a:Math.random()*6.28}));
+   const bw=(W-90)*V.V/10,X=10,Y=14,h=H-28;c.strokeStyle=CH;c.lineWidth=2;c.strokeRect(X,Y,bw,h);c.fillStyle='#9aa3ad';c.fillRect(X+bw,Y-6,8,h+12);c.fillRect(X+bw+8,Y+h/2-3,W-bw-40,6);
+   const sp=Math.sqrt(V.T/300)*.55;let hits=0;for(const p of st.G){p.x+=Math.cos(p.a)*sp*dt*(80/bw);p.y+=Math.sin(p.a)*sp*dt*(80/h);if(p.x<0||p.x>1){p.a=Math.PI-p.a;p.x=clamp(p.x,0,1);hits++}if(p.y<0||p.y>1){p.a=-p.a;p.y=clamp(p.y,0,1);hits++}
+    dot(c,X+4+p.x*(bw-8),Y+4+p.y*(h-8),3.5,s_ramp([[100,'#7fd3ff'],[350,'#ffd24a'],[600,'#ff6b4a']],V.T))}
+   const P=V.n*.08206*V.T/V.V,gx=W-28,gy=H/2;c.strokeStyle=CH;c.beginPath();c.arc(gx,gy,18,0,Math.PI*2);c.stroke();const a=Math.PI*.75+clamp(P/50,0,1)*Math.PI*1.5;c.strokeStyle=YEL;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx+15*Math.cos(a),gy+15*Math.sin(a));c.stroke();ctext(c,'P',gx,gy+32,{al:'center',sz:10})},
+  out(V){const P=V.n*.08206*V.T/V.V,u=Math.sqrt(3*8.314*V.T/.028);return `P = nRT ÷ V = ${s_fx(V.n,1)} × 0.0821 × ${V.T} ÷ ${V.V} = <b>${s_fx(P,2)} atm</b><br>Particles move faster when hot: N₂ averages ${Math.round(u)} m/s at ${V.T} K (u = √(3RT/M)).<br>Halve V and P doubles (Boyle). Double T in kelvin and P doubles.`}},
+ limit:{title:'Limiting reactant',ctl:[{k:'h',l:'H₂ (mol)',min:0,max:6,st:.5,v:4,f:v=>s_fx(v,1)+' mol'},{k:'o',l:'O₂ (mol)',min:0,max:4,st:.5,v:3,f:v=>s_fx(v,1)+' mol'}],
+  calc(V){const w=Math.min(V.h,2*V.o);return {w,lh:V.h-w,lo:V.o-w/2}},
+  draw(c,W,H,V){const {w,lh,lo}=SIMS.limit.calc(V);const mol=(x,y,col,two,col2)=>{dot(c,x,y,6,col,'#111');if(two)dot(c,x+9,y,6,col2||col,'#111')};
+   const grid=(items,X)=>{let i=0;for(const [n,col,two,col2] of items)for(let k=0;k<Math.round(n*2);k++){mol(X+(i%5)*22,24+Math.floor(i/5)*18,col,two,col2);i++}};
+   ctext(c,'Before',W*.06,14,{sz:11,col:CH2});ctext(c,'After',W*.56,14,{sz:11,col:CH2});grid([[V.h,'#f4f4f4',1],[V.o,'#e85a4f',1]],W*.06);
+   grid([[w,'#e85a4f',1,'#f4f4f4'],[lh,'#f4f4f4',1],[lo,'#e85a4f',1]],W*.56);c.strokeStyle=CH2;c.beginPath();c.moveTo(W/2,8);c.lineTo(W/2,H-8);c.stroke();ctext(c,'each molecule = 0.5 mol',W/2,H-6,{al:'center',sz:9,col:CH2})},
+  out(V){const {w,lh,lo}=SIMS.limit.calc(V);const lim=V.h===0||V.o===0?'Nothing reacts without both.':lh===0&&lo===0?'Both run out together: exactly the right ratio.':lh===0?'<b>H₂ is limiting</b>; O₂ is in excess.':'<b>O₂ is limiting</b>; H₂ is in excess.';
+   return `2H₂ + O₂ → 2H₂O<br>${lim}<br>Makes <b>${s_fx(w,1)} mol H₂O</b> = ${s_fx(w*18.02,1)} g. Left over: ${s_fx(lh,1)} mol H₂, ${s_fx(lo,2)} mol O₂.`}},
+ heatcurve:{title:'Heating curve of water',ctl:[{k:'q',l:'Heat added to 18.0 g of ice at −20 °C (kJ)',min:0,max:60,st:.1,v:0,f:v=>s_fx(v,1)+' kJ'}],
+  K:(()=>{const m=18.02,a=m*2.09*20/1000,b=6.01,c=m*4.18*100/1000,d=40.7;return {m,a,b,c,d}})(),
+  at(q){const {m,a,b,c,d}=SIMS.heatcurve.K;if(q<a)return [ -20+q*1000/(m*2.09),0,0,'q = mcΔT (ice, c = 2.09 J/g·°C)'];if(q<a+b)return [0,0,(q-a)/b,'q = n × ΔH fus (6.01 kJ/mol)'];
+   if(q<a+b+c)return [(q-a-b)*1000/(m*4.18),1,0,'q = mcΔT (water, c = 4.18 J/g·°C)'];if(q<a+b+c+d)return [100,1,(q-a-b-c)/d,'q = n × ΔH vap (40.7 kJ/mol)'];return [100+(q-a-b-c-d)*1000/(m*2.01),2,0,'q = mcΔT (steam, c = 2.01 J/g·°C)']},
+  draw(c,W,H,V,st,dt){partsInit(st,24);const [T,p,f]=SIMS.heatcurve.at(V.q);const pw=W*.42;partsDraw(c,6,6,pw,H-12,st,dt,p,f,clamp((T+20)/260,0,1));
+   chart(c,pw+22,10,W-pw-30,H-34,{x0:0,x1:60,y0:-30,y1:250,fn:q=>SIMS.heatcurve.at(q)[0],mx:V.q,xl:'heat added (kJ)',yl:'T (°C)',col:'#ff9f6b',vl:[]})},
+  out(V){const [T,p,f,eq]=SIMS.heatcurve.at(V.q);const name=f?(p===0?`Melting: ${Math.round(f*100)}% melted`:`Boiling: ${Math.round(f*100)}% boiled`):['Solid ice','Liquid water','Steam'][p];
+   return `<b>${name}</b>, T = ${s_fx(T,1)} °C<br>Now using ${eq}<br>While it melts or boils, the heat goes into breaking particles free, so T stays flat.`}},
+ phlog:{title:'pH, [H⁺] and indicators',ctl:[{k:'p',l:'pH',min:0,max:14,st:.1,v:3,f:v=>s_fx(v,1)}],
+  draw(c,W,H,V){const tube=(x,col,lab)=>{c.fillStyle=col;c.fillRect(x,H*.35,26,H*.5);c.strokeStyle=CH;c.lineWidth=2;c.strokeRect(x,H*.12,26,H*.73);ctext(c,lab,x+13,H-4,{al:'center',sz:9,col:CH2})};
+   tube(W*.06,s_ramp(UNIV,V.p),'universal');const pp=V.p<8.2?'rgba(255,255,255,.18)':V.p<10?'#f7a1d0':'#e0399a';tube(W*.22,pp,'phenol.');
+   const X=W*.42,w=W*.52,bar=(y,val,col,lab)=>{const L=clamp((14+Math.log10(val))/14,0,1)*w;c.fillStyle=col;c.fillRect(X,y,L,14);ctext(c,lab,X,y-4,{sz:10,col:CH2})};
+   bar(H*.3,Math.pow(10,-V.p),RED,'[H⁺] (log scale)');bar(H*.62,Math.pow(10,V.p-14),BLU,'[OH⁻] (log scale)')},
+  out(V){const h=Math.pow(10,-V.p),oh=Math.pow(10,V.p-14);return `[H⁺] = 10<sup>−${s_fx(V.p,1)}</sup> = <b>${sci(h,2)} M</b> &nbsp; pOH = ${s_fx(14-V.p,1)}<br>[OH⁻] = <b>${sci(oh,2)} M</b> &nbsp; [H⁺][OH⁻] = 1.0×10⁻¹⁴<br>Phenolphthalein: ${V.p<8.2?'colorless':'pink'} (it turns pink above pH 8.2).`}},
+ decay:{title:'Half-life',ctl:[{k:'i',l:'Isotope',opts:Object.keys(ISOT).map(k=>[k,ISOT[k][0]]),v:'c14'},{k:'t',l:'Time (half-lives)',min:0,max:6,st:.1,v:1,f:v=>s_fx(v,1)}],
+  draw(c,W,H,V,st){if(!st.ord){const o=[...Array(100).keys()];let s=7;for(let i=99;i>0;i--){s=(s*16807)%2147483647;const j=s%(i+1);[o[i],o[j]]=[o[j],o[i]]}st.ord=o}
+   const left=Math.round(100*Math.pow(.5,V.t)),gw=Math.min(W*.45,H-16)/10;const gone=new Set(st.ord.slice(0,100-left));
+   for(let i=0;i<100;i++)dot(c,10+gw/2+(i%10)*gw,10+gw/2+Math.floor(i/10)*gw,gw*.36,gone.has(i)?'rgba(243,240,228,.15)':'#7fe08a');
+   const cx=gw*10+26;chart(c,cx,10,W-cx-8,H-34,{x0:0,x1:6,y0:0,y1:100,fn:t=>100*Math.pow(.5,t),mx:V.t,xl:'half-lives',yl:'% left',col:'#7fe08a'})},
+  out(V){const I=ISOT[V.i],f=Math.pow(.5,V.t),yrs=V.t*I[1];return `${I[0]}: half-life ${I[1]>=1e6?sci(I[1],3):I[1].toLocaleString('en-US')} ${I[2]}, ${I[4]} decay<br><span class="mono">${I[3]}</span><br>After ${yrs>=1e6?sci(yrs,3):Math.round(yrs*100)/100} ${I[2]}: <b>${s_fx(f*100,1)}% left</b> = (½)<sup>${s_fx(V.t,1)}</sup>`}},
+
+ // ===== Deep Vale =====
+ zeff:{title:'Effective nuclear charge',ctl:[{k:'z',l:'Element (H to Ar)',min:1,max:18,st:1,v:8}],
+  draw(c,W,H,V){const X=8,w=W-16,Y=10,h=H-40,bw=w/18;for(let z=1;z<=18;z++){const r=s_PTZ(z);const ie=r?r[10]:0;const bh=ie/2400*h;c.fillStyle=z===V.z?YEL:'rgba(127,211,255,.55)';c.fillRect(X+(z-1)*bw+1,Y+h-bh,bw-2,bh);ctext(c,EL[z][0],X+(z-.5)*bw,Y+h+12,{al:'center',sz:8,col:z===V.z?YEL:CH2})}
+   ctext(c,'first ionization energy (NIST)',X+4,Y+10,{sz:10,col:CH2})},
+  out(V){const r=s_PTZ(V.z),ze=slater(V.z),sh=shellsOf(V.z);const nt=V.z===8||V.z===16?'<br>Lower than the element before it: the new electron is paired in a p orbital, and the pair repels.':V.z===5||V.z===13?'<br>Lower than the element before it: the new electron is in a p orbital, higher in energy than s.':'';
+   return `<b>${r?r[2]:EL[V.z][1]}</b> · shells ${sh.join(', ')}<br>Z<sub>eff</sub> on the outer electron ≈ ${V.z} − shielding = <b>${s_fx(ze,2)}</b> (Slater’s rules)<br>Covalent radius ${r&&r[9]?r[9]+' pm':'n/a'} · first ionization energy ${r&&r[10]?r[10]+' kJ/mol':'n/a'}${nt}`}},
+ vsepr6:{title:'Shapes and hybrids',maxD:6,ctl:[{k:'b',l:'Bonded atoms',min:1,max:6,st:1,v:4},{k:'lp',l:'Lone pairs on the center',min:0,max:3,st:1,v:1}],
+  fix(V,sp){if(V.b+V.lp>sp.maxD)V.lp=sp.maxD-V.b},
+  draw(c,W,H,V,st,dt){vsDraw(c,W,H,V,st,dt)},out(V){return vsOut(V,true)}},
+ beer:{title:'Beer’s law',ctl:[{k:'e',l:'Molar absorptivity ε (L/mol·cm)',min:1000,max:20000,st:500,v:10000},{k:'b',l:'Path length b (cm)',min:.5,max:5,st:.5,v:1,f:v=>s_fx(v,1)+' cm'},{k:'c',l:'Concentration c (µM)',min:0,max:100,st:1,v:40,f:v=>v+' µM'}],
+  draw(c,W,H,V){const A=V.e*V.b*V.c*1e-6,T=Math.pow(10,-A);const cx=W*.08,cw=W*.08*V.b,cy=H*.25,ch=H*.5;
+   c.fillStyle='rgba(255,240,150,.9)';c.fillRect(4,cy+ch/2-5,cx-4,10);c.fillStyle=`rgba(80,120,230,${clamp(1-T,0.05,.95)})`;c.fillRect(cx,cy,cw,ch);c.strokeStyle=CH;c.strokeRect(cx,cy,cw,ch);
+   c.fillStyle=`rgba(255,240,150,${clamp(T,.03,1)})`;c.fillRect(cx+cw,cy+ch/2-5,W*.48-cx-cw,10);ctext(c,`${s_fx(T*100,1)}% through`,cx+cw+4,cy+ch/2-10,{sz:10,col:CH2});
+   chart(c,W*.55,10,W*.42,H-34,{x0:0,x1:100,y0:0,y1:Math.max(1,V.e*V.b*1e-4*1.05),fn:x=>V.e*V.b*x*1e-6,mx:V.c,xl:'c (µM)',yl:'A',col:'#9fb6ff'})},
+  out(V){const A=V.e*V.b*V.c*1e-6;return `A = εbc = ${V.e} × ${s_fx(V.b,1)} × ${V.c?sci(V.c*1e-6,2):'0'} M = <b>${s_fx(A,3)}</b><br>%T = 100 × 10<sup>−A</sup> = ${s_fx(100*Math.pow(10,-A),1)}%<br>${A>1.5?'Above about A = 1.5 too little light gets through to measure well; dilute the sample.':'Double c, b or ε and A doubles: a straight line.'}`}},
+ kinetics:{title:'Rate laws',ctl:[{k:'o',l:'Order',opts:[[0,'Zero'],[1,'First'],[2,'Second']],v:1},{k:'k',l:'Rate constant k',min:.005,max:.1,st:.005,v:.03,f:v=>s_fx(v,3)},{k:'a',l:'[A]₀ (M)',min:.2,max:2,st:.1,v:1,f:v=>s_fx(v,1)+' M'},{k:'y',l:'Plot',opts:[['A','[A]'],['ln','ln[A]'],['inv','1/[A]']],v:'A'}],
+  conc(V,t){const o=+V.o;return o===0?Math.max(0,V.a-V.k*t):o===1?V.a*Math.exp(-V.k*t):V.a/(1+V.k*t*V.a)},
+  draw(c,W,H,V){const f=t=>{const A=SIMS.kinetics.conc(V,t);return V.y==='A'?A:V.y==='ln'?(A>0?Math.log(A):NaN):(A>0?1/A:NaN)};let lo=Infinity,hi=-Infinity;for(let t=0;t<=100;t+=2){const y=f(t);if(isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y)}}if(hi-lo<1e-6){hi+=.5;lo-=.5}
+   chart(c,34,10,W-44,H-34,{x0:0,x1:100,y0:lo-(hi-lo)*.08,y1:hi+(hi-lo)*.08,fn:f,xl:'time (s)',yl:{A:'[A] (M)',ln:'ln[A]',inv:'1/[A] (1/M)'}[V.y],col:'#ffb86b'})},
+  out(V){const o=+V.o,half=o===0?V.a/(2*V.k):o===1?Math.LN2/V.k:1/(V.k*V.a);const lin={0:'A',1:'ln',2:'inv'}[o]===V.y;const u=['M/s','s⁻¹','M⁻¹s⁻¹'][o];
+   return `rate = k[A]${o===1?'':o===2?'²':'⁰'} &nbsp; k = ${s_fx(V.k,3)} ${u}<br>Half-life t½ = <b>${s_fx(half,1)} s</b> ${o===0?'([A]₀ ÷ 2k, shrinks as [A] drops)':o===1?'(0.693 ÷ k, always the same)':'(1 ÷ k[A]₀, grows as [A] drops)'}<br>${lin?'<b>This plot is a straight line</b>, which shows the order.':'This plot curves. Try another plot to find the straight one.'}`}},
+ gibbs:{title:'Free energy',ctl:[{k:'pre',l:'Reaction',opts:[...Object.keys(GIBBS).map(k=>[k,GIBBS[k][0]]),['own','Your own']],v:'ice'},{k:'H',l:'ΔH (kJ)',min:-200,max:200,st:.1,v:6.01,f:v=>s_fx(v,1)+' kJ'},{k:'S',l:'ΔS (J/K)',min:-300,max:300,st:.1,v:22,f:v=>s_fx(v,1)+' J/K'},{k:'T',l:'Temperature T (K)',min:100,max:2000,st:1,v:300,f:v=>v+' K'}],
+  set(V,k){if(k==='pre'&&GIBBS[V.pre]){const g=GIBBS[V.pre];V.H=g[1];V.S=g[2];V.T=g[3]}else if(k==='H'||k==='S')V.pre='own'},
+  draw(c,W,H,V){const f=T=>V.H-T*V.S/1000;const ys=[f(0),f(2000),f(V.T)];const lo=Math.min(...ys,-10),hi=Math.max(...ys,10);
+   chart(c,34,10,W-44,H-34,{x0:0,x1:2000,y0:lo,y1:hi,fn:f,mx:V.T,zero:true,xl:'T (K)',yl:'ΔG (kJ)',col:'#c6a0ff',vl:V.S!==0&&V.H/V.S*1000>0?[[V.H/V.S*1000,YEL]]:[]})},
+  out(V){const G=V.H-V.T*V.S/1000,lnK=-G*1000/(8.314*V.T),K=Math.exp(lnK);const x=V.S!==0?V.H/V.S*1000:NaN;
+   const Ks=Math.abs(lnK)>690?`e<sup>${s_fx(lnK,0)}</sup>`:sci(K,3);
+   return `ΔG = ΔH − TΔS = ${s_fx(V.H,1)} − ${V.T} × ${s_fx(V.S/1000,4)} = <b>${s_fx(G,1)} kJ</b><br>${G<0?'Favored: it runs by itself at this temperature.':G>0?'Not favored at this temperature.':'At equilibrium.'} K = e<sup>−ΔG/RT</sup> = ${Ks}<br>${isFinite(x)&&x>0?`ΔG changes sign at T = ΔH ÷ ΔS ≈ ${Math.round(x)} K.`:V.H<0&&V.S>0?'ΔH − and ΔS +: favored at every temperature.':V.H>0&&V.S<0?'ΔH + and ΔS −: never favored.':''}`}},
+ titr:{title:'Weak acid titration',ctl:[{k:'acid',l:'Acid (25.0 mL, 0.100 M)',opts:[...Object.keys(ACIDS).map(k=>[k,ACIDS[k][0]])],v:'acetic'},{k:'pk',l:'pKa',min:2,max:10,st:.01,v:4.74,f:v=>s_fx(v,2)},{k:'vb',l:'0.100 M NaOH added (mL)',min:0,max:50,st:.5,v:12.5,f:v=>s_fx(v,1)+' mL'}],
+  set(V,k){if(k==='acid'&&ACIDS[V.acid])V.pk=ACIDS[V.acid][1]},
+  draw(c,W,H,V){chart(c,34,10,W-44,H-34,{x0:0,x1:50,y0:0,y1:14,fn:vb=>titrPH(V.pk,vb),mx:V.vb,n:160,xl:'NaOH added (mL)',yl:'pH',col:'#7fe08a',vl:[[12.5,CH2],[25,YEL]]})},
+  out(V){const pH=titrPH(V.pk,V.vb);const r=V.vb===0?'Only the weak acid: it is partly ionized.':V.vb<25?`A buffer: ${s_fx(V.vb*.1,2)} mmol A⁻ and ${s_fx(2.5-V.vb*.1,2)} mmol HA.${Math.abs(V.vb-12.5)<.01?' Halfway: [A⁻] = [HA], so pH ≈ pKa'+(Math.abs(pH-V.pk)>.1?' (a stronger acid ionizes a little more, so the pH sits a bit off pKa).':'.'):''}`:V.vb===25?'Equivalence: only A⁻ is left, so the pH is above 7.':'Past equivalence: extra OH⁻ sets the pH.';
+   return `pH = <b>${s_fx(pH,2)}</b><br>${r}<br>Half-equivalence at 12.5 mL (pH ${s_fx(titrPH(V.pk,12.5),2)}), equivalence at 25.0 mL (pH ${s_fx(titrPH(V.pk,25),2)}).`}},
+ polymer:{title:'Step-growth chains',ctl:[{k:'m',l:'Polymer',opts:Object.keys(s_POLY).map(k=>[k,s_POLY[k][0]]),v:'nylon'},{k:'p',l:'Extent of reaction p',min:.5,max:.999,st:.001,v:.95,f:v=>s_fx(v,3)}],
+  draw(c,W,H,V){const p=V.p,Xn=1/(1-p);const qs=[.1,.25,.4,.5,.6,.75,.9];const len=q=>Math.max(1,Math.ceil(Math.log(1-q)/Math.log(p)));const mx=len(.9);
+   qs.forEach((q,i)=>{const L=len(q);const w=(W-60)*L/mx;const y=16+i*(H-30)/qs.length;c.fillStyle='#ffb86b';c.fillRect(10,y,Math.max(3,w),8);ctext(c,L,16+w,y+8,{sz:9,col:CH2})});
+   ctext(c,'sample chains (units long)',W-8,H-4,{al:'right',sz:9,col:CH2})},
+  out(V){const P=s_POLY[V.m],Xn=1/(1-V.p),Mn=Xn*P[1],D=1+V.p;return `Carothers: Xₙ = 1 ÷ (1 − p) = <b>${s_fx(Xn,1)}</b><br>Mₙ ≈ Xₙ × ${P[1]} g/mol = <b>${Math.round(Mn).toLocaleString('en-US')} g/mol</b><br>Dispersity Đ = 1 + p = ${s_fx(D,3)}. Long chains need p very close to 1.`}}};
+
+function vsDraw(c,W,H,V,st,dt){st.a=(st.a||0)+dt*.6;const D=V.b+V.lp;if(D<2&&V.b===1){const cx=W/2,cy=H/2;dot(c,cx-25,cy,14,'#9aa3ad','#111');dot(c,cx+25,cy,11,'#6fd36f','#111');c.strokeStyle=CH;c.lineWidth=3;c.beginPath();c.moveTo(cx-11,cy);c.lineTo(cx+14,cy);c.stroke();return}
+ let dirs=(DIRS[D]||DIRS[2]).slice();const lpIdx=new Set(D===5?[0,1,2].slice(0,V.lp):D===6?[0,1,2].slice(0,V.lp):[...Array(V.lp).keys()].map(i=>D-1-i));
+ if(V.b===1){/* one atom plus lone pairs: still a line */}
+ const cx=W/2,cy=H/2,R=Math.min(W,H)*.32,ca=Math.cos(st.a),sa=Math.sin(st.a),tilt=.35;
+ const pr=([x,y,z])=>{const X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*Math.cos(tilt)-Z*Math.sin(tilt),Z2=y*Math.sin(tilt)+Z*Math.cos(tilt);return [cx+X*R,cy-Y*R,Z2]};
+ const items=dirs.map((d,i)=>({p:pr(d),lp:lpIdx.has(i)}));items.sort((a,b)=>a.p[2]-b.p[2]);
+ const back=items.filter(i=>i.p[2]<0),front=items.filter(i=>i.p[2]>=0);
+ const drawI=it=>{const [x,y,z]=it.p;const s=1+z*.18;if(it.lp){c.fillStyle='rgba(255,210,74,.35)';c.beginPath();c.ellipse(lerp(cx,x,.6),lerp(cy,y,.6),9*s,6*s,Math.atan2(y-cy,x-cx),0,Math.PI*2);c.fill();dot(c,lerp(cx,x,.6)-2,lerp(cy,y,.6),2,YEL);dot(c,lerp(cx,x,.6)+2,lerp(cy,y,.6),2,YEL)}
+  else{c.strokeStyle=CH;c.lineWidth=3*s;c.beginPath();c.moveTo(cx,cy);c.lineTo(x,y);c.stroke();dot(c,x,y,10*s,'#6fd36f','#111')}};
+ back.forEach(drawI);dot(c,cx,cy,14,'#9aa3ad','#111');front.forEach(drawI)}
+function vsOut(V,col){const D=V.b+V.lp;if(V.b===1)return `<b>Linear</b>: two atoms always make a straight line.<br>Example: HF (the F atom carries 3 lone pairs).`;
+ const k=V.b+','+V.lp,r=VS[k];if(!r)return 'Try another combination.';
+ return `${D} electron domains: <b>${r[0]}</b> arrangement<br>Molecular shape: <b>${r[1]}</b>, angles ${r[2]}${col?` · hybridization <b>${r[3]}</b>`:''}<br>Example: ${r[4]}${NONPOLAR.includes(k)?' · nonpolar if all outer atoms match':' · polar'}`}
+
+// ---------- the simulator window ----------
+const RAF=f=>window.requestAnimationFrame?window.requestAnimationFrame(f):setTimeout(()=>f(performance.now()),33),CAF=h=>window.cancelAnimationFrame?window.cancelAnimationFrame(h):clearTimeout(h);
+let SM=null;
+function openSim(id,back){const sp=SIMS[id];if(!sp)return;closeSim(true);const V={};sp.ctl.forEach(o=>V[o.k]=o.v);if(sp.fix)sp.fix(V,sp);
+ SM={id,sp,V,st:{},last:0,raf:0,back};const el=$('#sim');el.hidden=false;const pre=!!sp.pre;
+ el.innerHTML=`<div class="simsheet${pre?' pre':''}" role="document"><div class="simh"><b>🔬 ${sp.title}</b><button class="x" id="simx" aria-label="Close the simulator">✕</button></div><div class="simcv"><canvas id="simc"></canvas></div><div class="simout" id="simout" aria-live="polite"></div><div class="simctl" id="simctl"></div></div>`;
+ $('#simx').onclick=()=>{snd('pick');closeSim()};
+ const cc=$('#simctl');sp.ctl.forEach(o=>{const row=document.createElement('div');row.className='sr';row.dataset.k=o.k;
+  if(o.opts){row.innerHTML=`${o.l?`<label>${o.l}</label>`:''}<div class="chips">${o.opts.map(([v,l])=>`<button class="chip${String(v)===String(V[o.k])?' on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
+   row.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const v=typeof o.v==='number'?+b.dataset.v:b.dataset.v;setSim(o.k,v);snd('pick')})}
+  else{row.innerHTML=`<label for="sl_${o.k}">${o.l} <output id="so_${o.k}"></output></label><input type="range" id="sl_${o.k}" min="${o.min}" max="${o.max}" step="${o.st}" value="${V[o.k]}">`;
+   row.querySelector('input').oninput=e=>setSim(o.k,+e.target.value)}
+  cc.appendChild(row)});
+ simSync(true);SM.raf=RAF(simLoop);return true}
+function setSim(k,v){if(!SM)return;const o=SM.sp.ctl.find(q=>q.k===k);if(o&&o.st&&typeof v==='number'){v=Math.min(o.max,Math.max(o.min,o.min+Math.round((v-o.min)/o.st)*o.st));v=+v.toFixed(6)}const old={...SM.V};SM.V[k]=v;if(SM.sp.set)SM.sp.set(SM.V,k);if(SM.sp.fix)SM.sp.fix(SM.V,SM.sp);simSync(false,old)}
+function simSync(first,old){const {sp,V}=SM;sp.ctl.forEach(o=>{const row=$('#simctl').querySelector(`[data-k="${o.k}"]`);if(!row)return;row.hidden=!!(sp.hide&&sp.hide(V).includes(o.k));
+  if(o.opts)row.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v===String(V[o.k])));
+  else{const i=row.querySelector('input');if(+i.value!==V[o.k])i.value=V[o.k];const out=row.querySelector('output');if(out)out.textContent=o.f?o.f(V[o.k]):V[o.k]}});
+ $('#simout').innerHTML=sp.out(V);
+ if(sp.say){const line=sp.say(V,first?null:old);if(line)AU.speak(sp.who||'quiz',line,'replace')}
+ if(!SM.raf)simFrame(0)}
+function simFrame(dt){const cv=$('#simc');if(!cv||!SM)return;const W=Math.max(240,cv.parentNode.clientWidth||320),H=SM.sp.pre?190:200,dpr=Math.min(2,window.devicePixelRatio||1);
+ if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px'}
+ const c=cv.getContext('2d');if(!c||!c.setTransform)return;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);try{SM.sp.draw(c,W,H,SM.V,SM.st,dt)}catch(e){if(!SM.err){SM.err=1;console.error(e)}}}
+function simLoop(t){if(!SM)return;const dt=SM.last?Math.min(.05,(t-SM.last)/1000):0;SM.last=t;simFrame(dt);SM.raf=RAF(simLoop)}
+function closeSim(quiet){if(!SM&&$('#sim').hidden)return;if(SM&&SM.raf)CAF(SM.raf);const back=SM&&SM.back;SM=null;$('#sim').hidden=true;$('#sim').innerHTML='';if(!quiet)AU.hush();if(back&&!quiet)back()}
+function simOpen(){return !!SM}

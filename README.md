@@ -328,6 +328,58 @@ The table's data is in `ptdata.js`, written by `tools/ptdata.py` from version 1.
 - **First ionization energy**: the NIST Atomic Spectra Database (A. Kramida, Yu. Ralchenko, J. Reader and the NIST ASD Team), converted from electronvolts to kJ/mol (1 eV = 96.485 kJ/mol). Values from rutherfordium (104) on are calculated, not measured, and the game says so; the heaviest elements have none.
 - **Electron configurations** and families are from the same package. Lutetium and lawrencium are shaded with the lanthanides and actinides because they sit in those rows of the game's table.
 
+## Lesson scrolls, simulators and the topic library
+
+### The lesson scroll
+
+When you meet a land's teacher, the teacher unrolls a scroll with a chalkboard on it and works through the idea in front of you, one line at a time. Each scroll has three short steps:
+
+1. **The big idea**, drawn out: an atom with its shells, the pH scale, a table of the shapes, an equation written large.
+2. **A worked example** like the ones in that land's challenge, done line by line with the answer in yellow chalk.
+3. **Some background**: where the idea came from or a related idea (Rutherford's gold foil, Mendeleev's gaps, Lavoisier's sealed jars, reaction mechanisms, ΔG° = −nFE°).
+
+The steps are pitched to the level. In Grade school, Smith Oona builds oxygen-16 from protons, neutrons and electrons; in the Starforge Reaches she works out chlorine's average atomic mass (35.45 u), fills phosphorus's electron configuration and finds the energy of a 700 nm photon; in the Deep Vale she explains the trends with effective nuclear charge, reads sodium's photoelectron spectrum and explains why oxygen's first ionization energy is lower than nitrogen's. In Little Keeper, the scroll shows big pictures while the teacher says the spoken lesson, so no reading is needed.
+
+The scroll is quick and never in the way:
+
+- Tap the board to write the rest of a step at once, **Skip** to jump to the end, or **Next** to go on. The close button leaves at any time.
+- The teacher says only one short line per step, and the voice stops the moment you move on.
+- The last step has **Start** (the challenge), **Try the simulator**, **Tell me more** (the full spoken lesson), **Again** and **Not yet**.
+- After the first visit, the teacher offers the scroll again as a choice, and it stays available after the land is done. Lines appear all at once for players who have reduced motion turned on.
+
+### Simulators
+
+Each land has a simulator with sliders or buttons for the variables in its key equation, and a live drawing and readout. They are optional: nothing in the game needs them. Open one from the last step of a scroll, from the teacher, from the **Sims** tab of the Keeper's Toolkit, or from the topic library. The simulators get more detailed as the levels go up.
+
+| Land | Little Keeper | Grade school | Starforge Reaches (High school) | Deep Vale (College) |
+| --- | --- | --- | --- | --- |
+| 1 | | **Atom builder**: protons, neutrons, electrons → element, mass number, charge, shells, real or unstable isotope | **Light and energy**: wavelength → ν = c/λ, E = hν in J, eV and kJ/mol, color of the light | **Effective nuclear charge**: H to Ar → Zeff by Slater's rules, covalent radius and first ionization energy plotted across the rows |
+| 2 | | **Find it on the table**: atomic number → period, group, family, shells, outer electrons | **Shape builder (VSEPR)**: bonded atoms and lone pairs → shape, angle, polarity | **Shapes and hybrids**: up to 6 domains → electron and molecular geometry, angles, hybridization |
+| 3 | **Ice, water, steam**: cold to hot | **Heat up the particles**: temperature → particles locked in a lattice, sliding as a liquid, flying as a gas | **Gas in a piston**: V, T and n → P = nRT/V and the average speed of N₂ molecules | **Beer's law**: ε, b and c → A = εbc and %T, with a warning above A ≈ 1.5 |
+| 4 | | **Balance the charges**: metal and nonmetal ions → the formula and name of the ionic compound | **Limiting reactant**: moles of H₂ and O₂ → which runs out, product and leftovers in mol and g | **Rate laws**: order, k and [A]₀ → half-life, and [A], ln[A] or 1/[A] against time to find the straight plot |
+| 5 | | **Balance the equation**: coefficients → atom counts on each side | **Heating curve of water**: heat added to 18.0 g of ice → temperature, phase, and q = mcΔT or q = nΔH | **Free energy**: a reaction or your own ΔH, ΔS and T → ΔG = ΔH − TΔS and K = e^(−ΔG/RT) |
+| 6 | **Mix the colors**: two potion colors → the new color | **pH and cabbage juice**: pH → acid, neutral or base, how many times more acidic, an everyday example and the cabbage juice color | **pH, [H⁺] and indicators**: pH → [H⁺], pOH, [OH⁻], Kw and indicator colors | **Weak acid titration**: acid, pKa and base added → pH from the full charge balance, buffer region, half-equivalence and equivalence |
+| 7 | | **Grams to moles**: substance and mass → molar mass, moles and number of particles | **Half-life**: isotope and time → amount left, (½)ⁿ and the nuclear equation | **Step-growth chains**: extent of reaction p → Carothers Xₙ = 1/(1 − p), Mₙ and dispersity Đ = 1 + p |
+
+Learning objectives the simulators support:
+
+- Predict how a change in one variable changes the others in a chemistry equation, then check it (all levels above Little Keeper).
+- Describe particle motion and arrangement in solids, liquids and gases, and how heating changes them (Little Keeper, Grade school, Starforge Reaches).
+- Use PV = nRT, E = hν, q = mcΔT, A = εbc and ΔG = ΔH − TΔS with real units (Starforge Reaches, Deep Vale).
+- Read a titration curve, a heating curve and integrated rate-law plots, and find pKa, phase changes and reaction order from them (Starforge Reaches, Deep Vale).
+- Explain periodic trends with effective nuclear charge, and predict shape and hybridization from electron domains (Deep Vale).
+
+### Topic library (Starforge Reaches and Deep Vale)
+
+The two realms have a **topic library** that lists all seven topics in order, for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
+
+- **Lesson**: its lesson scroll.
+- **Simulator**: its simulator.
+- **Full lesson**: the teacher's full lesson and key points, to read.
+- **Practice** (inside the game only): the land's lab, as practice with no rewards.
+
+Open it from the realm's start screen (**📚 Topic library**, before you start a quest) or from the **Library** tab in the Satchel during the game.
+
 ## How to play
 
 1. Open the page, pick a level, and tap **Start a new quest** (in Little Keeper, the big green arrow). Turn the sound on: music plays in every land and the characters talk.
@@ -407,7 +459,10 @@ python3 build.py        # writes public/index.html (and game.js for the tests) f
 | `col.js` | College lessons, labs and question banks |
 | `pre.js` | Little Keeper: the picture games, picture riddles and spoken dialogs |
 | `ptdata.js` | The table of all 118 elements used by the toolkit (written by `tools/ptdata.py`) |
-| `tools.js` | The Keeper's Toolkit: calculator, element tables, molecule builder, and Little Keeper's picture tools |
+| `tools.js` | The Keeper's Toolkit: calculator, element tables, molecule builder, simulator list, and Little Keeper's picture tools |
+| `board.js` | The lesson scrolls: every teacher's chalkboard steps, for each level |
+| `sims.js` | The simulators: their equations, drawings and readouts |
+| `lib.js` | The topic library for the Starforge Reaches and the Deep Vale |
 | `menu.js` | Satchel, title screen, input and the ending |
 | `public/` | The website itself: `index.html`, and `voice/` with the recorded clips packed per land plus `index.json` |
 | `tools/` | `gen.py` records the spoken lines; `lexicon.py` fixes how names and science words are said; `ptdata.py` writes the element table; `share-card/` draws the share pictures |

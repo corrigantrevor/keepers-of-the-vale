@@ -1,12 +1,13 @@
 // ===== Satchel, ending, input, loop, boot =====
 function openSatchel(tab){
  tab=tab||'quests';
- openModal('Satchel',`${ACTS[LEVEL].length>1?'World '+(ACT+1)+' · ':''}Level ${lvl()} · ${S.xp} XP · ${Object.keys(S.shards).length} of 21 shards`,`<div class="tabs" role="tablist">${[['quests','Quests'],['elements','Elements'],['notes','Notes'],['options','Options']].map(([k,l])=>`<button role="tab" data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div><div id="tabb"></div>`,'#103b3c');
+ openModal('Satchel',`${ACTS[LEVEL].length>1?'World '+(ACT+1)+' · ':''}Level ${lvl()} · ${S.xp} XP · ${Object.keys(S.shards).length} of 21 shards`,`<div class="tabs" role="tablist">${[['quests','Quests'],['elements','Elements'],['notes','Notes'],...(hasLib()?[['library','📚 Library']]:[]),['options','Options']].map(([k,l])=>`<button role="tab" data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div><div id="tabb"></div>`,'#103b3c');
  $('#sheet').querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{$('#sheet').querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));showTab(b.dataset.t)});
  showTab(tab);
 }
 function showTab(t){
  const b=$('#tabb');
+ if(t==='library'){b.innerHTML=`<p class="note">Every topic in this realm, one by one: the lesson scroll, the simulator, the full lesson, and lab practice.</p><button class="btn" id="olib">📚 Open the topic library</button>`;$('#olib').onclick=()=>{snd('pick');openLib(false)};openLib(false);return}
  if(t==='quests'){
   const o=objective();
   b.innerHTML=`<div class="task">${o.text}</div><div class="ql">${ORDER.map(z=>{const d=ZD[z];const st=S.done[z]&&S.gates[z]?['Done','#c8f0d8']:S.done[z]?['Gate left','#fff0c2']:z===nextZone()?['Now','#d9ecff']:['Later','#eee'];
@@ -94,6 +95,9 @@ cv.addEventListener('pointerdown',ev=>{if(!started||busy())return;const r=cv.get
  const tx=Math.floor((ev.clientX-r.left+CAM.x)/T),ty=Math.floor((ev.clientY-r.top+CAM.y)/T);if(tx<0||ty<0||tx>=W||ty>=H)return;held=[];tapTile(tx,ty)});
 const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
 window.addEventListener('keydown',ev=>{
+ if(!$('#sim').hidden){if(ev.key==='Escape'){ev.preventDefault();closeSim()}return}
+ if(!$('#board').hidden){boardKey(ev);return}
+ if(!$('#lib').hidden){if(ev.key==='Escape'){ev.preventDefault();closeLib()}return}
  if(!$('#tools').hidden){if(ev.key==='Escape'){ev.preventDefault();closeTools();return}
   if(TL.tab==='calc'&&TL.press&&!ev.metaKey&&!ev.ctrlKey&&!(ev.target&&ev.target.tagName==='BUTTON'&&(ev.key==='Enter'||ev.key===' '))){const m={'*':'×','/':'÷','-':'−','+':'+','^':'^','(':'(',')':')','.':'.',Enter:'=','=':'=',Backspace:'del',Delete:'clr'}[ev.key]||(/^[0-9]$/.test(ev.key)?ev.key:null);if(m){ev.preventDefault();TL.press(m)}}
   return}
@@ -110,7 +114,9 @@ function updAud(){const on=S&&(S.music!==false||S.voice!==false||S.sound);const 
 $('#aud').onclick=()=>{if(!S)return;AU.unlock();const on=S.music!==false||S.voice!==false||S.sound;S.music=S.voice=S.sound=!on;save();if(on)AU.hush();AU.musicLevel();updAud();toast(on?'Music, voices and sounds off':'Music, voices and sounds on')};
 $('#por').addEventListener('click',ev=>{ev.stopPropagation();if(DQ){const p=DQ.pages[DQ.i];AU.unlock();AU.speak(p.who&&p.who.startsWith('shard')?'quiz':p.who,p.text,'replace')}});
 ['pointerdown','touchend','keydown'].forEach(t=>window.addEventListener(t,()=>{if(started)AU.unlock()},{capture:true,passive:true}));
-$('#bag').onclick=()=>{if(started&&$('#dlg').hidden&&$('#tools').hidden)openSatchel()};
+$('#bag').onclick=()=>{if(started&&$('#dlg').hidden&&$('#tools').hidden&&$('#board').hidden&&$('#sim').hidden&&$('#lib').hidden)openSatchel()};
+$('#sim').addEventListener('click',ev=>{if(ev.target===$('#sim'))closeSim()});
+$('#lib').addEventListener('click',ev=>{if(ev.target===$('#lib'))closeLib()});
 $('#tbtn').onclick=()=>{if(started&&$('#dlg').hidden)openTools()};
 $('#tools').addEventListener('click',ev=>{if(ev.target===$('#tools'))closeTools()});
 $('#goal').onclick=()=>{if(started&&$('#dlg').hidden)openSatchel('quests')};
@@ -162,13 +168,14 @@ function levelScreen(L){
   $('#bback').onclick=()=>{AU.hush();pickScreen()};return}
  AU.speak('quiz',LVINFO[L][0]+'.','replace');
  $('#tsub').textContent=LVTITLE[L]+': '+LVINFO[L][1];
- $('#tbx').innerHTML=`${sv?'<button class="btn" id="bcont">Continue your quest</button>':''}<button class="btn${sv?' alt':''}" id="bnew">Start a new quest</button><button class="btn alt" id="bback">Choose another level</button>`;
+ $('#tbx').innerHTML=`${sv?'<button class="btn" id="bcont">Continue your quest</button>':''}<button class="btn${sv?' alt':''}" id="bnew">Start a new quest</button>${hasLib()?'<button class="btn alt" id="blib">📚 Topic library</button>':''}<button class="btn alt" id="bback">Choose another level</button>`;
+ if(hasLib())$('#blib').onclick=()=>{AU.unlock();snd('pick');openLib(true)};
  let armed=false;
  if(sv)$('#bcont').onclick=()=>{snd('good');begin()};
  $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase this level’s save and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
  $('#bback').onclick=pickScreen;
 }
-function toTitle(){AU.hush();closeTools();started=false;path=[];pending=null;held=[];$('#hud').classList.remove('on');$('#goal').classList.remove('on');$('#dlg').hidden=true;$('#title').hidden=false;pickScreen()}
+function toTitle(){AU.hush();closeTools();closeBoard();closeLib();started=false;path=[];pending=null;held=[];$('#hud').classList.remove('on');$('#goal').classList.remove('on');$('#dlg').hidden=true;$('#title').hidden=false;pickScreen()}
 function start(hot){
  const hs=hot&&hot.S&&hot.S.v===1?hot.S:null;
  resize();requestAnimationFrame(loop);

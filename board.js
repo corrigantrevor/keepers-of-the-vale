@@ -1,0 +1,231 @@
+// ===== The lesson scroll: each teacher unrolls a chalkboard before the forge =====
+// Three short steps per land: the big idea, a worked example like the ones in the challenge, and some background.
+// Lines are written on one at a time; a tap writes the rest at once, and Skip jumps to the end.
+// The voice says only the short line in each step (v), and stops as soon as the step changes.
+// Little Keeper's boards use the teacher's own spoken lesson, word for word, with big pictures.
+
+const bt=s=>`<p class="ln">${s}</p>`,            // chalk text
+ bq=s=>`<p class="ln qq">${s}</p>`,               // the example's question
+ be=s=>`<p class="ln eq">${s}</p>`,               // an equation, written big
+ by=s=>`<p class="ln ans">${s}</p>`,              // the answer, in yellow chalk
+ bp=s=>`<p class="ln pic">${s}</p>`,              // a row of big pictures
+ bm=s=>`<pre class="ln mono">${s}</pre>`,         // a drawn structure, spaced by hand
+ btab=(rows,head)=>`<table class="ln btab">${head?`<tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`,
+ bw=s=>`<p class="ln win">${s}</p>`;              // what winning the challenge gives
+const BS=(h,v,...l)=>({h,v,l});
+
+// A Bohr-style atom: protons and neutrons in the middle, electrons on rings.
+function atomSVG(p,n,shells,sz){sz=sz||150;const c=75;const tot=p+n,rn=Math.max(7,Math.sqrt(tot)*3.4);
+ const nuc=[];for(let i=0;i<tot;i++){const a=i*2.39996,r=rn*Math.sqrt((i+.5)/tot);const isP=Math.floor((i+1)*p/tot)>Math.floor(i*p/tot);
+  nuc.push(`<circle cx="${(c+r*Math.cos(a)).toFixed(1)}" cy="${(c+r*Math.sin(a)).toFixed(1)}" r="3.6" fill="${isP?'#e85a4f':'#c9c4b8'}" stroke="#2a2a2a" stroke-width=".6"/>`)}
+ const rings=shells.map((e,k)=>{const R=rn+12+k*16;let s=`<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="#f3f0e4" stroke-opacity=".45" stroke-dasharray="3 3"/>`;
+  let el='';for(let j=0;j<e;j++){const a=j/e*Math.PI*2-Math.PI/2;el+=`<circle cx="${(c+R*Math.cos(a)).toFixed(1)}" cy="${(c+R*Math.sin(a)).toFixed(1)}" r="4" fill="#7fd3ff" stroke="#0b3550" stroke-width=".8"/>`}
+  return s+`<g class="spin" style="transform-origin:${c}px ${c}px;animation-duration:${8+k*4}s">${el}</g>`}).join('');
+ return `<svg class="ln atom" viewBox="0 0 150 150" width="${sz}" height="${sz}" role="img" aria-label="An atom with ${p} protons, ${n} neutrons and ${shells.reduce((a,b)=>a+b,0)} electrons">${rings}${nuc.join('')}</svg>`}
+
+// A short table of the first 20 elements in their real columns (groups 1, 2 and 13 to 18).
+function miniTableHTML(hi){let g='';for(let r=0;r<4;r++)for(let c=0;c<8;c++){const z=[...Array(20)].map((_,k)=>k+1).find(k=>{const p=tpos(k);return p[0]===r&&p[1]===c});
+  g+=z?`<span class="mt${z===hi?' hi':''}"><small>${z}</small>${EL[z][0]}</span>`:'<span class="mt gap"></span>'}
+ return `<div class="ln mtab">${g}</div>`}
+function phBarHTML(marks){return `<div class="ln phbar"><div class="phg"></div>${marks.map(([v,l])=>`<span class="phm" style="left:${(v/14*100).toFixed(1)}%">${l}<small>${v}</small></span>`).join('')}<div class="phn"><span>0 acid</span><span>7</span><span>base 14</span></div></div>`}
+
+const BOARDS={
+ gs:{
+  village:[
+   BS('Inside an atom','Protons and neutrons sit in the middle. Electrons zip around outside.',
+    atomSVG(6,6,[2,4]),bt('<b class="r">Protons</b> (+) and <b class="g">neutrons</b> (no charge) sit in the middle, the nucleus.'),bt('<b class="b">Electrons</b> (−) zip around in shells.'),bt('The first shell holds 2. The next holds up to 8.')),
+   BS('Watch me build one','Oxygen sixteen: eight protons, eight neutrons, eight electrons.',
+    bq('Build oxygen-16.'),bt('Oxygen is element 8, so it has 8 protons.'),be('neutrons = 16 − 8 = 8'),bt('A neutral atom has as many electrons as protons: 8.'),atomSVG(8,8,[2,6],120),by('Shells: 2 + 6 = 8 ✓')),
+   BS('How we found out','A tiny, heavy nucleus. Now try my Atom Forge!',
+    bt('In 1909, scientists working with Ernest Rutherford shot tiny particles at thin gold foil.'),bt('A few bounced straight back! The middle of an atom must be tiny and heavy.'),bt('Lose an electron and an atom becomes an ion:'),be('Na → Na⁺ + e⁻'),bw('Win: Proton Bolt and Electron Bolt'))],
+  woods:[
+   BS('Rows and columns','Rows are periods. Columns are groups.',
+    miniTableHTML(0),bt('A row is a <b>period</b>. A column is a <b>group</b>.'),bt('Elements in a group have the same number of outer electrons, so they act alike.')),
+   BS('Watch me place one','Magnesium goes in row three, group two.',
+    bq('Where does magnesium, number 12, go?'),bt('Row 1 holds 2 elements and row 2 holds 8. That gets us to 10.'),bt('Number 11, sodium, starts row 3. Number 12 comes right after it.'),miniTableHTML(12),by('Magnesium: period 3, group 2')),
+   BS('A table that predicted','Mendeleev even predicted missing elements!',
+    bt('In 1869 Dmitri Mendeleev lined up the elements and left gaps.'),bt('He said new elements would fill them, and told what they would be like. Gallium was found six years later and matched!'),bw('Win: Water Splash (the alkali metals in group 1 react with water)'))],
+  lake:[
+   BS('Three states','Solid, liquid, gas. Heat makes particles move faster.',
+    bp('🧊 → 💧 → ☁️'),bt('<b>Solid:</b> particles packed tight, just wiggling in place.'),bt('<b>Liquid:</b> close together but sliding past each other.'),bt('<b>Gas:</b> far apart and flying fast.')),
+   BS('Watch me work one','Fifty degrees is between melting and boiling. Liquid!',
+    bq('Water at 50 °C: solid, liquid or gas?'),bt('Water melts at 0 °C and boils at 100 °C.'),be('0 °C &lt; 50 °C &lt; 100 °C'),by('In between, so it is a liquid 💧')),
+   BS('Skipping a step','Dry ice skips the liquid. That is sublimation.',
+    bt('Dry ice is frozen carbon dioxide. It turns straight into gas without melting first.'),bt('That jump is called <b>sublimation</b>.'),bt('Try the simulator to heat particles yourself!'),bw('Win: Frost'))],
+  caves:[
+   BS('Bond counts','Hydrogen one, oxygen two, nitrogen three, carbon four.',
+    bt('Atoms bond to fill their outer shell.'),btab([['H','1'],['O','2'],['N','3'],['C','4']],['Atom','Bonds']),bm('H — O — H')),
+   BS('Watch me build one','Methane: carbon takes four bonds, each hydrogen takes one.',
+    bq('Build methane, CH₄.'),bt('Carbon needs 4 bonds. Each H takes 1.'),bm('    H\n    |\nH — C — H\n    |\n    H'),by('4 bonds on C, 1 on each H ✓')),
+   BS('Giving instead of sharing','Metals give electrons away. That makes salt!',
+    bt('A metal can give electrons to a nonmetal. That is an <b>ionic</b> bond.'),be('Na⁺ + Cl⁻ → NaCl'),bt('The charges add up to zero: +1 − 1 = 0. That is table salt!'),bw('Win: Bond Shield'))],
+  ember:[
+   BS('Atoms are never lost','Count the atoms on each side.',
+    be('H₂ + O₂ → H₂O'),bt('Left side: 2 O. Right side: 1 O. Not balanced!'),bt('Change only the big numbers in front, never the small ones.')),
+   BS('Watch me balance one','Two H two plus O two makes two H two O.',
+    bt('Put a 2 in front of H₂O. Now there are 2 O on the right, but 4 H.'),bt('Put a 2 in front of H₂. Now there are 4 H on the left.'),be('2H₂ + O₂ → 2H₂O'),by('Left: 4 H, 2 O. Right: 4 H, 2 O ✓')),
+   BS('Weighing everything','Mass is never lost. Atoms just rearrange.',
+    bt('In the 1770s Antoine Lavoisier weighed everything before and after things burned in sealed jars.'),bt('The total mass stayed the same. Atoms just move into new partners.'),bw('Win: Oxygen Burst'))],
+  marsh:[
+   BS('The pH scale','Below seven, acid. Seven, neutral. Above seven, base.',
+    phBarHTML([[2,'🍋'],[7,'💧'],[10,'🧼']]),bt('Below 7 is acid. 7 is neutral. Above 7 is base.')),
+   BS('Watch me test one','Pink cabbage juice means acid.',
+    bq('Vinegar turns red cabbage juice pink. Acid or base?'),bt('Cabbage juice turns pink or red in acids, and green or yellow in bases.'),by('Pink means acid! Vinegar is about pH 2 to 3.')),
+   BS('Canceling out','Acid plus base makes salt and water.',
+    be('HCl + NaOH → NaCl + H₂O'),bt('An acid plus a base makes a salt and water.'),bt('Each pH step is 10 times stronger: pH 3 is 10 times more acidic than pH 4.'),bt('⚠️ Potions are for looking, never for tasting.'),bw('Win: Acid Splash and Base Splash'))],
+  sky:[
+   BS('A mole is a count','A mole is a huge count, like a giant dozen.',
+    bt('A dozen is 12. A mole is 602,200,000,000,000,000,000,000.'),be('1 mole = 6.022 × 10²³'),bt('A mole of water is only 18 grams, about one big spoonful!')),
+   BS('Watch me weigh one','Twelve plus thirty two is forty four grams per mole.',
+    bq('What is the molar mass of CO₂?'),be('C: 12'),be('O: 16 × 2 = 32'),by('12 + 32 = 44 g/mol'),bt('So 88 g of CO₂ is'),be('88 ÷ 44 = 2 mol')),
+   BS('The number’s name','The number is named after Amedeo Avogadro.',
+    bt('In 1811 Amedeo Avogadro said equal volumes of gas hold equal numbers of particles.'),bt('Scientists named the big number after him a century later.'),bw('Win: Mole Swarm'))]},
+ hs:{
+  village:[
+   BS('Weighing isotopes','Average atomic mass weights each isotope by how common it is.',
+    be('average mass = Σ (mass × fraction)'),bt('Chlorine is 75.8% chlorine-35 and 24.2% chlorine-37.'),be('34.97(0.758) + 36.97(0.242)'),by('= 35.45 u')),
+   BS('Filling orbitals','Watch phosphorus fill up, lowest energy first.',
+    bt('Electrons fill the lowest energy first: 1s, 2s, 2p, 3s, 3p, 4s, 3d …'),bq('Phosphorus has 15 electrons.'),be('1s² 2s² 2p⁶ 3s² 3p³'),bt('Hund’s rule: the three 3p electrons take one orbital each, ↑ ↑ ↑'),by('2 + 2 + 6 + 2 + 3 = 15 ✓')),
+   BS('Light from atoms','Shorter wavelength means more energy.',
+    be('c = λν &nbsp;&nbsp; E = hν'),bq('Red light, λ = 700 nm'),be('ν = 3.00×10⁸ ÷ 7.00×10⁻⁷ = 4.29×10¹⁴ Hz'),be('E = 6.626×10⁻³⁴ × 4.29×10¹⁴ = 2.84×10⁻¹⁹ J'),bt('Each element glows its own colors, which is how we know what stars are made of.'))],
+  woods:[
+   BS('Electron pairs push apart','Electron pairs spread as far apart as they can.',
+    bt('Count the electron domains on the center atom: bonds and lone pairs.'),btab([['2','linear','180°'],['3','trigonal planar','120°'],['4','tetrahedral','109.5°']],['Domains','Shape','Angle'])),
+   BS('Watch me shape water','Two bonds and two lone pairs make water bent.',
+    bq('What shape is H₂O?'),bt('Oxygen has 2 bonds and 2 lone pairs: 4 domains, arranged tetrahedrally.'),bt('Only the atoms count for the shape.'),by('Bent, about 104.5°'),bt('NH₃: 3 bonds and 1 lone pair → trigonal pyramidal, about 107°.')),
+   BS('Polar or not?','Shape decides whether a molecule is polar.',
+    bt('CO₂ has polar C=O bonds, but they point in opposite directions and cancel.'),be('O=C=O → nonpolar'),bt('Water is bent, so its pulls add up. Water is polar, and that is why it dissolves salt.'))],
+  lake:[
+   BS('The ideal gas law','P V equals n R T. Always use kelvin.',
+    be('PV = nRT'),bt('P pressure, V volume, n moles, T temperature in kelvin.'),be('R = 0.0821 L·atm/(mol·K)'),be('K = °C + 273')),
+   BS('Watch me squeeze one','Squeeze it to a quarter and the pressure goes up four times.',
+    bq('2.0 L of gas at 1.0 atm is squeezed to 0.50 L. New pressure?'),be('P₁V₁ = P₂V₂'),be('1.0 × 2.0 = P₂ × 0.50'),by('P₂ = 4.0 atm')),
+   BS('Where pressure comes from','One mole of gas at S T P fills twenty two point four liters.',
+    bt('At STP (0 °C and 1 atm), one mole of any ideal gas takes up 22.4 L.'),be('V = nRT ÷ P = 1 × 0.0821 × 273 ÷ 1 = 22.4 L'),bt('Pressure is particles hitting the walls. Hotter particles hit faster and harder.'))],
+  caves:[
+   BS('Equations are mole recipes','The big numbers are mole ratios.',
+    be('2H₂ + O₂ → 2H₂O'),bt('2 mol H₂ react with 1 mol O₂ to make 2 mol H₂O.')),
+   BS('Who runs out first?','Hydrogen runs out first, so it is limiting.',
+    bq('4 mol H₂ and 3 mol O₂. Which runs out?'),bt('4 mol H₂ needs 4 ÷ 2 = 2 mol O₂.'),bt('We have 3 mol O₂, so 1 mol O₂ is left over.'),by('H₂ is limiting. It makes 4 mol H₂O.')),
+   BS('Percent yield','Real reactions rarely make the full amount.',
+    be('% yield = actual ÷ theoretical × 100'),bt('Theory says 4 mol of water, which is 72 g. You collect 63 g.'),be('63 ÷ 72 × 100 = 87.5%'))],
+  ember:[
+   BS('Measuring heat','q equals m c delta T.',
+    be('q = m c ΔT'),bt('For water, c = 4.18 J/(g·°C).'),bq('100 g of water warms from 20.0 °C to 26.5 °C.'),be('q = 100 × 4.18 × 6.5 = 2720 J'),bt('The water got warmer, so the reaction gave off heat: exothermic.')),
+   BS('Watch me find an order','Double it, rate times four. Second order.',
+    btab([['0.10 M','2.0×10⁻³'],['0.20 M','8.0×10⁻³']],['[A]','rate (M/s)']),bt('Double [A] and the rate goes up 4 times.'),be('2ˣ = 4, so x = 2'),by('rate = k[A]²')),
+   BS('Getting over the hill','A catalyst lowers the hill.',
+    bt('Particles must collide hard enough to get over the activation energy hill.'),bt('Heat gives more fast collisions. A catalyst lowers the hill.'),bt('The simulator heats water from ice to steam, one kilojoule at a time.'))],
+  marsh:[
+   BS('pH','p H is minus the log of the hydrogen ion concentration.',
+    be('pH = −log[H⁺]'),bq('[H⁺] = 1.0 × 10⁻³ M'),by('pH = 3.00'),be('pH + pOH = 14.00')),
+   BS('Watch me titrate','At the endpoint, moles of base equal moles of acid.',
+    bq('25.0 mL of HCl needs 20.0 mL of 0.100 M NaOH. What is [HCl]?'),be('mol NaOH = 0.100 × 0.0200 = 0.00200'),bt('HCl and NaOH react 1 to 1.'),by('[HCl] = 0.00200 ÷ 0.0250 = 0.0800 M'),bt('Phenolphthalein turns pink at the endpoint.')),
+   BS('Pushing back','Equilibrium pushes back against any change.',
+    be('N₂ + 3H₂ ⇌ 2NH₃'),bt('Add more N₂ and the reaction shifts right to use it up.'),bt('This is Le Chatelier’s principle.'))],
+  sky:[
+   BS('Electrons flow','Oxidation is loss. Reduction is gain.',
+    bt('OIL RIG: Oxidation Is Loss, Reduction Is Gain of electrons.'),be('Zn → Zn²⁺ + 2e⁻ &nbsp;(anode)'),be('Cu²⁺ + 2e⁻ → Cu &nbsp;(cathode)'),bt('Electrons flow through the wire from the anode to the cathode.')),
+   BS('Watch me find the voltage','Zinc and copper make one point one zero volts.',
+    be('E°cell = E°cathode − E°anode'),be('= +0.34 V − (−0.76 V)'),by('= +1.10 V'),bt('A positive E°cell means the cell runs by itself.')),
+   BS('Half-lives','Every half-life, half is left.',
+    bt('Carbon-14 has a half-life of about 5,730 years.'),be('100 g → 50 g → 25 g → 12.5 g'),bt('After 3 half-lives, about 17,200 years, 12.5% is left.'))]},
+ col:{
+  village:[
+   BS('Why the trends happen','More charge and less distance mean a stronger pull.',
+    be('F ∝ q₁q₂ ÷ r²'),bt('Across a period, protons are added but the inner shielding stays about the same, so Z<sub>eff</sub> rises.'),bt('Atoms shrink across a period, and ionization energy rises.')),
+   BS('Reading a PES spectrum','Position is energy. Height counts electrons.',
+    bq('Sodium: 1s² 2s² 2p⁶ 3s¹'),btab([['1s','highest','2'],['2s','high','2'],['2p','lower','6'],['3s','lowest','1']],['Peak','Binding energy','Height']),bt('A peak’s position is its binding energy. Its height is the number of electrons.'),by('The tallest peak is 2p, with 6 electrons.')),
+   BS('The nitrogen and oxygen exception','Paired electrons repel, so oxygen gives one up more easily.',
+    bt('Oxygen’s first ionization energy is lower than nitrogen’s.'),be('N 1402 kJ/mol &nbsp; O 1314 kJ/mol'),bt('Oxygen has one 2p orbital holding a pair. Those two electrons repel, so one is easier to pull off.'))],
+  woods:[
+   BS('Domains and hybrids','Count domains to find the hybridization.',
+    btab([['2','sp','linear 180°'],['3','sp²','trigonal planar 120°'],['4','sp³','tetrahedral 109.5°'],['5','sp³d','trigonal bipyramidal'],['6','sp³d²','octahedral 90°']],['Domains','Hybrid','Arrangement'])),
+   BS('Watch me shape SF₄','Four bonds and one lone pair make a seesaw.',
+    bq('What shape is SF₄?'),bt('S has 6 valence electrons. Four S–F bonds use 4, leaving 1 lone pair.'),bt('5 domains: trigonal bipyramidal, sp³d. The lone pair takes an equatorial spot.'),by('Molecular shape: seesaw')),
+   BS('Forces and boiling points','Hydrogen bonds make water boil so high.',
+    btab([['CH₄','London','−162 °C'],['H₂S','dipole','−60 °C'],['H₂O','H-bonds','100 °C']],['Molecule','Strongest force','Boils at']),bt('Hydrogen bonds hold water so tightly that it boils 160 °C higher than H₂S.'))],
+  lake:[
+   BS('Beer’s law','Absorbance rises in a straight line with concentration.',
+    be('A = εbc'),bt('ε: how strongly the substance absorbs. b: path length (cm). c: concentration (M).'),bt('More dissolved stuff absorbs more light.')),
+   BS('Watch me use a calibration line','Read the unknown off the line.',
+    bt('The standards give a line: A = 0.250 × c, with c in mM.'),bq('The unknown reads A = 0.600.'),by('c = 0.600 ÷ 0.250 = 2.40 mM')),
+   BS('Net ionic equations','Spectator ions just watch.',
+    be('Ag⁺(aq) + Cl⁻(aq) → AgCl(s)'),bt('Mix AgNO₃ and NaCl: Na⁺ and NO₃⁻ stay dissolved and just watch. They are spectator ions.'))],
+  caves:[
+   BS('Three plots','The straight plot tells you the order.',
+    btab([['zero','[A] vs t'],['first','ln[A] vs t'],['second','1/[A] vs t']],['Order','Straight-line plot']),bt('Whichever plot comes out straight tells you the order.')),
+   BS('Watch me find a half-life','First-order half-life is zero point six nine three over k.',
+    be('t½ = 0.693 ÷ k'),bq('First order, k = 0.0231 min⁻¹'),by('t½ = 0.693 ÷ 0.0231 = 30.0 min'),bt('After 90 min, three half-lives, 1/8 is left.')),
+   BS('Mechanisms','The slow step sets the rate law.',
+    be('Step 1 (slow): NO₂ + NO₂ → NO₃ + NO'),be('Step 2 (fast): NO₃ + CO → NO₂ + CO₂'),by('rate = k[NO₂]²'),bt('NO₃ is made and then used up: an intermediate.'))],
+  ember:[
+   BS('Free energy','Negative delta G means it runs by itself.',
+    be('ΔG = ΔH − TΔS'),bt('ΔG &lt; 0: the reaction runs by itself (it is thermodynamically favored).')),
+   BS('Watch me find the crossover','Above that temperature, limestone breaks down.',
+    bq('CaCO₃ → CaO + CO₂ &nbsp; ΔH = +178.3 kJ, ΔS = +160.6 J/K'),be('ΔG = 0 when T = ΔH ÷ ΔS'),be('T = 178,300 ÷ 160.6 ≈ 1110 K'),by('Above about 1110 K, ΔG turns negative.')),
+   BS('Free energy and voltage','A positive voltage means a negative delta G.',
+    be('ΔG° = −nFE°'),bq('Zn/Cu cell: n = 2, E° = 1.10 V'),be('ΔG° = −2 × 96,485 × 1.10 = −212 kJ'))],
+  marsh:[
+   BS('A weak acid','Weak acids only partly ionize.',
+    be('HA ⇌ H⁺ + A⁻'),bq('0.10 M acetic acid, Ka = 1.8 × 10⁻⁵'),be('x² ÷ 0.10 = 1.8 × 10⁻⁵'),by('x = 1.3 × 10⁻³ M, so pH = 2.87')),
+   BS('Watch me read the curve','Halfway there, p H equals p K a.',
+    bt('Halfway to the equivalence point, [HA] = [A⁻].'),be('pH = pKa + log([A⁻] ÷ [HA])'),by('pH = pKa = 4.74'),bt('At equivalence only A⁻ is left, so the pH is above 7. Phenolphthalein is a good indicator.')),
+   BS('Buffers','Pick a p K a near the p H you want.',
+    bt('A buffer is a weak acid and its conjugate base. It soaks up added acid or base.'),bt('Choose an acid whose pKa is close to the pH you want.'))],
+  sky:[
+   BS('Functional groups','Functional groups decide how a molecule reacts.',
+    btab([['–OH','alcohol'],['–COOH','carboxylic acid'],['–COO–','ester'],['–NH₂','amine'],['C=O','aldehyde or ketone']],['Group','Name'])),
+   BS('Watch me grow a chain','Each step adds one more unit to the chain.',
+    bt('Chain growth: initiation, propagation, termination.'),be('R• + CH₂=CH₂ → R–CH₂–CH₂•'),bt('Each propagation step adds one ethylene unit.'),be('Xₙ = Mₙ ÷ M₀ = 28,000 ÷ 28 = 1000'),by('About 1000 units per chain')),
+   BS('Step growth','Step growth needs nearly every group to react.',
+    bt('Nylon-6,6 forms when amine and acid groups join and give off water.'),be('Carothers: Xₙ = 1 ÷ (1 − p)'),be('p = 0.99 → Xₙ = 100'),bt('Long chains only form when almost every group has reacted.'))]}};
+
+// Little Keeper: the teacher's own spoken lesson, one sentence group per step, with pictures.
+const PREPIC={village:['👋🧱','⚛️🔍','🧱🧱🧱'],woods:['👋🗂️','🔩🧲✨','🌳🧦'],lake:['👋💧','❄️🧊','☀️💧','🔥☁️'],caves:['👋🌊','🦆⬆️ 🪨⬇️','💦👀'],ember:['👋🔥','☀️🔥 🧊❄️ ✋','🧊➡️💧 🍳'],marsh:['👋🧪','🔴+🟡=🟠','👀🚫👅'],sky:['👋✨','🔢👩‍🔬','⭐⭐⭐']};
+function preBoard(z){const d=ZD[z];return d.lesson.map((t,i)=>BS('',t,bp((PREPIC[z]||[])[i]||'✨')))}
+function boardFor(z){if(LEVEL==='pre')return ZD[z]&&ZD[z].lesson?preBoard(z):null;const s=SRC();return (BOARDS[s]||BOARDS.gs)[z]||null}
+
+let BD=null;
+function openBoard(z,o){const B=boardFor(z);if(!B)return false;o=o||{};const d=ZD[z],T0=d.t,pre=LEVEL==='pre';
+ BD={z,B,i:0,o,T:T0,pre};if(S&&S.v){S.seen=S.seen||{};S.seen[z]=1;if(started)save()}
+ const el=$('#board');el.hidden=false;el.setAttribute('aria-label',`${T0.name}’s lesson scroll`);
+ el.innerHTML=`<div class="scroll"><div class="rod"></div><div class="sbody" id="sbody"><div class="bhead"><canvas id="bpor" width="152" height="152" aria-hidden="true"></canvas><div class="bt"><b>${T0.name}</b><small>${pre?'':d.title+' · '+d.name}</small></div><button class="bx" id="bx" aria-label="Close the scroll">✕</button></div><div class="chalk" id="chalk" tabindex="-1"></div><div class="bdots" id="bdots"></div><div class="bfoot" id="bfoot"></div></div><div class="rod rb"></div></div>`;
+ drawPortrait(T0.id,$('#bpor'));
+ const sb=$('#sbody');sb.addEventListener('animationend',()=>sb.classList.add('open'),{once:true});
+ $('#bx').onclick=()=>{snd('pick');closeBoard()};
+ $('#chalk').onclick=()=>finishWrite();
+ $('#bpor').onclick=ev=>{ev.stopPropagation();AU.unlock();AU.speak(T0.id,BD.B[BD.i].v,'replace')};
+ snd('pick');showStep();return true}
+function boardOpen(){return !!BD&&!$('#board').hidden}
+function finishWrite(){if(!BD)return;clearTimeout(BD.wt);BD.writing=false;$('#chalk').classList.add('all');
+ if(BD.cb){const f=BD.cb;BD.cb=null;f()}}
+function showStep(all){const {B,i,pre}=BD;const st=B[i],last=i===B.length-1;
+ const ch=$('#chalk');ch.classList.toggle('all',!!all);ch.classList.toggle('pre',pre);
+ ch.innerHTML=(st.h?`<h3 class="ln">${st.h}</h3>`:'')+st.l.join('')+(pre?`<p class="ln pv">${st.v}</p>`:'');
+ const ls=[...ch.querySelectorAll('.ln')];const first=$('#sbody').classList.contains('open')?.15:.7;
+ ls.forEach((e,k)=>e.style.animationDelay=(first+k*.5).toFixed(2)+'s');
+ BD.writing=!all;clearTimeout(BD.wt);if(!all)BD.wt=setTimeout(()=>{if(BD)BD.writing=false},(first+ls.length*.5+.4)*1000);
+ $('#bdots').innerHTML=B.length>1?B.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):'';
+ const f=$('#bfoot');f.innerHTML='';
+ const add=(lab,cls,fn,aria)=>{const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.innerHTML=lab;if(aria)b.setAttribute('aria-label',aria);b.onclick=ev=>{ev.stopPropagation();AU.unlock();fn()};f.appendChild(b);return b};
+ if(!last){
+  add(pre?'⏭':'Skip','alt',()=>{snd('pick');AU.hush();BD.i=B.length-1;showStep(true)},'Skip to the end');
+  add(pre?'▶️':'Next ▸','',()=>{if(BD.writing){finishWrite();return}snd('pick');AU.hush();BD.i++;showStep()},'Next');
+ }else{
+  const o=BD.o,z=BD.z;
+  if(o.start)add(pre?'▶️ <small>Play</small>':o.start.label,'',()=>{closeBoard();o.start.fn()},o.start.label);
+  if(simFor(z))add(pre?'🔬 <small>Try it</small>':'🔬 Try the simulator','alt',()=>{AU.hush();openSim(simFor(z))},'Try the simulator');
+  if(o.more)add('Tell me more','alt',()=>{closeBoard();o.more.fn()});
+  if(i>0)add(pre?'🔁':'↺ Again','alt',()=>{AU.hush();BD.i=0;showStep()},'Start the scroll again');
+  add(pre?'✋ <small>Not yet</small>':(o.start?'Not yet':'Close'),'alt',()=>{snd('pick');closeBoard()},'Close the scroll');
+ }
+ [...f.children].forEach(b=>b.classList.toggle('pb',pre));
+ if(st.v)AU.speak(BD.T.id,pre?st.v:st.v,'replace');
+ ch.scrollTop=0}
+function closeBoard(){if(!BD&&$('#board').hidden)return;AU.hush();if(BD)clearTimeout(BD.wt);BD=null;$('#board').hidden=true;$('#board').innerHTML='';closeSim()}
+function boardKey(ev){if(!BD)return false;
+ if(ev.key==='Escape'){ev.preventDefault();closeBoard();return true}
+ if((ev.key==='ArrowRight'||ev.key==='Enter'||ev.key===' ')&&!(ev.target&&ev.target.tagName==='BUTTON')){ev.preventDefault();if(BD.writing){finishWrite();return true}if(BD.i<BD.B.length-1){AU.hush();BD.i++;showStep()}return true}
+ if(ev.key==='ArrowLeft'&&BD.i>0){ev.preventDefault();AU.hush();BD.i--;showStep(true);return true}
+ return true}

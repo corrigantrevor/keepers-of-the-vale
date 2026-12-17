@@ -149,10 +149,10 @@ const preIntro=()=>[flick('Hi there! I am Flick, a little fire lizard.'),...preH
 const preHelp=()=>[flick('We are going on a big adventure! Tap the ground, and you walk there.'),flick('Tap a friend to say hello. Follow the yellow arrow to find your next friend.')];
 function preTeacher(z){
  const d=ZD[z],tp=(text,ch)=>who(d.t.id,d.t.name,text,ch);S.hearts=maxH();save();
- const start={label:'▶️ Play',fn:()=>startMini(z)};
- if(S.done[z])return say([tp('You did it! Do you want to play my game again?',[{label:'🔁 Play again',fn:()=>startMini(z,true)},{label:'👋 Bye'}])]);
- if(!S.talked[z]){S.talked[z]=1;save();const pages=d.lesson.map(t=>tp(t));pages[pages.length-1].choices=[start,{label:'✋ Not yet'}];return say(pages)}
- say([tp('Do you want to play my game? Tap the green arrow!',[start,{label:'👂 Hear it again',fn:()=>{S.talked[z]=0;teacherTalk(z)}},{label:'✋ Not yet'}])]);
+ const start={label:'▶️ Play',fn:()=>startMini(z)};const sim=simFor(z);
+ if(S.done[z])return say([tp('You did it! Do you want to play my game again?',[{label:'🔁 Play again',fn:()=>startMini(z,true)},...(sim?[{label:'🔬 Try it',fn:()=>openSim(sim)}]:[]),{label:'👋 Bye'}])]);
+ if(!S.talked[z]){S.talked[z]=1;save();return openBoard(z,{start})}
+ say([tp('Do you want to play my game? Tap the green arrow!',[start,{label:'👂 Hear it again',fn:()=>openBoard(z,{start})},{label:'✋ Not yet'}])]);
 }
 function preGate(e){
  const d=ZD[e.zone];

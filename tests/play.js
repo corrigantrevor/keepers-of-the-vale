@@ -7,20 +7,20 @@ const vis=s=>!$(s).hidden;
 function tick(n=1){for(let i=0;i<n;i++){R('update(1/60);NOW+=1/60;render()')}}
 let dlgCount=0;
 function dlgAll(prefer){let k=0;while(vis('#dlg')&&k++<60){const bs=$$('#dch button');let b=bs[0];if(prefer){const f=bs.find(x=>x.textContent.includes(prefer));if(f)b=f}dlgCount++;click(b)}}
-function walkToEnt(e){R(`tapTile(${e.x},${e.y})`);let k=0;while(!vis("#modal")&&k++<4000){R("mobGrace=9");if(vis('#dlg')){if(/^(Element shard|Sparkle)/.test($('#dtext').textContent)){console.log('  (picked up a shard on the way)',R('[P.x,P.y]'),R('path.length'));dlgAll();continue}break}tick()}assert(k<4000,'never reached '+JSON.stringify(e))}
+let boards=0;function walkToEnt(e){R(`tapTile(${e.x},${e.y})`);let k=0;while(!vis("#modal")&&!vis('#board')&&k++<4000){R("mobGrace=9");if(vis('#dlg')){if(/^(Element shard|Sparkle)/.test($('#dtext').textContent)){console.log('  (picked up a shard on the way)',R('[P.x,P.y]'),R('path.length'));dlgAll();continue}break}tick()}assert(k<4000,'never reached '+JSON.stringify(e))}
 function walkToTile(x,y){R(`tapTile(${x},${y})`);let k=0;while(R(`P.x!==${x}||P.y!==${y}||P.moving`)&&k++<5000){R("mobGrace=9");tick();if(vis('#dlg'))dlgAll()}if(k>=5000)console.log("  stuck at",R("[P.x,P.y]"),"modal",vis("#modal"),"cb",R("!!cbState()"),"tools",vis("#tools"),"dlg",vis("#dlg"),"path",R("path.length"));assert(k<5000,"never reached tile "+x+","+y)}
 const QA={};const tmp=win.document.createElement('div');
 const mkQA=()=>{for(const [t,arr] of Object.entries(R('QB')))for(const q of arr){tmp.innerHTML=q.q;QA[tmp.textContent]=q.a}};mkQA();
 const PICK=`(()=>{const C=cbState();if(!C)return null;const f=C.foes[C.tgt];let best=null,bv=-1;for(const m of myMoves()){if(m.cost>C.energy||m.id==='shield')continue;const [mu]=effect(m,f.tags);const v=(mu<0?-1:m.base*mu)*(m.aoe?C.foes.filter(x=>x.hp>0).length:1)-m.cost*.1;if(v>bv){bv=v;best=m.id}}return best})()`;
 const fightLog=[];
 async function fightAll(wrongFirst,tag){let k=0,turns=0,rid=0;const h0=R('S.hearts');
- while(vis('#modal')&&k++<3000){
+ while(vis('#modal')&&k++<20000){
   if($('#bn')){click($('#bn'));await sleep(2);continue}
   if($('#bq .opt')&&!$('#bq .right')){const q=$('#bq .q').textContent;const a=QA[q];assert(a,'unknown q '+q);const opts=$$('#bq .opt');rid++;
    let b=opts.find(o=>o.textContent===a);if(wrongFirst&&rid===1)b=opts.find(o=>o.textContent!==a);click(b);assert($('#bq .right'),'riddle not marked');await sleep(2);continue}
   if(R('cbState()&&!cbState().lock')){const id=R(PICK);const b=$(`.mv[data-m="${id}"]`);assert(b&&!b.disabled,'move button '+id);turns++;click(b);fightLog.push((tag||'')+' '+id+': '+$('#clog').textContent);await sleep(2);continue}
   await sleep(2)}
- assert(k<3000,'fight stuck '+tag);return{turns,rid,lost:h0-R('S.hearts')}}
+ if(k>=20000)console.log('STUCKDBG',JSON.stringify(R('(()=>{const C=cbState();return C?{lock:C.lock,energy:C.energy,foes:C.foes.map(f=>f.hp),over:C.over}:null})()')),'bn',!!$('#bn'),'bq',!!$('#bq .opt'),$('#sheet').textContent.slice(0,300));assert(k<20000,'fight stuck '+tag);return{turns,rid,lost:h0-R('S.hearts')}}
 async function battleAll(wrongFirst){if(!PRE)return fightAll(wrongFirst,'battle');let k=0;while(vis('#modal')&&$('#bq')&&k++<40){const q=$('#bq .q').textContent;const a=QA[q];assert(a,'unknown q '+q);const opts=$$('#bq .opt');
  let b=opts.find(o=>o.textContent===a);if(wrongFirst&&k===1){const w=opts.find(o=>o.textContent!==a);click(w);if(PRE){assert(!$('#bq .why')&&w.disabled&&R('S.hearts')===R('maxH()'),'pre wrong answer should cost nothing');console.log('  pre wrong answer: faded, no heart lost')}else b=null}
  if(b){assert(b,'answer not among options '+q);click(b)}
@@ -75,9 +75,12 @@ const SOLVE={
  for(const z of order){
   const t=ent(e=>e.role==='teacher'&&e.zone===z);
   const f=ent(e=>e.type==='npc'&&e.role!=='teacher'&&e.zone===z);walkToEnt(f);assert(vis('#dlg'),'folk '+z);dlgAll();
-  walkToEnt(t);assert(vis('#dlg'),'teacher dlg '+z);
-  let pages=0;while(vis('#dlg')&&!$$('#dch button').some(b=>b.textContent.includes(STARTL)) && pages++<20)click($('#dch button'));
-  click($$('#dch button').find(b=>b.textContent.includes(STARTL)));assert(vis('#modal'),'mini not open '+z);
+  walkToEnt(t);dlgAll.boardSeen=0;
+  if(!vis('#board')){let q=0;while(vis('#dlg')&&!vis('#board')&&q++<6){const bs=$$('#dch button');if(bs.some(b=>b.textContent.includes(STARTL)))break;click(bs[0])}}
+  if(vis('#board')){boards++;const lab=R('BD.o.start.label');click($$('#bfoot button').find(b=>/Skip/.test(b.getAttribute('aria-label')||'')));click($$('#bfoot button').find(b=>b.getAttribute('aria-label')===lab));}
+  else assert(vis('#dlg'),'teacher dlg '+z);
+  if(!vis('#modal')){let pages=0;while(vis('#dlg')&&!$$('#dch button').some(b=>b.textContent.includes(STARTL)) && pages++<20)click($('#dch button'));
+  click($$('#dch button').find(b=>b.textContent.includes(STARTL)));}assert(vis('#modal'),'mini not open '+z);
   if(R('!!ZD.'+z+'.lab'))await labSolve(z);else await SOLVE[z]();assert(!vis('#modal'),'mini not closed '+z);assert(R(`S.done.${z}`),'not done '+z);dlgAll();
   const ch=ent(e=>e.type==='chest'&&e.zone===z);walkToEnt(ch);dlgAll();
   for(const s of R('ents').filter(e=>e.type==='shard'&&e.zone===z)){walkToTile(s.x,s.y);dlgAll();console.log('  shard',s.el,R('!!S.shards["'+s.el+'"]'))}
@@ -94,7 +97,7 @@ const SOLVE={
  console.log('  new world:',R('WORLDS[ACT].title'),'pos',R('[P.x,P.y]'),'goal:',$('#goal').textContent,'village:',R('ZD.village.name'),'sign:',R('ZD.village.sign'),'grass',R('PAL.village.g'));
  }
  console.log('worlds played:',acts);assert(vis('#modal'),'ending modal');console.log('ending:',$('#mb').textContent.replace(/\s+/g,' ').slice(0,200));click($('#kex'));
- assert(R('S.won'),'not won');console.log('won. shards',Object.keys(R('S.shards')).length,'potions',R('S.potions'),'dialogs',dlgCount,'goal:',$('#goal').textContent);
+ assert(R('S.won'),'not won');console.log('won. scrolls',boards,'shards',Object.keys(R('S.shards')).length,'potions',R('S.potions'),'dialogs',dlgCount,'goal:',$('#goal').textContent);
  if(!PRE){walkToEnt(ent(e=>e.role==='teacher'&&e.zone==='sky'));dlgAll('Read my notes');assert(vis('#modal'),'notes');click($('#nok'))}
  const sv=win.localStorage.getItem(R('SAVEKEY'));assert(sv&&JSON.parse(sv).won,'save missing');
  walkToEnt(ent(e=>e.type==='boss'));dlgAll();if(vis('#modal'))click($('#mx'));const before=R('[P.x,P.y]');

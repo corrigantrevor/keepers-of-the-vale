@@ -43,7 +43,7 @@ function bfs(sx,sy,goals){
  const prev=new Int32Array(W*H).fill(-2);prev[sy*W+sx]=-1;const q=[sy*W+sx];let qi=0;
  while(qi<q.length){const c=q[qi++];const cx=c%W,cy=(c-cx)/W;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(prev[n]!==-2||solid(nx,ny))continue;prev[n]=c;if(gs.has(n)){const out=[];let k=n;while(k!==sy*W+sx){out.unshift([k%W,(k-k%W)/W]);k=prev[k]}return out}q.push(n)}}
  return null}
-const busy=()=>!$('#dlg').hidden||!$('#modal').hidden||!$('#title').hidden||!$('#tools').hidden;
+const busy=()=>!$('#dlg').hidden||!$('#modal').hidden||!$('#title').hidden||!$('#tools').hidden||!$('#board').hidden||!$('#sim').hidden||!$('#lib').hidden;
 const near=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)===1;
 const faceTo=(e)=>{P.dir=e.x>P.x?'right':e.x<P.x?'left':e.y>P.y?'down':'up'};
 function tapTile(tx,ty){
@@ -163,8 +163,8 @@ function gainXP(n){const l0=lvl();S.xp+=n;toast(`+${n} XP`);if(lvl()>l0){S.heart
 
 // ---- dialogue
 let DQ=null;
-function drawPortrait(who){
- const c=$('#por').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,152,152);
+function drawPortrait(who,cv){
+ const c=(cv||$('#por')).getContext('2d');if(!c)return;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,152,152);
  const s=118;
  if(who==='flick'){c.save();c.scale(1.5,1.5);newt(c,50,80,70,'right',1);c.restore();return}
  if(who==='murk'){murk(c,76,140,120,1,'#6d5a8a');return}
@@ -211,18 +211,18 @@ function teacherTalk(z){if(LEVEL==='pre')return preTeacher(z);
  const d=ZD[z],T0=d.t;const heal=S.hearts<maxH();S.hearts=maxH();save();
  const tp=(text,ch)=>who(T0.id,T0.name,text,ch);
  const start={label:`Start the ${d.chal}`,fn:()=>startMini(z)};
+ const sim=simFor(z),simC={label:'🔬 Try my simulator',fn:()=>openSim(sim)},scroll={label:'📜 Show me the scroll',fn:()=>openBoard(z,{start,more})};
  if(S.done[z]){
-  return say([tp(`You have mastered ${d.title}, Keeper. Take my notes with you, and come back any time to practice.`,[{label:`Play the ${d.chal} again`,fn:()=>startMini(z,true)},{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
+  return say([tp(`You have mastered ${d.title}, Keeper. Take my notes with you, and come back any time to practice.`,[{label:`Play the ${d.chal} again`,fn:()=>startMini(z,true)},...(sim?[simC]:[]),{label:'📜 See the scroll',fn:()=>openBoard(z,{})},{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
  }
  const more={label:'Tell me more',fn:()=>{const pg=d.lesson.map(t=>tp(t));pg[pg.length-1].choices=[start,{label:'Not yet'}];say(pg)}};
  if(!S.talked[z]){
   S.talked[z]=1;save();
-  const pages=quickFor(z).map(t=>tp(t));
-  pages[pages.length-1].choices=[start,more,{label:'Not yet'}];
-  if(heal)pages.unshift(flick('A rest here filled your hearts back up.'));
-  return say(pages);
+  // The first visit unrolls the lesson scroll; its last step has the challenge, the simulator and "Tell me more".
+  if(heal)return say([flick('A rest here filled your hearts back up.')],()=>openBoard(z,{start,more}));
+  return openBoard(z,{start,more})||say(quickFor(z).map(t=>tp(t)));
  }
- say([tp(`Ready for the ${d.chal}?`,[start,more,{label:'Not yet'}])]);
+ say([tp(`Ready for the ${d.chal}?`,[start,scroll,...(sim?[simC]:[]),{label:'Not yet'}])]);
 }
 function openChest(e){
  if(S.chests[e.zone])return say([who('chest','Treasure chest',LEVEL==='pre'?'It is empty. You already looked inside.':'Empty. You already took the Fizz Tonic.')]);

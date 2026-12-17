@@ -28,7 +28,7 @@ function closeTools(){const t=$('#tools');if(!t||t.hidden)return;t.hidden=true;A
 function openTools(tab){
  if(!hasTools())return;AU.hush();held=[];
  const pre=LEVEL==='pre';
- const tabs=pre?[['pics','🖼️','Pictures'],['balls','⚪','Build']]:[['calc','🔢','Calculator'],['table','🧪','Elements'],['mol','⚛️','Molecules']];
+ const tabs=pre?[['pics','🖼️','Pictures'],['balls','⚪','Build'],['sims','🔬','Try it']]:[['calc','🔢','Calculator'],['table','🧪','Elements'],['mol','⚛️','Molecules'],['sims','🔬','Sims']];
  tab=tab||TL.tab||tabs[0][0];if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];TL.tab=tab;
  TL.back=document.activeElement;
  $('#tools').hidden=false;
@@ -38,7 +38,14 @@ function openTools(tab){
  toolTab();
  setTimeout(()=>{const x=$('#tlx');x&&x.focus({preventScroll:true})},30);
 }
-function toolTab(){const b=$('#tlb');b.scrollTop=0;({calc:calcTool,table:tableTool,mol:molTool,pics:picTool,balls:ballTool})[TL.tab](b)}
+function toolTab(){const b=$('#tlb');b.scrollTop=0;({calc:calcTool,table:tableTool,mol:molTool,pics:picTool,balls:ballTool,sims:simTool})[TL.tab](b)}
+// ---------- simulators: every land's simulator you have met (all of them in the two realms, where the library lists them too)
+function simTool(b){const pre=LEVEL==='pre',all=LEVEL==='hs'||LEVEL==='col';
+ const met=z=>all||(S.seen&&S.seen[z])||(S.done&&S.done[z])||(S.talked&&S.talked[z]);
+ const L=ORDER.filter(z=>simFor(z));const have=L.filter(met);
+ if(pre){b.innerHTML=have.length?`<div class="simlist">${have.map(z=>`<button class="btn alt pb" data-s="${z}" aria-label="${SIMS[simFor(z)].title}" style="font-size:40px;justify-content:center">${(PREPIC[z]||['🔬'])[1]||'🔬'}</button>`).join('')}</div>`:`<p class="note" style="font-size:40px;text-align:center">👋🧑‍🏫 ➡️ 🔬</p>`;}
+ else b.innerHTML=`<p class="note">${all?'Every simulator in this realm. Move the sliders and watch the numbers change.':'A teacher’s simulator shows up here once you have met that teacher.'}</p><div class="simlist">${have.map(z=>{const sp=SIMS[simFor(z)];return `<button class="btn alt" data-s="${z}"><span style="font-size:24px">🔬</span><span><b>${sp.title}</b><small>${ZD[z].title} · ${ZD[z].t.name}</small></span></button>`}).join('')}</div>${have.length<L.length?`<p class="note">${L.length-have.length} more to find.</p>`:''}`;
+ b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{AU.unlock();snd('pick');openSim(simFor(x.dataset.s))})}
 
 // ---------- calculator: a small parser, no eval
 const CONSTS=[['N<sub>A</sub>','Nₐ',6.02214076e23,'Avogadro’s number, per mole'],['R','R',8.314462618,'gas constant, J/(mol·K)'],['R<small>atm</small>','Rₐ',0.082057366,'gas constant, L·atm/(mol·K)'],
