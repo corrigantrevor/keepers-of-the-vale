@@ -162,7 +162,7 @@ function battle(o){
   animId=requestAnimationFrame(frame)};
  frame();
  bc.addEventListener('pointerdown',ev=>{if(C.lock)return;const r=bc.getBoundingClientRect();const x=ev.clientX-r.left;let best=-1,bd=1e9;C.foes.forEach((f,i)=>{if(f.hp<=0)return;const d=Math.abs(posX(i)-x);if(d<bd){bd=d;best=i}});if(best>=0){C.tgt=best;info()}});
- const log=(txt,kind,voice)=>{const e=$('#clog');if(!e)return;e.textContent=txt;e.className='clog'+(kind?' '+kind:'');if(voice)AU.speak('flick',txt,'replace')};
+ const log=(txt,kind,voice)=>{const e=$('#clog');if(!e)return;e.textContent=txt;e.className='clog'+(kind?' '+kind:'');if(voice)AU.cue('flick',txt,8)};
  const info=()=>{const f=C.foes[C.tgt];if(!f||f.hp<=0){const i=C.foes.findIndex(x=>x.hp>0);if(i<0)return;C.tgt=i;return info()}
   const lbl=f.boss?(f.form>=0?`Now it is ${FORMS[f.form].lb[lvIx()]}`:'A big gloopy mess'):f.label;
   $('#tinfo').innerHTML=`<b>${f.name}</b> <span>${lbl}</span>${live().length>1?'<small>Tap a monster to aim at it.</small>':''}`};

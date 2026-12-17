@@ -327,6 +327,8 @@ There are 13 kinds of monster (fire sprites, noble gas ghosts, sodium imps, acid
 
 Every land has its own original music, made in the browser with the Web Audio API. The lines spoken by the guides, the quiz narrator and the monsters are recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open text-to-speech model (Apache 2.0), and served from `public/voice/`. Each character has a different voice, chosen from Kokoro's most natural-sounding ones and blended for the side characters. Pronunciation goes through [misaki](https://github.com/hexgrad/misaki), Kokoro's own pronunciation dictionary, with `tools/lexicon.py` adding the game's names (Hearthmoor, Oona, Murkling and others) and science words it would say wrongly. If a recording is missing, the game falls back to the device's own speech, and prefers Premium or Enhanced voices when they are installed.
 
+In challenges, labs and battles the voice says only a few words: the first short sentence of the task, a short question, or a cue like "Correct!" or "Super effective!". The full text stays on screen, answer choices are not read out, and any tap or new screen stops the voice at once, so a line never carries over to the next question. Little Keeper is the exception: its players can't read yet, so they still hear every word and every choice.
+
 ## Hosting (Cloudflare)
 
 The game runs as a Cloudflare Worker that serves static files, set up by `wrangler.jsonc`: it publishes the `public/` folder with no script and no build step. Every push to `main` rebuilds and redeploys it. The live address is https://keepers-of-the-vale.corrigantrevor.workers.dev.

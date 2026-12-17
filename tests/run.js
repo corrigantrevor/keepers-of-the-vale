@@ -15,6 +15,7 @@ win.HTMLElement.prototype.focus=function(){};
 if(process.env.FETCHDIR){const base=process.env.FETCHDIR;win.fetch=u=>{const f=require('path').join(base,String(u).replace(/^https:\/\/x\.test\//,''));const ok=fs.existsSync(f);win.__fetched=(win.__fetched||[]).concat(String(u));return Promise.resolve({ok,status:ok?200:404,json:()=>Promise.resolve(JSON.parse(fs.readFileSync(f,'utf8'))),arrayBuffer:()=>{const b=fs.readFileSync(f);return Promise.resolve(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))}})}}
 const ctx=dom.getInternalVMContext();
 if(process.env.PRELOAD)vm.runInContext(process.env.PRELOAD,ctx);if(process.env.STUBS)vm.runInContext(fs.readFileSync('/home/user/testenv/stubs.js','utf8'),ctx);
+if(process.env.CARRY){vm.runInContext(fs.readFileSync('/home/user/testenv/carry-stub.js','utf8'),ctx);process.on('exit',()=>{console.log('CARRY carried-over',win.__carry.length,'long lines',win.__long.length,'said',win.__said);[...new Set(win.__carry)].slice(0,6).forEach(t=>console.log('  OLD',t.slice(0,100)));[...new Set(win.__long)].slice(0,6).forEach(t=>console.log('  LONG',t.slice(0,100)))})}
 if(process.env.VOLOG){vm.runInContext("window.__vo=[];window.__voLog=i=>{let z='village';try{z=zoneAt(P.x,P.y);z=(typeof VZP==='function'?VZP():(LEVEL!=='gs'?LEVEL+':':''))+z}catch(e){}window.__vo.push([i.id,i.text,i.opt||0,z])}",ctx);process.on('exit',()=>{fs.appendFileSync(process.env.VOLOG,win.__vo.map(x=>JSON.stringify(x)).join('\n')+'\n')})}
 new vm.Script(code,{filename:'game.js'}).runInContext(ctx);
 const R=s=>vm.runInContext(s,ctx);

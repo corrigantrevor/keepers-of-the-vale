@@ -233,17 +233,30 @@ const AU=(()=>{
  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){hush();try{ac.suspend()}catch(e){}}else if(started){try{ac.resume()}catch(e){}}});
  // ---------- read new text that appears in puzzles and battles
  const last=new WeakMap();let modalWho='quiz';
+ // Challenges and battles say only a few words: the first short sentence, never the whole screen, and any new
+ // screen or button tap stops what was playing. Little Keeper players can't read yet, so they still hear everything.
+ const isPre=()=>typeof LEVEL!=='undefined'&&LEVEL==='pre';
+ const nwords=s=>String(s).trim().split(/\s+/).filter(Boolean).length;
+ function first(t,max){const s=((String(t).replace(/<[^>]*>/g,' ').trim().match(/^(?:[^.!?]|[.!?]+(?!["”’)]*(?:\s|$)))+[.!?]*["”’)]*/)||[''])[0]).trim();if(!s||!/[a-z0-9]/i.test(s))return '';if(nwords(clean(s))<=max)return s;
+  const c=s.split(':')[0].trim();return c!==s&&/[a-z]/i.test(c)&&nwords(clean(c))<=6?c+'.':''}
+ let cueAt=-1e9;   // a feedback cue said in the same tap as a new screen finishes first, then the new screen's words follow
+ function cue(who,text,max){cueAt=performance.now();if(isPre())return speak(who,text,'replace');const s=first(text,max||10);if(s)speak(who,s,'replace');else hush()}
+ const tkMode=()=>performance.now()-cueAt<400?'next':'replace';
  function scan(){
   const sh=document.getElementById('sheet');if(!sh||document.getElementById('modal').hidden)return;
   const tk=sh.querySelector('#tk');
-  if(tk&&last.get(tk)!==tk.textContent){last.set(tk,tk.textContent);const sm=tk.querySelector('small');const main=tk.textContent.slice(0,tk.textContent.length-(sm?sm.textContent.length:0));speak(modalWho,main+(sm?'. '+sm.textContent:''),'next')}
-  sh.querySelectorAll('.q').forEach(q=>{if(last.get(q))return;last.set(q,1);const opts=[...q.parentNode.querySelectorAll('.opt')].map(o=>o.textContent);
-   speak('quiz',[q.textContent,...(opts.length>1?['Is it:',...opts.slice(0,-1).map(o=>({opt:o})),'Or:',{opt:opts[opts.length-1]}]:[])],'replaceQuiz')});
-  sh.querySelectorAll('.why').forEach(w=>{if(last.get(w))return;last.set(w,1);speak('quiz',w.textContent,'replaceQuiz')});
+  if(tk&&last.get(tk)!==tk.textContent){last.set(tk,tk.textContent);const sm=tk.querySelector('small');const main=tk.textContent.slice(0,tk.textContent.length-(sm?sm.textContent.length:0));
+   const s=isPre()?main+(sm?'. '+sm.textContent:''):first(main,12);if(s)speak(modalWho,s,tkMode());else if(tkMode()==='replace')hush()}
+  sh.querySelectorAll('.q').forEach(q=>{if(last.get(q))return;last.set(q,1);
+   if(isPre()){const opts=[...q.parentNode.querySelectorAll('.opt')].map(o=>o.textContent);
+    speak('quiz',[q.textContent,...(opts.length>1?['Is it:',...opts.slice(0,-1).map(o=>({opt:o})),'Or:',{opt:opts[opts.length-1]}]:[])],'replace');return}
+   speak('quiz',nwords(clean(q.textContent))<=14?q.textContent:'Pick the answer.','replace')});
+  sh.querySelectorAll('.why').forEach(w=>{if(last.get(w))return;last.set(w,1);cue('quiz',w.textContent,8)});
  }
+ try{document.getElementById('modal').addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('button,.opt,[data-m],[data-z]'))hush()},true)}catch(e){}
  try{new MutationObserver(scan).observe(document.getElementById('modal'),{childList:true,subtree:true,characterData:true})}catch(e){}
  setTimeout(loadIdx,0);
- return{ctx,sfxOut,unlock,play,hush,speak,clean,musicLevel,
+ return{ctx,sfxOut,unlock,play,hush,speak,cue,first,clean,musicLevel,
   set who(w){modalWho=w},get who(){return modalWho},
   zone(z){if(started)play(z);prefetch(z)},prefetch,items,vkey,loadIdx,get idx(){return VIDX},
   canSpeak,get voices(){return VMAP}}
