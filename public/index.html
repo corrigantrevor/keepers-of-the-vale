@@ -197,7 +197,7 @@ body.pre .why{font-size:18px;text-align:center}
 .pool{position:relative;height:130px;max-width:240px;margin:0 auto;border-radius:16px;background:linear-gradient(#fff 0 26%,#7cc6e8 26% 100%);border:3px solid #6a9aa6;overflow:hidden}
 .pool .obj{position:absolute;left:50%;top:2px;transform:translateX(-50%);font-size:50px;line-height:1;transition:top 1s ease-in}
 .ppic.up .pool .obj{top:12px}.ppic.down .pool .obj{top:74px}
-.lvb{display:block;text-align:left;line-height:1.25}.lvb small{font-weight:700;opacity:.85}.lvb .lvd{display:block;font-size:13px;margin-top:3px}
+.lvb{display:block;text-align:left;line-height:1.25}.lvb small,.lvb .lvq{font-weight:700;opacity:.85}.lvb .lvd{display:block;font-size:13px;margin-top:3px}
 .dt{border-collapse:collapse;margin:6px auto;font-size:13px;text-align:center}.dt td,.dt th{border:1px solid var(--line);padding:3px 6px}
 .end{text-align:center}
 .end .big2{color:var(--teal)}
@@ -1027,7 +1027,7 @@ const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').ma
 let SAVEKEY='keepers-vale-v1';
 let T=40,DPR=1,VW=300,VH=300,NOW=0,S=null,started=false;
 genWorld();
-const fresh=()=>({v:1,lvl:typeof LEVEL==='string'?LEVEL:'gs',act:0,music:true,voice:true,x:START[0],y:START[1],dir:'down',hearts:5,xp:0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
+const fresh=()=>({v:1,lvl:typeof LEVEL==='string'?LEVEL:'gs',act:0,music:true,voice:true,x:START[0],y:START[1],dir:'down',realm:1,hearts:LEVEL==='hs'||LEVEL==='col'?10:5,xp:typeof REALMXP!=='undefined'&&REALMXP[LEVEL]||0,potions:1,done:{},gates:{},shards:{},chests:{},talked:{},intro:false,won:false,sound:true});
 function loadSave(){try{const r=localStorage.getItem(SAVEKEY);const o=r?JSON.parse(r):null;return o&&o.v===1?o:null}catch(e){return null}}
 function save(){if(!S)return;S.x=P.x;S.y=P.y;S.dir=P.dir;try{localStorage.setItem(SAVEKEY,JSON.stringify(S))}catch(e){}}
 const lvl=()=>1+Math.floor(S.xp/100);
@@ -1302,7 +1302,7 @@ function finishMini(z,replay){if(LEVEL==='pre')return preFinish(z,replay);
  const d=ZD[z];
  if(replay){S.hearts=maxH();save();return say([who(d.t.id,d.t.name,'Splendid practice! Your mind is as sharp as ever.')])}
  S.done[z]=true;S.hearts=maxH();save();updHUD();
- const nextName=ZD[d.gateTo].name;const nm=ACT?[]:moveUnlockedBy(z).map(m=>m.n);
+ const nextName=ZD[d.gateTo].name;const nm=DEPTH()?[]:moveUnlockedBy(z).map(m=>m.n);
  say([who(d.t.id,d.t.name,`You did it! This is the ${d.kname}.`+(nm.length?` And you learned ${nm.join(' and ')}!`:'')),
   flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! Now let’s beat the Murkling at the gate to ${nextName}.`)],()=>gainXP(50));
 }
@@ -1623,7 +1623,7 @@ const FORMS=[{tags:['acid'],lb:['an acid','HCl','HClO₄'],col:'#b8b23a'},{tags:
  {tags:['base'],lb:['a base','KOH','NH₃'],col:'#3f86b0'},{tags:['cation'],lb:['a positive ion','Al³⁺','Cr³⁺'],col:'#b04a4a'},
  {tags:['ice'],lb:['frozen solid','H₂O(s)','CO₂(s)'],col:'#7fb7d0'}];
 const lvIx=()=>LEVEL==='col'?2:LEVEL==='hs'?1:0;
-const hasMove=m=>!m.un||ACT>0||!!S.done[m.un];
+const hasMove=m=>!m.un||DEPTH()>0||!!S.done[m.un];
 const myMoves=()=>MOVES.filter(hasMove);
 function moveUnlockedBy(z){return MOVES.filter(m=>m.un===z)}
 function effect(m,tags){let mult=1,line='',best=0;
@@ -1664,9 +1664,9 @@ function mkFoe(id,hp,extra){const f=FOES[id];return Object.assign({id,f,name:f.n
 const landIx=z=>Math.max(0,ORDER.indexOf(z));
 function mobFoes(z){
  const li=landIx(z);let pool=POOL[z]||POOL.village;
- if(ACT>0)pool=pool.concat(shuffle(ALLFOES).slice(0,3));
+ if(DEPTH()>0)pool=pool.concat(shuffle(ALLFOES).slice(0,3));
  const n=li<1?1+(Math.random()<.3):li<3?1+(Math.random()<.55):1+Math.floor(Math.random()*3);
- const hp=4+li+ACT*4;
+ const hp=4+li+DEPTH()*4;
  return Array.from({length:n},()=>mkFoe(oneOf(pool),hp+Math.floor(Math.random()*2)))}
 
 // o: {mob:true,zone,foes,onWin,onRun} | gate {topic,zone,onWin} | boss {boss:true,onWin}
@@ -1676,10 +1676,10 @@ function battle(o){
  const z=o.zone||zoneAt(P.x,P.y);
  let foes,mode,title,small,col;
  if(o.boss){mode='boss';title='The Muddle';small='Final battle';col='#4b3a6a';
-  foes=[mkFoe('murk',40+ACT*8,{name:'The Muddle',boss:true,pat:['hit','rest','charge','big','rest'],pi:0,form:-1})]}
+  foes=[mkFoe('murk',40+DEPTH()*8,{name:'The Muddle',boss:true,pat:['hit','rest','charge','big','rest'],pi:0,form:-1})]}
  else if(o.mob){mode='mob';foes=o.foes;title=foes.length>1?`${foes.length} monsters!`:foes[0].name;small='Wild monsters';col='#3d6b5e'}
  else{mode='gate';title='Murkling';small='Gate battle';col='#6d5a8a';const li=landIx(z);
-  foes=[mkFoe('murk',8+li+ACT*5,{pat:['rest','hit','rest','charge','big','rest'],pi:0})];if(li>=2||ACT>0)foes.push(mkFoe(oneOf(POOL[z]||POOL.village),4+li+ACT*4))}
+  foes=[mkFoe('murk',8+li+DEPTH()*5,{pat:['rest','hit','rest','charge','big','rest'],pi:0})];if(li>=2||DEPTH()>0)foes.push(mkFoe(oneOf(POOL[z]||POOL.village),4+li+DEPTH()*4))}
  const bank=mode==='boss'?shuffle(ORDER.map(k=>shuffle(QB[ZD[k].topic]).slice(0,2)).flat()):mode==='gate'?shuffle(QB[o.topic||ZD[z].topic]):[];
  CB={o,mode,foes,energy:3,turn:0,shield:false,lock:false,tgt:0,bank,qi:0,fx:[],t0:performance.now(),hurtT:-9,riddles:0,over:false,summoned:false};
  const C=CB;
@@ -1748,7 +1748,7 @@ function battle(o){
  function afterPlayer(){if(C.over)return;
   if(!live().length)return win();
   if(mode==='boss'){const b=C.foes[0];
-   if(b.hp>0&&!C.summoned&&b.hp<b.max/2){C.summoned=true;C.foes.push(mkFoe('pup',6+ACT*4,{pat:['rest','hit','rest']}));log('The Muddle splits off a Goo Pup!','bad')}}
+   if(b.hp>0&&!C.summoned&&b.hp<b.max/2){C.summoned=true;C.foes.push(mkFoe('pup',6+DEPTH()*4,{pat:['rest','hit','rest']}));log('The Muddle splits off a Goo Pup!','bad')}}
   enemyPhase(live().slice(),0)}
  function enemyPhase(list,i){if(C.over)return;
   if(i>=list.length){C.turn++;C.shield=false;
@@ -1798,7 +1798,7 @@ function spawnMob(z){
   if(Math.abs(x-START[0])+Math.abs(y-START[1])<6)continue;
   if(ents.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<3))continue;
   if(P&&Math.abs(x-P.x)+Math.abs(y-P.y)<5)continue;
-  const pool=POOL[z];const id=ACT>0&&Math.random()<.4?oneOf(ALLFOES):oneOf(pool);
+  const pool=POOL[z];const id=DEPTH()>0&&Math.random()<.4?oneOf(ALLFOES):oneOf(pool);
   MOBS.push({z,id,x,y,fx:x,fy:y,t:1,cd:Math.random()*1.5,stun:0,dead:0});return}}
 function mobAt(x,y){return MOBS.find(m=>!m.dead&&m.x===x&&m.y===y)}
 function updMobs(dt){
@@ -1862,10 +1862,12 @@ const LVNAME={pre:'Little Keeper',gs:'Grade school',hs:'High school',col:'Colleg
 const LVKEY={pre:'keepers-vale-pre-v1',gs:'keepers-vale-v1',hs:'keepers-vale-hs-v1',col:'keepers-vale-col-v1'};
 const ZDG={};for(const z of ORDER){const d=ZD[z];ZDG[z]={title:d.title,topic:d.topic,chal:d.chal,lesson:d.lesson,recap:d.recap,flines:d.f.lines,sign:d.sign}}
 const LVDATA={};   // filled by hs.js and col.js: {zones:{z:{title,topic,kname,chal,lesson,recap,lab}},qb:{topic:[...]},ending:'...'}
-// High school and College play in worlds: world 1 is the grade school Vale, and each world after the boss goes deeper
+// Each level is one realm. Grade school is the Vale; High school and College are deeper realms picked straight from the title screen
 let ACT=0;
-const ACTS={pre:['pre'],gs:['gs'],hs:['gs','hs'],col:['gs','hs','col']};
+const ACTS={pre:['pre'],gs:['gs'],hs:['hs'],col:['col']};
+const DEPTHS=['gs','hs','col'];
 const SRC=()=>(ACTS[LEVEL]||['gs'])[ACT]||'gs';
+const DEPTH=()=>Math.max(0,DEPTHS.indexOf(SRC()));
 const VZP=()=>{const s=SRC();return s==='gs'?'':s+':'};
 const ZN0={};for(const z of [...ORDER,'heart','sea'])ZN0[z]=ZD[z].name;
 const PAL0=JSON.parse(JSON.stringify(PAL));
@@ -1875,7 +1877,7 @@ const WORLDS=[{title:'The Vale'},
  {title:'The Deep Vale',tint:[150,.65,.82],names:{village:'Obsidian Keep',woods:'Moonroot Wilds',lake:'Tidewell Abyss',caves:'Quartz Labyrinth',ember:'Solar Furnace',marsh:'Alchemist Mire',sky:'Celestial Library',heart:'Core of the Vale',sea:'The Night Sea'},
   tock:'This is the deepest layer of the Vale. The labs here go all the way: the full AP course, then organic and polymer chemistry.'}];
 const SHORT0={village:'Hearthmoor'};
-function renm(t){if(!t||!ACT)return t;if(Array.isArray(t))return t.map(renm);const N=WORLDS[ACT].names;let s=t;for(const z of Object.keys(N))s=s.split(ZN0[z]).join(N[z]);for(const z of Object.keys(SHORT0))s=s.split(SHORT0[z]).join(N[z]);return s}
+function renm(t){if(!t||!DEPTH())return t;if(Array.isArray(t))return t.map(renm);const N=WORLDS[DEPTH()].names;let s=t;for(const z of Object.keys(N))s=s.split(ZN0[z]).join(N[z]);for(const z of Object.keys(SHORT0))s=s.split(SHORT0[z]).join(N[z]);return s}
 function tintHex(h,[dh,sm,lm]){const n=parseInt(h.slice(1),16);let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0,L=(mx+mn)/2;const d=mx-mn;
  if(d){S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}
@@ -1883,10 +1885,10 @@ function tintHex(h,[dh,sm,lm]){const n=parseInt(h.slice(1),16);let r=(n>>16&255)
  const f=k=>{const a=S*Math.min(L,1-L),kk=(k+H/30)%12;return L-a*Math.max(-1,Math.min(kk-3,9-kk,1))};
  return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}
 function applyAct(a){
- ACT=Math.max(0,Math.min(a|0,(ACTS[LEVEL]||['gs']).length-1));const src=SRC(),Wd=WORLDS[ACT]||WORLDS[0];
+ ACT=Math.max(0,Math.min(a|0,(ACTS[LEVEL]||['gs']).length-1));const src=SRC(),Wd=WORLDS[DEPTH()]||WORLDS[0];
  for(const z of ORDER){const sz=src==='gs'?ZDG[z]:LVDATA[src].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=sz[k]??ZDG[z][k];
   d.lesson=renm(d.lesson);d.lab=src==='gs'?null:sz.lab;d.f.lines=renm(sz.flines||ZDG[z].flines);d.sign=renm(sz.sign||ZDG[z].sign)}
- for(const z of [...ORDER,'heart','sea'])ZD[z].name=ACT&&Wd.names?Wd.names[z]:ZN0[z];
+ for(const z of [...ORDER,'heart','sea'])ZD[z].name=DEPTH()&&Wd.names?Wd.names[z]:ZN0[z];
  if(src!=='gs')Object.assign(QB,LVDATA[src].qb);
  for(const z of Object.keys(PAL))for(const k of ['g','g2','p','p2','lf','lf2','lf3'])if(PAL0[z][k])PAL[z][k]=Wd.tint?tintHex(PAL0[z][k],Wd.tint):PAL0[z][k];
  try{cache.clear()}catch(e){}
@@ -1896,9 +1898,17 @@ function useLevel(L){
  try{document.body.classList.toggle('pre',LEVEL==='pre')}catch(e){}
  applyAct(0);
 }
-// which world a save is in; older High school and College saves had no worlds, so they carry on in the world with their labs
-function actOfSave(o,L){if(!o)return 0;if(o.act!=null)return o.act|0;const i=(ACTS[L]||[]).indexOf(L);return i>0&&(Object.keys(o.done||{}).length||o.won)?i:0}
-function syncAct(){if(!S)return;applyAct(actOfSave(S,LEVEL));S.act=ACT}
+// Saves from before realms: High school and College once started in the grade school lands (old worlds below).
+// A save that was still in an earlier world keeps its level, XP and shards and starts its own realm's lands fresh.
+const OLDACTS={hs:['gs','hs'],col:['gs','hs','col']};
+function actOfSave(o,L){return 0}
+function migrateRealm(o,L){if(!o||o.realm===1)return o;o.realm=1;if(!OLDACTS[L])return o;
+ const a=o.act!=null?o.act|0:((Object.keys(o.done||{}).length||o.won)?OLDACTS[L].length-1:0);
+ if(OLDACTS[L][a]!==L){o.done={};o.gates={};o.talked={};o.chests={};o.won=false;o.intro=false;o.x=START[0];o.y=START[1];o.dir='down';
+  o.xp=Math.max(o.xp||0,REALMXP[L]||0);o.hearts=Math.min(10,5+Math.floor(o.xp/100))}
+ o.act=0;return o}
+const REALMXP={hs:900,col:1800};   // a new realm starts with the level a Keeper who finished the realm before it would have
+function syncAct(){if(!S)return;migrateRealm(S,LEVEL);applyAct(0);S.act=ACT}
 // ---- lab runner: a lab is a list of steps; each step draws into #lab and calls next()
 let LABAUTO=null;   // used by the automated tests to finish an interactive step
 function runLab(z,rep){
@@ -2718,7 +2728,7 @@ function showTab(t){
    <button class="btn alt wide" id="ovoi">Voices: ${onoff('voice')}</button>${AU.canSpeak?'':'<p class="note">This device or browser cannot read aloud, so voices are off.</p>'}
    <button class="btn alt wide" id="osnd">Sound effects: ${S.sound?'on':'off'}</button>
    <button class="btn alt wide" id="ohelp">How to play</button>
-   <button class="btn alt wide" id="olvl">Level: ${LVNAME[LEVEL]}. Change level</button>
+   <button class="btn alt wide" id="olvl">Level: ${LVTITLE[LEVEL]}. Change level</button>
    <button class="btn alt wide" id="onew">Start over</button><div id="oconf"></div></div>
    <p class="note" style="margin-top:12px">Your quest saves by itself on this device. Each level keeps its own save.</p>`;
   $('#osnd').onclick=()=>{S.sound=!S.sound;save();$('#osnd').textContent=`Sound effects: ${S.sound?'on':'off'}`;snd('good');updAud()};
@@ -2726,13 +2736,13 @@ function showTab(t){
   $('#ovoi').onclick=()=>{AU.unlock();S.voice=S.voice===false;save();if(!S.voice)AU.hush();else AU.speak('quiz','Voices are on.','replace');$('#ovoi').textContent=`Voices: ${onoff('voice')}`;updAud()};
   $('#ohelp').onclick=()=>{closeModal();say(helpPages())};
   $('#olvl').onclick=()=>{save();closeModal();toTitle()};
-  $('#onew').onclick=()=>{$('#oconf').innerHTML=`<div class="fb bad">This erases your ${LVNAME[LEVEL].toLowerCase()} keystones, shards and level. Your other levels stay as they are.</div>`+'<button class="btn wide" id="oyes" style="background:var(--bad)">Yes, start over</button>';
+  $('#onew').onclick=()=>{$('#oconf').innerHTML=`<div class="fb bad">This erases your ${LVTITLE[LEVEL]} keystones, shards and level. Your other levels stay as they are.</div>`+'<button class="btn wide" id="oyes" style="background:var(--bad)">Yes, start over</button>';
    $('#oyes').onclick=()=>{try{localStorage.removeItem(SAVEKEY)}catch(e){}closeModal();newGame()}};
  }
 }
 const helpPages=()=>LEVEL==='pre'?preHelp():[flick('Tap the ground to walk there. On a computer, the arrow keys or W A S D work too.'),
  flick('Bump into a monster to battle it. Pick the move whose chemistry beats what the monster is made of.'),
- flick('Each teacher’s challenge wins a Keystone and a new move. The yellow arrow points to your next goal.')];
+ DEPTH()?flick('Each teacher’s lab wins a Keystone. You already know every move. The yellow arrow points to your next goal.'):flick('Each teacher’s challenge wins a Keystone and a new move. The yellow arrow points to your next goal.')];
 
 function winGame(){
  if(ACT<(ACTS[LEVEL]||[]).length-1)return nextWorld();
@@ -2800,22 +2810,30 @@ function loop(ts){const t=ts/1000;const dt=Math.min(.05,last?t-last:0);last=t;NO
 function placePlayer(){P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir=S.dir||'down';P.moving=false;F.x=F.fx=S.x;F.y=F.fy=Math.min(H-1,S.y+1);if(solid(F.x,F.y)){F.y=F.fy=S.y}F.t=1;lastZone=zoneAt(P.x,P.y)}
 function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;placePlayer();spawnMobs();mobGrace=2;AU.play(zoneAt(P.x,P.y));updHUD();$('#hud').classList.add('on');$('#goal').classList.add('on');
  if(!S.intro){S.intro=true;save();
-  if(LEVEL==='pre')say(preIntro());else say([flick('Hi! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
+  if(LEVEL==='pre')say(preIntro());else if(DEPTH())say(realmIntro());else say([flick('Hi! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
    flick('The Muddle smashed the Great Table of Elements, and its monsters are loose all over the Vale. Let’s go fight them!'),
    ...helpPages().slice(0,2),
    flick('Smith Oona lives right here in Hearthmoor. Follow the yellow arrow!')])}
  else banner(ZD[zoneAt(P.x,P.y)].name,'Welcome back, Keeper');
 }
+function realmIntro(){const Wd=WORLDS[DEPTH()];return [
+  flick(`Welcome to ${Wd.title.replace(/^The /,'the ')}, Keeper! It lies deep under the Vale, and the Muddle has been hiding down here.`),
+  who('tock','Archivist Tock',REALMTOCK[LEVEL]),
+  flick('The monsters here are tougher, but you already know every move. Pick the move whose chemistry beats what each monster is made of.'),
+  flick(`${ZD.village.t.name} has a lab ready right here in ${ZD.village.name}. Follow the yellow arrow!`)]}
+const REALMTOCK={hs:'Every teacher down here runs a real lab: gases, stoichiometry, titrations, electrochemistry and nuclear decay. It is a full year of high school chemistry.',
+ col:'The labs here go all the way: the full AP Chemistry course, then organic and polymer chemistry. It is college chemistry.'};
 function newGame(){S=fresh();syncAct();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
 const LVINFO={pre:['Little Keeper','Ages 4 to 6, no reading needed. Every word is spoken. Picture games about ice and water, floating and sinking, hot and cold, mixing colors, sorting and counting.'],
  gs:['Grade school','Ages 8 to 13. Atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole.'],
- hs:['High school','Two worlds. The first starts gently with the grade school lands. After its boss, a deeper world opens with a full year of general chemistry and a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.'],
- col:['College','Three worlds that ramp up. Grade school basics first, then the high school labs, then the whole AP Chemistry course at full depth plus intro organic and polymer chemistry. Built to get you ready for a 5.']};
+ hs:['The Starforge Reaches','A new realm deep under the Vale, for Keepers ready to move on. A full year of general chemistry with a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.','High school'],
+ col:['The Deep Vale','The deepest realm. The whole AP Chemistry course at full depth, plus intro organic and polymer chemistry, with a lab in every land. Built to get you ready for a 5.','College']};
+const LVTITLE={pre:'Little Keeper',gs:'Grade school',hs:'The Starforge Reaches (High school)',col:'The Deep Vale (College)'};
 const LVICON={pre:'🧸',gs:'🎒',hs:'🔬',col:'🎓'};
-function lvProgress(L){try{const o=JSON.parse(localStorage.getItem(LVKEY[L])||'null');if(o&&o.v===1){const w=ACTS[L].length>1?`World ${actOfSave(o,L)+1} of ${ACTS[L].length}, `:'';return o.won?'Finished':`${w}${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}}catch(e){}return ''}
+function lvProgress(L){try{const o=migrateRealm(JSON.parse(localStorage.getItem(LVKEY[L])||'null'),L);if(o&&o.v===1){const w=ACTS[L].length>1?`World ${actOfSave(o,L)+1} of ${ACTS[L].length}, `:'';return o.won?'Finished':`${w}${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}}catch(e){}return ''}
 function pickScreen(){
  $('#tsub').textContent='Choose your level. Each level keeps its own save.';
- $('#tbx').innerHTML=['pre','gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='pre'?'':' alt'} lvb${L==='pre'?' lvpre':''}" id="l${L}"><span class="lvi">${LVICON[L]}</span><b>${LVINFO[L][0]}</b>${p?` <small>(${p})</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
+ $('#tbx').innerHTML=['pre','gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='pre'?'':' alt'} lvb${L==='pre'?' lvpre':''}" id="l${L}"><span class="lvi">${LVICON[L]}</span><b>${LVINFO[L][0]}</b>${LVINFO[L][2]?` <span class="lvq">(${LVINFO[L][2]})</span>`:''}${p?` <small>· ${p}</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
  for(const L of ['pre','gs','hs','col'])$('#l'+L).onclick=()=>{AU.unlock();snd('pick');levelScreen(L)};
 }
 function levelScreen(L){
@@ -2829,7 +2847,7 @@ function levelScreen(L){
   $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
   $('#bback').onclick=()=>{AU.hush();pickScreen()};return}
  AU.speak('quiz',LVINFO[L][0]+'.','replace');
- $('#tsub').textContent=LVINFO[L][0]+': '+LVINFO[L][1];
+ $('#tsub').textContent=LVTITLE[L]+': '+LVINFO[L][1];
  $('#tbx').innerHTML=`${sv?'<button class="btn" id="bcont">Continue your quest</button>':''}<button class="btn${sv?' alt':''}" id="bnew">Start a new quest</button><button class="btn alt" id="bback">Choose another level</button>`;
  let armed=false;
  if(sv)$('#bcont').onclick=()=>{snd('good');begin()};

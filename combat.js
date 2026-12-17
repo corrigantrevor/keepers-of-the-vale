@@ -66,7 +66,7 @@ const FORMS=[{tags:['acid'],lb:['an acid','HCl','HClO₄'],col:'#b8b23a'},{tags:
  {tags:['base'],lb:['a base','KOH','NH₃'],col:'#3f86b0'},{tags:['cation'],lb:['a positive ion','Al³⁺','Cr³⁺'],col:'#b04a4a'},
  {tags:['ice'],lb:['frozen solid','H₂O(s)','CO₂(s)'],col:'#7fb7d0'}];
 const lvIx=()=>LEVEL==='col'?2:LEVEL==='hs'?1:0;
-const hasMove=m=>!m.un||ACT>0||!!S.done[m.un];
+const hasMove=m=>!m.un||DEPTH()>0||!!S.done[m.un];
 const myMoves=()=>MOVES.filter(hasMove);
 function moveUnlockedBy(z){return MOVES.filter(m=>m.un===z)}
 function effect(m,tags){let mult=1,line='',best=0;
@@ -107,9 +107,9 @@ function mkFoe(id,hp,extra){const f=FOES[id];return Object.assign({id,f,name:f.n
 const landIx=z=>Math.max(0,ORDER.indexOf(z));
 function mobFoes(z){
  const li=landIx(z);let pool=POOL[z]||POOL.village;
- if(ACT>0)pool=pool.concat(shuffle(ALLFOES).slice(0,3));
+ if(DEPTH()>0)pool=pool.concat(shuffle(ALLFOES).slice(0,3));
  const n=li<1?1+(Math.random()<.3):li<3?1+(Math.random()<.55):1+Math.floor(Math.random()*3);
- const hp=4+li+ACT*4;
+ const hp=4+li+DEPTH()*4;
  return Array.from({length:n},()=>mkFoe(oneOf(pool),hp+Math.floor(Math.random()*2)))}
 
 // o: {mob:true,zone,foes,onWin,onRun} | gate {topic,zone,onWin} | boss {boss:true,onWin}
@@ -119,10 +119,10 @@ function battle(o){
  const z=o.zone||zoneAt(P.x,P.y);
  let foes,mode,title,small,col;
  if(o.boss){mode='boss';title='The Muddle';small='Final battle';col='#4b3a6a';
-  foes=[mkFoe('murk',40+ACT*8,{name:'The Muddle',boss:true,pat:['hit','rest','charge','big','rest'],pi:0,form:-1})]}
+  foes=[mkFoe('murk',40+DEPTH()*8,{name:'The Muddle',boss:true,pat:['hit','rest','charge','big','rest'],pi:0,form:-1})]}
  else if(o.mob){mode='mob';foes=o.foes;title=foes.length>1?`${foes.length} monsters!`:foes[0].name;small='Wild monsters';col='#3d6b5e'}
  else{mode='gate';title='Murkling';small='Gate battle';col='#6d5a8a';const li=landIx(z);
-  foes=[mkFoe('murk',8+li+ACT*5,{pat:['rest','hit','rest','charge','big','rest'],pi:0})];if(li>=2||ACT>0)foes.push(mkFoe(oneOf(POOL[z]||POOL.village),4+li+ACT*4))}
+  foes=[mkFoe('murk',8+li+DEPTH()*5,{pat:['rest','hit','rest','charge','big','rest'],pi:0})];if(li>=2||DEPTH()>0)foes.push(mkFoe(oneOf(POOL[z]||POOL.village),4+li+DEPTH()*4))}
  const bank=mode==='boss'?shuffle(ORDER.map(k=>shuffle(QB[ZD[k].topic]).slice(0,2)).flat()):mode==='gate'?shuffle(QB[o.topic||ZD[z].topic]):[];
  CB={o,mode,foes,energy:3,turn:0,shield:false,lock:false,tgt:0,bank,qi:0,fx:[],t0:performance.now(),hurtT:-9,riddles:0,over:false,summoned:false};
  const C=CB;
@@ -191,7 +191,7 @@ function battle(o){
  function afterPlayer(){if(C.over)return;
   if(!live().length)return win();
   if(mode==='boss'){const b=C.foes[0];
-   if(b.hp>0&&!C.summoned&&b.hp<b.max/2){C.summoned=true;C.foes.push(mkFoe('pup',6+ACT*4,{pat:['rest','hit','rest']}));log('The Muddle splits off a Goo Pup!','bad')}}
+   if(b.hp>0&&!C.summoned&&b.hp<b.max/2){C.summoned=true;C.foes.push(mkFoe('pup',6+DEPTH()*4,{pat:['rest','hit','rest']}));log('The Muddle splits off a Goo Pup!','bad')}}
   enemyPhase(live().slice(),0)}
  function enemyPhase(list,i){if(C.over)return;
   if(i>=list.length){C.turn++;C.shield=false;
@@ -241,7 +241,7 @@ function spawnMob(z){
   if(Math.abs(x-START[0])+Math.abs(y-START[1])<6)continue;
   if(ents.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<3))continue;
   if(P&&Math.abs(x-P.x)+Math.abs(y-P.y)<5)continue;
-  const pool=POOL[z];const id=ACT>0&&Math.random()<.4?oneOf(ALLFOES):oneOf(pool);
+  const pool=POOL[z];const id=DEPTH()>0&&Math.random()<.4?oneOf(ALLFOES):oneOf(pool);
   MOBS.push({z,id,x,y,fx:x,fy:y,t:1,cd:Math.random()*1.5,stun:0,dead:0});return}}
 function mobAt(x,y){return MOBS.find(m=>!m.dead&&m.x===x&&m.y===y)}
 function updMobs(dt){

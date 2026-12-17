@@ -2,12 +2,12 @@
 
 **Play it here: https://keepers-of-the-vale.corrigantrevor.workers.dev**
 
-A fantasy exploration RPG that teaches chemistry at four levels: Little Keeper (for children who cannot read yet), grade school, a full year of high school general chemistry, and college level (AP Chemistry plus intro organic and polymer chemistry). The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and fights the monsters the Muddle has let loose. Every fight is won with chemistry: each new move the Keeper learns is a real reaction or property, and picking the move that beats what a monster is made of wins the fight. In the end the Keeper restores the Table and faces the Muddle. In the high school and college levels the Muddle escapes into deeper worlds, and the chemistry gets more detailed in each one.
+A fantasy exploration RPG that teaches chemistry at four levels: Little Keeper (for children who cannot read yet), grade school, a full year of high school general chemistry, and college level (AP Chemistry plus intro organic and polymer chemistry). The player is the new Keeper of the Vale. The Muddle has shattered the Great Table of Elements, and the Keeper travels through seven lands, learns from each land's teacher, wins a hands-on challenge, and fights the monsters the Muddle has let loose. Every fight is won with chemistry: each new move the Keeper learns is a real reaction or property, and picking the move that beats what a monster is made of wins the fight. In the end the Keeper restores the Table and faces the Muddle. The high school and college levels are realms of their own deep under the Vale, picked straight from the title screen, so a grade schooler who is ready can take what they learned and move on.
 
 - **Play it:** https://keepers-of-the-vale.corrigantrevor.workers.dev
-- **Levels:** Little Keeper (ages 4 to 6, no reading needed), Grade school (ages 8 to 13), High school, and College. Pick one on the title screen; each keeps its own save. Every line is read aloud.
+- **Levels:** Little Keeper (ages 4 to 6, no reading needed), Grade school (ages 8 to 13), The Starforge Reaches (High school), and The Deep Vale (College). Pick one on the title screen; each keeps its own save. Every line is read aloud.
 - **Devices:** iPhone and iPad (Safari), and any desktop browser. Tap to walk, or use the arrow keys.
-- **Length:** Little Keeper takes about 5 minutes a land, so a young child can play one land at a sitting; about 1 to 2 hours for the grade school level; the high school level has two worlds and the college level three, so they take several sittings.
+- **Length:** Little Keeper takes about 5 minutes a land, so a young child can play one land at a sitting; about 1 to 2 hours for the grade school level; the high school and college realms take several sittings each.
 
 ## Levels
 
@@ -17,24 +17,24 @@ The title screen asks for a level first. Each level has its own save, so four ch
 | --- | --- | --- |
 | Little Keeper | Ages 4 to 6, no reading needed | Picture games with every word spoken: tiny pieces (atoms), sorting with a magnet, ice, water and steam, floating and sinking, hot and cold, mixing colors, and counting. Wrong taps cost nothing. |
 | Grade school | Ages 8 to 13 | The original game: atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole. |
-| High school | A full-year high school or first-year college general chemistry course | World 1 is the grade school lands, as a gentle start. World 2: atomic structure, bonding and shape, gases, stoichiometry, thermochemistry and rates, equilibrium with acids, bases and titrations, electrochemistry, and nuclear chemistry, with a hands-on lab in every land. |
-| College | AP Chemistry, all nine units, plus intro organic and polymer chemistry | World 1 is the grade school lands and World 2 the high school labs, so the course ramps up. World 3: the full AP course framework at exam depth, then functional groups, reaction types and polymer chemistry. Every land there has a lab built around real data. |
+| The Starforge Reaches (High school) | A full-year high school or first-year college general chemistry course | Atomic structure, bonding and shape, gases, stoichiometry, thermochemistry and rates, equilibrium with acids, bases and titrations, electrochemistry, and nuclear chemistry, with a hands-on lab in every land. |
+| The Deep Vale (College) | AP Chemistry, all nine units, plus intro organic and polymer chemistry | The full AP course framework at exam depth, then functional groups, reaction types and polymer chemistry. Every land there has a lab built around real data. |
 
 The map, characters and story are the same in every level. The lessons, labs, notes and the riddles inside the fights change. Little Keeper has no monsters: its gentle picture riddles never take anything away.
 
-### Worlds in the high school and college levels
+### Realms
 
-The high school and college levels no longer start at full depth. They start in the same seven lands, with the same lessons and challenges, as the grade school level. When the player beats the Muddle there, it escapes through a crack under the Great Table into a deeper world with new land names and colors. The teachers come along, and their lessons pick up where the last world stopped. The player keeps their level, hearts and element shards, and wins the seven Keystones again.
+The high school and college levels are realms of their own. On the title screen they show as **The Starforge Reaches (High school)** and **The Deep Vale (College)**, and each starts straight in its own world, with new land names and colors, as if the Keeper had already finished the seven grade school lands. The Keeper starts with every battle move, a higher level (10 in the Starforge Reaches, 19 in the Deep Vale) and full hearts, and a short story scene explains that the Muddle fled deep under the Vale. The teachers come along with new lessons.
 
-| World | Lands | High school | College |
-| --- | --- | --- | --- |
-| 1. The Vale | Hearthmoor Village to the Heart of the Vale | Grade school lessons and challenges | Grade school lessons and challenges |
-| 2. The Starforge Reaches | Starforge Citadel to the Hollow Heart | High school labs (the last world) | High school labs |
-| 3. The Deep Vale | Obsidian Keep to the Core of the Vale | | AP Chemistry labs, then organic and polymer chemistry (the last world) |
+| Realm | Lands | Level |
+| --- | --- | --- |
+| The Vale | Hearthmoor Village to the Heart of the Vale | Grade school |
+| The Starforge Reaches | Starforge Citadel to the Hollow Heart | High school |
+| The Deep Vale | Obsidian Keep to the Core of the Vale | College |
 
-Saves from before worlds were added carry on: a high school save with progress continues in World 2, and a college save in World 3. A save with no Keystones yet starts in World 1.
+Saves from before realms carry on: a high school or college save that had already reached its own world keeps its Keystones. One that was still in the grade school lands starts its realm's lands fresh but keeps its level and shards.
 
-In the deeper worlds each land's challenge is a lab: the player runs an instrument or an experiment on screen, reads the data, and then answers calculation questions about it. Every answer comes with a worked explanation.
+In the deeper realms each land's challenge is a lab: the player runs an instrument or an experiment on screen, reads the data, and then answers calculation questions about it. Every answer comes with a worked explanation.
 
 ## Little Keeper level: learning objectives
 
@@ -154,12 +154,9 @@ The content lines up with these Next Generation Science Standards, from middle s
 
 ## High school level: learning objectives
 
-The high school level has two worlds, played in order.
+The high school level is the Starforge Reaches realm. It assumes the grade school objectives above, and the same teachers return with a lab in every land.
 
-1. **World 1, The Vale (the seven grade school lands).** The player starts here, with the same lessons, challenges and riddles as the grade school level. The objectives are the grade school ones above.
-2. **World 2, The Starforge Reaches (opens after World 1's final boss, the Muddle).** The same teachers return with a lab in every land. The objectives are below.
-
-### World 2: The Starforge Reaches
+### The Starforge Reaches
 
 #### 1. Starforge Citadel: Atomic Structure (Spectrometer Lab)
 
@@ -218,15 +215,11 @@ The player builds galvanic cells from a table of reduction potentials and watche
 
 ## College level: learning objectives
 
-The college level has three worlds, played in order.
+The college level is the Deep Vale realm. It assumes the grade school and high school objectives above; a student who wants the high school labs first can play the Starforge Reaches.
 
-1. **World 1, The Vale (the seven grade school lands).** The player starts here, with the grade school objectives above.
-2. **World 2, The Starforge Reaches (opens after World 1's final boss, the Muddle).** The high school labs and objectives above.
-3. **World 3, The Deep Vale (opens after World 2's final boss).** The AP Chemistry labs and the organic and polymer chemistry below.
+### The Deep Vale
 
-### World 3: The Deep Vale
-
-World 3 follows the College Board's AP Chemistry course framework. The table shows where each AP unit is taught. The questions are written to AP depth, with calculations, data analysis and "explain why" items like the exam's free-response questions.
+The Deep Vale follows the College Board's AP Chemistry course framework. The table shows where each AP unit is taught. The questions are written to AP depth, with calculations, data analysis and "explain why" items like the exam's free-response questions.
 
 | AP unit | Where it is taught |
 | --- | --- |
@@ -309,7 +302,7 @@ The college level covers every unit of the AP course and asks questions at exam 
 1. Open the page, pick a level, and tap **Start a new quest** (in Little Keeper, the big green arrow). Turn the sound on: music plays in every land and the characters talk.
 2. Follow the yellow arrow. Talk to the teacher in each land to hear the lesson, then take on the challenge to earn the land's Keystone.
 3. Fight. Monsters roam every land; bump into one to start a battle. The Murkling at each land's gate guards the road and asks riddles about the land during the fight: a right answer stuns it and refills spark, a wrong one costs a heart. In Little Keeper there are no monsters, and its picture riddles cost nothing. Fizz Tonics from chests restore hearts, and you can run from a roaming monster.
-4. Collect all seven Keystones, then face the Muddle in the Heart of the Vale. In the high school and college levels, beating it there opens the next world, until the last one.
+4. Collect all seven Keystones, then face the Muddle in the Heart of the Vale.
 5. The Satchel (top bar) holds quests, the element shards you have found, the teachers' notes, and options for music, voices and sound effects.
 
 Progress saves on the device, separately for each level, and the title screen shows which world each save is in. **Start over** and **Change level** are in Satchel > Options, and starting a new quest from the title screen also starts over.

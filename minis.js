@@ -29,7 +29,7 @@ function finishMini(z,replay){if(LEVEL==='pre')return preFinish(z,replay);
  const d=ZD[z];
  if(replay){S.hearts=maxH();save();return say([who(d.t.id,d.t.name,'Splendid practice! Your mind is as sharp as ever.')])}
  S.done[z]=true;S.hearts=maxH();save();updHUD();
- const nextName=ZD[d.gateTo].name;const nm=ACT?[]:moveUnlockedBy(z).map(m=>m.n);
+ const nextName=ZD[d.gateTo].name;const nm=DEPTH()?[]:moveUnlockedBy(z).map(m=>m.n);
  say([who(d.t.id,d.t.name,`You did it! This is the ${d.kname}.`+(nm.length?` And you learned ${nm.join(' and ')}!`:'')),
   flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! Now let’s beat the Murkling at the gate to ${nextName}.`)],()=>gainXP(50));
 }

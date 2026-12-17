@@ -36,7 +36,7 @@ function showTab(t){
    <button class="btn alt wide" id="ovoi">Voices: ${onoff('voice')}</button>${AU.canSpeak?'':'<p class="note">This device or browser cannot read aloud, so voices are off.</p>'}
    <button class="btn alt wide" id="osnd">Sound effects: ${S.sound?'on':'off'}</button>
    <button class="btn alt wide" id="ohelp">How to play</button>
-   <button class="btn alt wide" id="olvl">Level: ${LVNAME[LEVEL]}. Change level</button>
+   <button class="btn alt wide" id="olvl">Level: ${LVTITLE[LEVEL]}. Change level</button>
    <button class="btn alt wide" id="onew">Start over</button><div id="oconf"></div></div>
    <p class="note" style="margin-top:12px">Your quest saves by itself on this device. Each level keeps its own save.</p>`;
   $('#osnd').onclick=()=>{S.sound=!S.sound;save();$('#osnd').textContent=`Sound effects: ${S.sound?'on':'off'}`;snd('good');updAud()};
@@ -44,13 +44,13 @@ function showTab(t){
   $('#ovoi').onclick=()=>{AU.unlock();S.voice=S.voice===false;save();if(!S.voice)AU.hush();else AU.speak('quiz','Voices are on.','replace');$('#ovoi').textContent=`Voices: ${onoff('voice')}`;updAud()};
   $('#ohelp').onclick=()=>{closeModal();say(helpPages())};
   $('#olvl').onclick=()=>{save();closeModal();toTitle()};
-  $('#onew').onclick=()=>{$('#oconf').innerHTML=`<div class="fb bad">This erases your ${LVNAME[LEVEL].toLowerCase()} keystones, shards and level. Your other levels stay as they are.</div>`+'<button class="btn wide" id="oyes" style="background:var(--bad)">Yes, start over</button>';
+  $('#onew').onclick=()=>{$('#oconf').innerHTML=`<div class="fb bad">This erases your ${LVTITLE[LEVEL]} keystones, shards and level. Your other levels stay as they are.</div>`+'<button class="btn wide" id="oyes" style="background:var(--bad)">Yes, start over</button>';
    $('#oyes').onclick=()=>{try{localStorage.removeItem(SAVEKEY)}catch(e){}closeModal();newGame()}};
  }
 }
 const helpPages=()=>LEVEL==='pre'?preHelp():[flick('Tap the ground to walk there. On a computer, the arrow keys or W A S D work too.'),
  flick('Bump into a monster to battle it. Pick the move whose chemistry beats what the monster is made of.'),
- flick('Each teacher’s challenge wins a Keystone and a new move. The yellow arrow points to your next goal.')];
+ DEPTH()?flick('Each teacher’s lab wins a Keystone. You already know every move. The yellow arrow points to your next goal.'):flick('Each teacher’s challenge wins a Keystone and a new move. The yellow arrow points to your next goal.')];
 
 function winGame(){
  if(ACT<(ACTS[LEVEL]||[]).length-1)return nextWorld();
@@ -118,22 +118,30 @@ function loop(ts){const t=ts/1000;const dt=Math.min(.05,last?t-last:0);last=t;NO
 function placePlayer(){P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir=S.dir||'down';P.moving=false;F.x=F.fx=S.x;F.y=F.fy=Math.min(H-1,S.y+1);if(solid(F.x,F.y)){F.y=F.fy=S.y}F.t=1;lastZone=zoneAt(P.x,P.y)}
 function begin(){AU.unlock();updAud();$('#title').hidden=true;started=true;placePlayer();spawnMobs();mobGrace=2;AU.play(zoneAt(P.x,P.y));updHUD();$('#hud').classList.add('on');$('#goal').classList.add('on');
  if(!S.intro){S.intro=true;save();
-  if(LEVEL==='pre')say(preIntro());else say([flick('Hi! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
+  if(LEVEL==='pre')say(preIntro());else if(DEPTH())say(realmIntro());else say([flick('Hi! I’m Flick, an ember newt. You must be the new Keeper of the Vale!'),
    flick('The Muddle smashed the Great Table of Elements, and its monsters are loose all over the Vale. Let’s go fight them!'),
    ...helpPages().slice(0,2),
    flick('Smith Oona lives right here in Hearthmoor. Follow the yellow arrow!')])}
  else banner(ZD[zoneAt(P.x,P.y)].name,'Welcome back, Keeper');
 }
+function realmIntro(){const Wd=WORLDS[DEPTH()];return [
+  flick(`Welcome to ${Wd.title.replace(/^The /,'the ')}, Keeper! It lies deep under the Vale, and the Muddle has been hiding down here.`),
+  who('tock','Archivist Tock',REALMTOCK[LEVEL]),
+  flick('The monsters here are tougher, but you already know every move. Pick the move whose chemistry beats what each monster is made of.'),
+  flick(`${ZD.village.t.name} has a lab ready right here in ${ZD.village.name}. Follow the yellow arrow!`)]}
+const REALMTOCK={hs:'Every teacher down here runs a real lab: gases, stoichiometry, titrations, electrochemistry and nuclear decay. It is a full year of high school chemistry.',
+ col:'The labs here go all the way: the full AP Chemistry course, then organic and polymer chemistry. It is college chemistry.'};
 function newGame(){S=fresh();syncAct();P.x=P.fx=S.x;P.y=P.fy=S.y;P.t=1;P.dir='down';P.moving=false;path=[];pending=null;held=[];tapMark=null;save();begin()}
 const LVINFO={pre:['Little Keeper','Ages 4 to 6, no reading needed. Every word is spoken. Picture games about ice and water, floating and sinking, hot and cold, mixing colors, sorting and counting.'],
  gs:['Grade school','Ages 8 to 13. Atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole.'],
- hs:['High school','Two worlds. The first starts gently with the grade school lands. After its boss, a deeper world opens with a full year of general chemistry and a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.'],
- col:['College','Three worlds that ramp up. Grade school basics first, then the high school labs, then the whole AP Chemistry course at full depth plus intro organic and polymer chemistry. Built to get you ready for a 5.']};
+ hs:['The Starforge Reaches','A new realm deep under the Vale, for Keepers ready to move on. A full year of general chemistry with a lab in every land: gases, stoichiometry, titrations, electrochemistry, nuclear decay and more.','High school'],
+ col:['The Deep Vale','The deepest realm. The whole AP Chemistry course at full depth, plus intro organic and polymer chemistry, with a lab in every land. Built to get you ready for a 5.','College']};
+const LVTITLE={pre:'Little Keeper',gs:'Grade school',hs:'The Starforge Reaches (High school)',col:'The Deep Vale (College)'};
 const LVICON={pre:'🧸',gs:'🎒',hs:'🔬',col:'🎓'};
-function lvProgress(L){try{const o=JSON.parse(localStorage.getItem(LVKEY[L])||'null');if(o&&o.v===1){const w=ACTS[L].length>1?`World ${actOfSave(o,L)+1} of ${ACTS[L].length}, `:'';return o.won?'Finished':`${w}${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}}catch(e){}return ''}
+function lvProgress(L){try{const o=migrateRealm(JSON.parse(localStorage.getItem(LVKEY[L])||'null'),L);if(o&&o.v===1){const w=ACTS[L].length>1?`World ${actOfSave(o,L)+1} of ${ACTS[L].length}, `:'';return o.won?'Finished':`${w}${ORDER.filter(z=>o.done&&o.done[z]).length} of 7 Keystones`}}catch(e){}return ''}
 function pickScreen(){
  $('#tsub').textContent='Choose your level. Each level keeps its own save.';
- $('#tbx').innerHTML=['pre','gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='pre'?'':' alt'} lvb${L==='pre'?' lvpre':''}" id="l${L}"><span class="lvi">${LVICON[L]}</span><b>${LVINFO[L][0]}</b>${p?` <small>(${p})</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
+ $('#tbx').innerHTML=['pre','gs','hs','col'].map(L=>{const p=lvProgress(L);return `<button class="btn${L==='pre'?'':' alt'} lvb${L==='pre'?' lvpre':''}" id="l${L}"><span class="lvi">${LVICON[L]}</span><b>${LVINFO[L][0]}</b>${LVINFO[L][2]?` <span class="lvq">(${LVINFO[L][2]})</span>`:''}${p?` <small>· ${p}</small>`:''}<small class="lvd">${LVINFO[L][1]}</small></button>`}).join('')+'<span class="note">Turn your sound on: the guides talk, and every land has its own music. Tap to walk, or use the arrow keys.</span>';
  for(const L of ['pre','gs','hs','col'])$('#l'+L).onclick=()=>{AU.unlock();snd('pick');levelScreen(L)};
 }
 function levelScreen(L){
@@ -147,7 +155,7 @@ function levelScreen(L){
   $('#bnew').onclick=()=>{if(sv&&!armed){armed=true;$('#bnew').textContent='Tap again to erase and start over';return}try{localStorage.removeItem(SAVEKEY)}catch(e){}newGame()};
   $('#bback').onclick=()=>{AU.hush();pickScreen()};return}
  AU.speak('quiz',LVINFO[L][0]+'.','replace');
- $('#tsub').textContent=LVINFO[L][0]+': '+LVINFO[L][1];
+ $('#tsub').textContent=LVTITLE[L]+': '+LVINFO[L][1];
  $('#tbx').innerHTML=`${sv?'<button class="btn" id="bcont">Continue your quest</button>':''}<button class="btn${sv?' alt':''}" id="bnew">Start a new quest</button><button class="btn alt" id="bback">Choose another level</button>`;
  let armed=false;
  if(sv)$('#bcont').onclick=()=>{snd('good');begin()};
