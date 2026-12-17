@@ -324,11 +324,11 @@ body.pre .why{font-size:18px;text-align:center}
 @media(max-width:420px){.chalk{font-size:16px;padding:10px;border-width:6px}.chalk .eq{font-size:18px}.bfoot .btn{min-width:0;padding:10px 12px}}
 /* ---- Simulators */
 #sim{position:fixed;inset:0;z-index:24;background:rgba(6,24,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left))}
-.simsheet{background:var(--panel);width:100%;max-width:680px;max-height:96%;display:flex;flex-direction:column;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.45);overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.simsheet{background:var(--panel);width:100%;max-width:680px;max-height:96%;display:flex;flex-direction:column;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.45);overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .simh{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;position:sticky;top:0;background:var(--panel);z-index:1}
 .simh b{flex:1;font-size:17px;line-height:1.2}
 .simh .x{background:var(--ink);color:#fff;border:0;border-radius:10px;font-weight:900;min-height:44px;min-width:44px;font-size:18px}
-.simcv{padding:0 12px}.simcv canvas{width:100%;height:auto;aspect-ratio:16/10;max-height:40dvh;display:block;border-radius:12px;background:#10282a}
+.simcv{padding:0 12px}.simcv canvas{width:100%;max-width:100%;height:200px;display:block;border-radius:12px;background:#10282a}.simsheet.pre .simcv canvas{height:190px}.simsheet>*{flex:0 0 auto;min-width:0}
 .simout{padding:8px 14px 2px;font-size:15px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums;min-height:44px;overflow-wrap:anywhere}
 .simout .ro{display:flex;flex-wrap:wrap;gap:2px 14px}.simout .ro span{white-space:nowrap}.simout .ro b{color:var(--teal)}
 .simout .nb{color:var(--soft);font-weight:600;font-size:14px}

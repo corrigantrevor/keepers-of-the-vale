@@ -44,8 +44,8 @@ function partsDraw(c,X,Y,w,h,st,dt,from,frac,tn,col){const N=st.P.length,cols=6,
   // the top rows change first in a melt or boil
   const order=p.i/N;let ph=from;if(frac>0&&order<frac)ph=from+1;
   if(!p.init){p.x=sx;p.y=sy;p.init=true;const a=Math.random()*6.28;p.vx=Math.cos(a);p.vy=Math.sin(a)}
-  if(ph===0){const amp=s*(.05+.12*tn);p.x=lerp(p.x,sx+Math.sin(st.t*9+p.i*1.7)*amp,Math.min(1,dt*8));p.y=lerp(p.y,sy+Math.cos(st.t*11+p.i*2.3)*amp,Math.min(1,dt*8))}
-  else{const sp=(ph===1?s*(1.2+2.2*tn):s*(5+9*tn));p.vx+=(Math.random()-.5)*dt*4;p.vy+=(Math.random()-.5)*dt*4;const m=Math.hypot(p.vx,p.vy)||1;p.vx/=m;p.vy/=m;
+  if(ph===0){const amp=s*(.04+.10*tn);p.x=lerp(p.x,sx+Math.sin(st.t*4+p.i*1.7)*amp,Math.min(1,dt*6));p.y=lerp(p.y,sy+Math.cos(st.t*5+p.i*2.3)*amp,Math.min(1,dt*6))}
+  else{const sp=(ph===1?s*(.8+1.4*tn):s*(2.5+4*tn));p.vx+=(Math.random()-.5)*dt*2;p.vy+=(Math.random()-.5)*dt*2;const m=Math.hypot(p.vx,p.vy)||1;p.vx/=m;p.vy/=m;
    p.x+=p.vx*sp*dt;p.y+=p.vy*sp*dt;
    const top=ph===1?by-(rows-1)*s-s*.9:Y+s*.4;const x0=ph===1?lx-s*1.1:X+s*.4,x1=ph===1?lx+(cols-1)*s+s*1.1:X+w-s*.4;
    if(p.x<x0){p.x=x0;p.vx=Math.abs(p.vx)}if(p.x>x1){p.x=x1;p.vx=-Math.abs(p.vx)}if(p.y<top){p.y=top;p.vy=Math.abs(p.vy)}if(p.y>by){p.y=by;p.vy=-Math.abs(p.vy)}}
@@ -276,8 +276,12 @@ function simSync(first,old){const {sp,V}=SM;sp.ctl.forEach(o=>{const row=$('#sim
  $('#simout').innerHTML=sp.out(V);
  if(sp.say){const line=sp.say(V,first?null:old);if(line)AU.speak(sp.who||'quiz',line,'replace')}
  if(!SM.raf)simFrame(0)}
-function simFrame(dt){const cv=$('#simc');if(!cv||!SM)return;const W=Math.max(240,cv.parentNode.clientWidth||320),H=SM.sp.pre?190:200,dpr=Math.min(2,window.devicePixelRatio||1);
- if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px'}
+// The canvas is sized by CSS (width 100%, fixed height), so drawing never changes the layout.
+// Only the pixel buffer follows the canvas's own width, and only when that width really changes.
+function simFrame(dt){const cv=$('#simc');if(!cv||!SM)return;const H=SM.sp.pre?190:200,dpr=Math.min(2,window.devicePixelRatio||1);
+ const cw=Math.round(cv.clientWidth||(cv.getBoundingClientRect&&cv.getBoundingClientRect().width)||0);
+ if(cw>0){if(!SM.cw)SM.cw=cw;else if(Math.abs(cw-SM.cw)>2){SM.pc=SM.pw===cw?(SM.pc||0)+1:1;SM.pw=cw;if(SM.pc>=12){SM.cw=cw;SM.pc=0}}else SM.pc=0}const W=Math.max(200,SM.cw||320);
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  const c=cv.getContext('2d');if(!c||!c.setTransform)return;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);try{SM.sp.draw(c,W,H,SM.V,SM.st,dt)}catch(e){if(!SM.err){SM.err=1;console.error(e)}}}
 function simLoop(t){if(!SM)return;const dt=SM.last?Math.min(.05,(t-SM.last)/1000):0;SM.last=t;simFrame(dt);SM.raf=RAF(simLoop)}
 function closeSim(quiet){if(!SM&&$('#sim').hidden)return;if(SM&&SM.raf)CAF(SM.raf);const back=SM&&SM.back;SM=null;$('#sim').hidden=true;$('#sim').innerHTML='';if(!quiet)AU.hush();if(back&&!quiet)back()}
