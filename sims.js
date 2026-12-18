@@ -7,7 +7,7 @@ const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
  hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'galv','sky#1':'decay'},
- col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'polymer'}};
+ col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
 // A land with two lessons keeps the second lesson's simulator under 'land#1'.
 function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
 
@@ -92,6 +92,45 @@ function titrPH(pKa,Vb){const Ca=.1,Va=25,Cb=.1,Ka=Math.pow(10,-pKa),Kw=1e-14,Vt
  let lo=-15,hi=1;for(let i=0;i<80;i++){const m=(lo+hi)/2,h=Math.pow(10,m);const f=h+Na-Ka*Ct/(Ka+h)-Kw/h;if(f>0)hi=m;else lo=m}return -(lo+hi)/2}
 const s_POLY={nylon:['nylon-6,6',113.16],pet:['PET (polyester)',96.09]};
 
+// Deep Vale organic and polymer helpers
+const NAMG={ane:['none (-ane)','alkane','',1,'CH₄'],ene:['C=C (-ene)','alkene','double bond',2,''],ol:['OH (-ol)','alcohol','OH',1,'CH₃OH'],al:['CHO (-al)','aldehyde','CHO',1,'HCHO'],
+ one:['C=O inside (-one)','ketone','C=O',3,''],oic:['COOH (-oic acid)','carboxylic acid','COOH',1,'HCOOH'],amine:['NH₂ (-amine)','amine','NH₂',1,'CH₃NH₂']};
+const NAMS=['meth','eth','prop','but','pent','hex','hept','oct'];
+function namLow(V){const {n,g,p}=V;return g==='ene'?Math.min(p,n-p):g==='one'||g==='ol'||g==='amine'?Math.min(p,n+1-p):1}
+function namNoNum(V){const {n,g}=V;return g==='ane'||g==='al'||g==='oic'||(g==='ene'&&n<=3)||(g==='one'&&n===3)||((g==='ol'||g==='amine')&&n<=2)}
+function namName(V){const {n,g}=V,s=NAMS[n-1],lo=namLow(V),nn=namNoNum(V);
+ return g==='ane'?s+'ane':g==='ene'?(nn?s+'ene':`${s}-${lo}-ene`):g==='al'?s+'anal':g==='oic'?s+'anoic acid':g==='one'?(nn?s+'anone':`${s}an-${lo}-one`):g==='ol'?(nn?s+'anol':`${s}an-${lo}-ol`):(nn?s+'anamine':`${s}an-${lo}-amine`)}
+function namForm(V){const {n,g}=V,h={ane:2*n+2,ene:2*n,ol:2*n+2,al:2*n,one:2*n,oic:2*n,amine:2*n+3}[g],o={ol:1,al:1,one:1,oic:2}[g]||0,f=(e,k)=>k?e+(k>1?subN(k):''):'';return f('C',n)+f('H',h)+f('N',g==='amine'?1:0)+f('O',o)}
+function nmE(m,a){const r=a*Math.PI/180;return m==='butane'?Math.max(0,9.7667+2.2667*Math.cos(r)-.2667*Math.cos(2*r)+7.2333*Math.cos(3*r)):6*(1+Math.cos(3*r))}
+function nmName(V){const d=((V.a%360)+360)%360,near=x=>Math.min(Math.abs(d-x),360-Math.abs(d-x))<=10;
+ if(V.m==='ethane')return near(0)||near(120)||near(240)?'eclipsed':near(60)||near(180)||near(300)?'staggered':'in between';
+ return near(180)?'anti, methyls opposite':near(60)||near(300)?'gauche, methyls 60° apart':near(120)||near(240)?'eclipsed, methyl lined up with H':near(0)?'fully eclipsed, methyls lined up':'in between'}
+function snMix(V){const t=V.T/100,pro=V.sol==='pro',s=V.s,r=V.r;let w={SN2:0,SN1:0,E2:0,E1:0};
+ if(s==='me'){if(r!=='weak')w.SN2=1}
+ else if(s==='p1'){if(r==='nuc')w.SN2=1;else if(r==='base'){w.E2=.1+.3*t;w.SN2=1-w.E2}else if(r==='bulky'){w.E2=.85+.1*t;w.SN2=1-w.E2}}
+ else if(s==='p2'){if(r==='nuc'){w.SN2=pro?.8:.95;w.E2=1-w.SN2}else if(r==='base'){w.E2=.75+.15*t;w.SN2=1-w.E2}else if(r==='bulky'){w.E2=.95;w.SN2=.05}else if(pro){w.SN1=.7-.4*t;w.E1=1-w.SN1}}
+ else{if(r==='nuc'){if(pro){w.SN1=.75-.3*t;w.E1=1-w.SN1}else{w.E2=.7;w.SN1=.15;w.E1=.15}}else if(r==='base'||r==='bulky')w.E2=1;else if(pro){w.SN1=.8-.5*t;w.E1=1-w.SN1}}
+ return w}
+function snMajor(w){let k='none',b=0;for(const q in w)if(w[q]>b){b=w[q];k=q}return k}
+function snWhy(V,k){const hot=V.T>=60?' The heat pushes some of it toward elimination.':'';
+ if(k==='none')return V.s==='me'||V.s==='p1'?'Water and alcohols are weak nucleophiles, and this carbon cannot make a stable carbocation.':'A weak nucleophile needs a polar protic solvent to help the bromide leave. Try the other solvent.';
+ if(k==='SN2')return (V.s==='me'||V.s==='p1'?'An open carbon lets the nucleophile in from the back.':'A good nucleophile that is a weak base attacks the carbon instead of taking a hydrogen.')+(V.sol==='apro'?' The aprotic solvent leaves the nucleophile free and fast.':'')+hot;
+ if(k==='SN1')return 'A crowded carbon makes a stable carbocation, and the protic solvent helps the bromide leave.'+hot;
+ if(k==='E2')return (V.r==='bulky'?'The bulky base cannot reach the carbon, so it takes a hydrogen instead.':'A strong base and a crowded carbon favor taking a hydrogen.')+hot;
+ return 'Heat favors elimination from the carbocation.'}
+function esterX(r,f){const a=-3-f,b=4*(1+r),c=-4*r;return (-b+Math.sqrt(b*b-4*a*c))/(2*a)}
+function archSegs(V,W,H){const sh=V.cp==='graft'&&V.sh==='lin'?'br':V.sh,S=[];
+ if(sh==='lin'||sh==='br'){const n=clamp(Math.floor((W-40)/15),8,30),y0=H*(sh==='br'?.5:.45),P=[...Array(n)].map((_,i)=>[20+i*(W-40)/(n-1),y0+(sh==='br'?6:12)*Math.sin(i*.55)]);S.push({p:P,k:'main'});
+  if(sh==='br')[.2,.5,.8].forEach((f,j)=>{const i=Math.round((n-1)*f),[x,y]=P[i],d=j%2?1:-1,st=Math.min(14,H*.09);S.push({k:'br',j:[x,y],p:[1,2,3,4].map(k=>[x+k*8,y+d*k*st])})})}
+ else if(sh==='star'){const cx=W/2,cy=H*.45,st=Math.min(14,H*.42/6);S.push({p:[[cx,cy]],k:'main'});for(let a=0;a<6;a++){const t=a/6*Math.PI*2-Math.PI/2;S.push({k:'arm',j:[cx,cy],p:[1,2,3,4,5,6].map(k=>[cx+Math.cos(t)*k*st*1.4,cy+Math.sin(t)*k*st])})}}
+ else{const n=clamp(Math.floor((W-40)/18),8,22),ys=[.2,.45,.7].map(f=>H*f);const R=ys.map(y=>[...Array(n)].map((_,i)=>[20+i*(W-40)/(n-1),y]));
+  for(let j=0;j<2;j++)for(let i=1+j*2;i<n-1;i+=4)S.push({x:true,p:[R[j][i],R[j+1][i]]});R.forEach(P=>S.push({p:P,k:'main'}))}
+ S.forEach(sg=>{if(sg.j)sg.p=[sg.j,...sg.p];sg.skip=sg.j?1:0});return S}
+function archB(V,sg,i,n,idx){if(sg.skip&&i===0)return null;const cp=V.cp,ii=i-(sg.skip||0),nn=n-(sg.skip||0);
+ return cp==='alt'?idx%2===1:cp==='rand'?((Math.sin(idx*12.9898)*43758.5453)%1+1)%1<V.fb:cp==='block'?ii>=nn*(1-V.fb):cp==='graft'?sg.k!=='main':false}
+function chainMn(mode,c,dp){const M0=86.09;return mode==='frp'?400*(1-.3*c)*M0:c*dp*M0}
+function chainD(mode,c,dp){return mode==='frp'?1.8+.2*c:1.06+1/Math.max(1,c*dp)}
+function polyXn(V){const r=V.r==null?1:V.r;return (1+r)/(1+r-2*r*V.p)}
 const SIMS={
  // ===== Little Keeper =====
  pstate:{title:'Ice, water, steam',who:'tull',pre:true,
@@ -334,11 +373,87 @@ const SIMS={
   draw(c,W,H,V){chart(c,34,10,W-44,H-34,{x0:0,x1:50,y0:0,y1:14,fn:vb=>titrPH(V.pk,vb),mx:V.vb,n:160,xl:'NaOH added (mL)',yl:'pH',col:'#7fe08a',vl:[[12.5,CH2],[25,YEL]]})},
   out(V){const pH=titrPH(V.pk,V.vb);const r=V.vb===0?'Only the weak acid: it is partly ionized.':V.vb<25?`A buffer: ${s_fx(V.vb*.1,2)} mmol A⁻ and ${s_fx(2.5-V.vb*.1,2)} mmol HA.${Math.abs(V.vb-12.5)<.01?' Halfway: [A⁻] = [HA], so pH ≈ pKa'+(Math.abs(pH-V.pk)>.1?' (a stronger acid ionizes a little more, so the pH sits a bit off pKa).':'.'):''}`:V.vb===25?'Equivalence: only A⁻ is left, so the pH is above 7.':'Past equivalence: extra OH⁻ sets the pH.';
    return `pH = <b>${s_fx(pH,2)}</b><br>${r}<br>Half-equivalence at 12.5 mL (pH ${s_fx(titrPH(V.pk,12.5),2)}), equivalence at 25.0 mL (pH ${s_fx(titrPH(V.pk,25),2)}).`}},
- polymer:{title:'Step-growth chains',ctl:[{k:'m',l:'Polymer',opts:Object.keys(s_POLY).map(k=>[k,s_POLY[k][0]]),v:'nylon'},{k:'p',l:'Extent of reaction p',min:.5,max:.999,st:.001,v:.95,f:v=>s_fx(v,3)}],
-  draw(c,W,H,V){const p=V.p,Xn=1/(1-p);const qs=[.1,.25,.4,.5,.6,.75,.9];const len=q=>Math.max(1,Math.ceil(Math.log(1-q)/Math.log(p)));const mx=len(.9);
+ // ---------- the Deep Vale's organic and polymer lessons ----------
+ namer:{title:'Name a molecule',ctl:[{k:'n',l:'Carbons in the chain',min:1,max:8,st:1,v:4,mnf:V=>NAMG[V.g][3]},
+   {k:'g',l:'Main group',opts:Object.keys(NAMG).map(k=>[k,NAMG[k][0]]),v:'ol'},
+   {k:'p',l:'Position of the group',min:1,max:8,st:1,v:2,mnf:V=>V.g==='one'?2:1,mxf:V=>V.g==='ene'||V.g==='one'?V.n-1:(V.g==='al'||V.g==='oic'?1:V.n)}],
+  hide:V=>namNoNum(V)?['p']:[],
+  draw(c,W,H,V){const n=V.n,g=V.g,q=V.p-1,lo=namLow(V),rev=lo!==V.p;
+   if(n===1){ctext(c,NAMG[g][4],W/2,H/2,{al:'center',sz:26});ctext(c,'one carbon: written out in full',W/2,H/2+26,{al:'center',sz:11,col:CH2});return}
+   const dx=Math.min(46,(W-120)/(n-1)),x0=(W-dx*(n-1))/2,y0=H*.46,P=[...Array(n)].map((_,i)=>[x0+i*dx,y0+(i%2?-15:15)]);
+   c.strokeStyle=CH;c.lineWidth=3;c.lineCap='round';c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+   const dbl=(a,b,s)=>{const [x1,y1]=a,[x2,y2]=b,L=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/L*6*s,ny=(x2-x1)/L*6*s;c.beginPath();c.moveTo(lerp(x1,x2,.18)+nx,lerp(y1,y2,.18)+ny);c.lineTo(lerp(x1,x2,.82)+nx,lerp(y1,y2,.82)+ny);c.stroke()};
+   const out=i=>i===0?[-1,0]:i===n-1?[1,0]:[0,P[i][1]<y0?-1:1];
+   const grp=(i,lab,dbond,col)=>{const [ux,uy]=out(i),[x,y]=P[i],ex=x+ux*30,ey=y+uy*30;c.strokeStyle=col;c.beginPath();c.moveTo(x,y);c.lineTo(ex,ey);c.stroke();if(dbond)dbl([x,y],[ex,ey],1);ctext(c,lab,ex+ux*20,ey+uy*12,{al:'center',bl:'middle',sz:14,col})};
+   if(g==='ene'&&n>1)dbl(P[q],P[q+1],P[q][1]<y0?-1:1);
+   if(g==='ol')grp(q,'OH',0,RED);if(g==='amine')grp(q,'NH₂',0,BLU);if(g==='one')grp(q,'O',1,RED);
+   if(g==='al'||g==='oic'){const [x,y]=P[0],a=P[0][1]<y0?-1:1;c.strokeStyle=RED;c.beginPath();c.moveTo(x,y);c.lineTo(x-26,y-a*16);c.stroke();dbl([x,y],[x-26,y-a*16],1);ctext(c,'O',x-36,y-a*22,{al:'center',bl:'middle',sz:14,col:RED});
+    if(g==='oic'){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+a*30);c.stroke();ctext(c,'OH',x,y+a*42,{al:'center',bl:'middle',sz:14,col:RED})}else ctext(c,'H',x+(dx>30?0:-4),y+a*22,{al:'center',bl:'middle',sz:12,col:CH2})}
+   P.forEach(([x,y],i)=>{dot(c,x,y,3,CH);const gi=(g==='ol'||g==='amine'||g==='one')?q:(g==='al'||g==='oic'?0:-1),up=y<y0,ins=i===gi;ctext(c,rev?n-i:i+1,x+(ins&&(i===0||i===n-1)?(i?-10:10):0),y+(up!==ins?-12:20),{al:'center',sz:10,col:YEL})});
+   ctext(c,`yellow numbers: how the chain is counted${rev?', from the right':''}`,W/2,H-8,{al:'center',sz:10,col:CH2})},
+  out(V){const G=NAMG[V.g];return `Name: <b>${namName(V)}</b><br>Class: ${G[1]} · formula ${namForm(V)}<br>${V.g==='ane'?'No group, so the name is just the chain.':V.g==='al'||V.g==='oic'?'This group sits at the end, so it is always carbon 1.':namNoNum(V)?'With so few carbons, no number is needed.':'The chain is numbered from the end nearest the '+G[2]+'.'}`}},
+ newman:{title:'Spin a bond',ctl:[{k:'m',l:'Molecule',opts:[['butane','Butane'],['ethane','Ethane']],v:'butane'},{k:'a',l:'Rotation angle',min:0,max:360,st:5,v:180,f:v=>v+'°'}],
+  draw(c,W,H,V){const R=Math.min(42,H*.22),cx=Math.max(R+40,W*.24),cy=H/2,me=V.m==='butane';
+   const bond=(ang,r0,r1,lab,col)=>{const a=ang*Math.PI/180,x0=cx+Math.cos(a)*r0,y0=cy+Math.sin(a)*r0,x1=cx+Math.cos(a)*r1,y1=cy+Math.sin(a)*r1;c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();ctext(c,lab,cx+Math.cos(a)*(r1+12),cy+Math.sin(a)*(r1+12),{al:'center',bl:'middle',sz:lab.length>1?11:12,col})};
+   for(let j=0;j<3;j++)bond(-90+V.a+j*120,R,R+20,me&&j===0?'CH₃':'H',me&&j===0?YEL:CH2);
+   c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.fillStyle='#24303a';c.fill();c.strokeStyle=CH;c.lineWidth=2;c.stroke();
+   for(let j=0;j<3;j++)bond(-90+j*120,0,R+20,me&&j===0?'CH₃':'H',me&&j===0?YEL:CH);dot(c,cx,cy,3.5,CH);
+   ctext(c,'front carbon: lines to the center',cx,H-6,{al:'center',sz:9,col:CH2});
+   const X=cx+R+58,w=W-X-12;if(w>90)chart(c,X,14,w,H-44,{x0:0,x1:360,y0:-1,y1:me?21:14,fn:a=>nmE(V.m,a),mx:V.a,xl:'rotation angle',yl:'energy, kJ/mol',vl:[[V.a,CH2]]})},
+  out(V){const e=nmE(V.m,V.a);return `Shape: <b>${nmName(V)}</b><br>Energy above the best shape: <b>${s_fx(e,1)} kJ/mol</b><br>${V.m==='butane'?'The methyl groups want to stay apart. Most butane molecules sit anti, with some gauche.':'Ethane has only hydrogens, so every 60° it flips between staggered and eclipsed.'}`}},
+ sn:{title:'Substitution or elimination',ctl:[{k:'s',l:'Carbon holding the bromine',opts:[['me','Methyl'],['p1','Primary'],['p2','Secondary'],['p3','Tertiary']],v:'p2'},
+   {k:'r',l:'Reagent',opts:[['nuc','I⁻ or CN⁻ (good nucleophile)'],['base','OH⁻ or CH₃O⁻ (strong base)'],['bulky','t-BuO⁻ (bulky base)'],['weak','H₂O or CH₃OH (weak)']],v:'base'},
+   {k:'sol',l:'Solvent',opts:[['pro','Polar protic'],['apro','Polar aprotic']],v:'pro'},{k:'T',l:'Temperature',min:0,max:100,st:5,v:25,f:v=>v+' °C'}],
+  draw(c,W,H,V,st,dt){st.t=(st.t||0)+dt;const w=snMix(V),k=snMajor(w),u=(st.t%3.2)/3.2;
+   const L=Math.min(150,W*.42),cx=L*.55,cy=H/2;const deg={me:0,p1:1,p2:2,p3:3}[V.s];
+   const lv=k==='SN1'||k==='E1'?clamp(u/.45,0,1):clamp((u-.45)/.3,0,1),inn=k==='SN1'||k==='E1'?clamp((u-.5)/.35,0,1):clamp(u/.5,0,1);
+   const flip=k==='SN2'?clamp((u-.45)/.3,0,1)*2-1:-1;
+   [[-1,-1],[-1,1],[0,-1.25]].forEach(([sx,sy],i)=>{const x=cx+(sx===0?0:sx*-flip*22),y=cy+sy*20;c.strokeStyle=CH2;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(x,y);c.stroke();dot(c,x,y,i<deg?8:5,i<deg?'#3a3a3a':'#f4f4f4','#111');if(i<deg)ctext(c,'C',x,y+1,{al:'center',bl:'middle',sz:8})});
+   dot(c,cx,cy,9,'#3a3a3a','#ddd');ctext(c,'C',cx,cy+1,{al:'center',bl:'middle',sz:9});
+   const bx=cx+24+lv*40;dot(c,bx,cy,10,'#a0522d','#111');ctext(c,'Br',bx,cy+1,{al:'center',bl:'middle',sz:9});if(lv<.2){c.strokeStyle=CH;c.lineWidth=2;c.beginPath();c.moveTo(cx+9,cy);c.lineTo(bx-10,cy);c.stroke()}
+   if(k==='none'){ctext(c,'too slow',cx,H-10,{al:'center',sz:11,col:CH2})}
+   else if(k.startsWith('S')){const nx=k==='SN2'?lerp(cx-70,cx-26,inn):cx,ny=k==='SN2'?cy:lerp(cy-80,cy-28,inn);dot(c,nx,ny,9,BLU,'#111');ctext(c,'Nu',nx,ny+1,{al:'center',bl:'middle',sz:8,col:'#06223a'})}
+   else{const hx=cx-20,hy=cy+22;const bx2=lerp(cx-70,hx-14,inn);dot(c,bx2,hy+8,9,'#ffb86b','#111');ctext(c,'B',bx2,hy+9,{al:'center',bl:'middle',sz:9,col:'#3a2000'});if(inn>.95)ctext(c,'C=C forms',cx,H-10,{al:'center',sz:11,col:YEL})}
+   const X=L+10,bw=W-X-50,rows=['SN2','SN1','E2','E1'];rows.forEach((r,i)=>{const y=22+i*(H-40)/4,f=w[r]||0;ctext(c,r,X,y+12,{sz:12,col:r===k?YEL:CH});c.fillStyle='#2b3540';c.fillRect(X+38,y,bw-38,16);c.fillStyle=r===k?YEL:BLU;c.fillRect(X+38,y,(bw-38)*f,16);ctext(c,Math.round(f*100)+'%',X+bw+6,y+12,{sz:11,col:CH2})})},
+  out(V){const w=snMix(V),k=snMajor(w),why=snWhy(V,k);return k==='none'?`<b>Barely any reaction.</b> ${why}`:`Main pathway: <b>${k}</b>, about ${Math.round(w[k]*100)}% of the product.<br>${why}<br>${k==='SN2'?'Rate = k[RBr][Nu]. One step, backside attack, inversion.':k==='SN1'?'Rate = k[RBr]. A carbocation forms first.':k==='E2'?'Rate = k[RBr][base]. One step makes the C=C bond.':'Rate = k[RBr]. Carbocation first, then a weak base takes an H.'}`}},
+ ester:{title:'Make an ester',ctl:[{k:'r',l:'Alcohol per acid (mole ratio)',min:1,max:10,st:.5,v:1,f:v=>s_fx(v,1)+' : 1'},{k:'f',l:'Water removed as it forms',min:0,max:95,st:5,v:0,f:v=>v+'%'}],
+  draw(c,W,H,V){const x=esterX(V.r,V.f/100),sp=[['acid',1-x,RED],['alcohol',V.r-x,BLU],['ester',x,YEL],['water',x*(1-V.f/100),'#9fd8ff']],mx=Math.max(1,V.r);
+   const bw=Math.min(46,(W*.6-20)/4),X=16;sp.forEach(([n,m,col],i)=>{const h=(H-60)*m/mx,x0=X+i*(bw+10);c.fillStyle=col;c.fillRect(x0,H-30-h,bw,h);ctext(c,n,x0+bw/2,H-14,{al:'center',sz:10,col:CH2});ctext(c,s_fx(m,2),x0+bw/2,H-34-h,{al:'center',sz:10})});
+   ctext(c,'moles, starting from 1 mol acid',X,14,{sz:10,col:CH2});
+   const gx=W*.78,gy=H*.55,gr=Math.min(52,W*.16);c.lineWidth=12;c.strokeStyle='#2b3540';c.beginPath();c.arc(gx,gy,gr,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=YEL;c.beginPath();c.arc(gx,gy,gr,Math.PI,Math.PI*(1+x));c.stroke();
+   ctext(c,Math.round(x*100)+'%',gx,gy-6,{al:'center',sz:20});ctext(c,'ester yield',gx,gy+14,{al:'center',sz:10,col:CH2})},
+  out(V){const x=esterX(V.r,V.f/100);return `CH₃COOH + CH₃CH₂OH ⇌ CH₃COOCH₂CH₃ + H₂O, K ≈ 4<br>Ester yield: <b>${Math.round(x*100)}%</b> of the acid<br>${V.r===1&&V.f===0?'Equal amounts stop at about two thirds. Add alcohol or remove water to push it further.':'Extra alcohol and removing water both pull the equilibrium toward ester: Le Chatelier.'}`}},
+ arch:{title:'Polymer shapes',ctl:[{k:'sh',l:'Shape',opts:[['lin','Linear'],['br','Branched'],['star','Star'],['net','Network']],v:'lin'},
+   {k:'cp',l:'Monomers',opts:[['homo','One kind'],['alt','Alternating'],['rand','Random'],['block','Block'],['graft','Graft']],v:'block'},
+   {k:'fb',l:'Share of monomer B',min:.1,max:.9,st:.05,v:.5,f:v=>Math.round(v*100)+'%'}],
+  hide:V=>V.cp==='homo'||V.cp==='alt'||V.cp==='graft'?['fb']:[],
+  draw(c,W,H,V,st,dt){st.t=(st.t||0)+dt;const segs=archSegs(V,W,H);let idx=0;
+   segs.forEach(sg=>{c.strokeStyle=sg.x?'#c9a0ff':CH2;c.lineWidth=sg.x?2:3;c.setLineDash(sg.x?[3,3]:[]);c.beginPath();sg.p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([])});
+   segs.forEach(sg=>{if(sg.x)return;const n=sg.p.length;sg.p.forEach(([x,y],i)=>{const b=archB(V,sg,i,n,idx);if(b===null)return;idx++;dot(c,x+Math.sin(st.t*1.4+idx)*.8,y+Math.cos(st.t*1.2+idx*.7)*.8,5.5,b?'#ffb86b':BLU,'#111')})});
+   ctext(c,'blue: monomer A · orange: monomer B'+(V.sh==='net'?' · purple: cross-links':''),W/2,H-6,{al:'center',sz:10,col:CH2})},
+  out(V){const S={lin:'Linear chains can line up and crystallize.',br:'Branches keep chains apart, so they pack loosely: softer and less dense, like LDPE.',star:'Several arms meet at one core. Stars flow more easily than a linear chain of the same mass.',net:'Cross-links tie everything into one network: a thermoset, which will not melt.'},
+   C={homo:'A homopolymer has one kind of repeat unit.',alt:'Alternating: ABABAB, as in nylon-6,6.',rand:'Random: the two units are mixed, so properties fall in between.',block:'Block: long runs of A then B. Blocks can sort into tiny domains, as in tough SBS rubber.',graft:'Graft: B chains hang off an A backbone, as in high-impact polystyrene.'};
+   return `<b>${S[V.sh]}</b><br>${C[V.cp]}`}},
+ chain:{title:'Chain growth: free radical or RAFT',ctl:[{k:'mode',l:'Method',opts:[['frp','Free radical'],['raft','RAFT']],v:'raft'},{k:'c',l:'Conversion',min:0,max:.95,st:.01,v:.5,f:v=>Math.round(v*100)+'%'},{k:'dp',l:'[M]₀ ÷ [CTA]₀',min:50,max:1000,st:10,v:200,f:v=>v}],
+  hide:V=>V.mode==='frp'?['dp']:[],
+  draw(c,W,H,V){const M0=86.09,top=Math.max(400,V.dp)*M0/1000,cw=W*.55;
+   chart(c,40,12,cw-50,H-44,{x0:0,x1:1,y0:0,y1:top*1.05,fn:x=>chainMn('frp',x,V.dp)/1000,col:V.mode==='frp'?BLU:'#3a4a58',mx:V.mode==='frp'?V.c:null,xl:'conversion',yl:'Mₙ, kg/mol'});
+   chart(c,40,12,cw-50,H-44,{x0:0,x1:1,y0:0,y1:top*1.05,fn:x=>chainMn('raft',x,V.dp)/1000,col:V.mode==='raft'?GRN:'#3a4a58',mx:V.mode==='raft'?V.c:null});
+   ctext(c,'free radical',cw-12,24,{al:'right',sz:9,col:V.mode==='frp'?BLU:CH2});ctext(c,'RAFT',cw-12,H-40,{al:'right',sz:9,col:V.mode==='raft'?GRN:CH2});
+   const X=cw+8,w=W-X-8,Xn=chainMn(V.mode,V.c,V.dp)/M0,big=Math.max(400,V.dp);ctext(c,'eight sample chains',X,14,{sz:10,col:CH2});
+   for(let i=0;i<8;i++){const sp=V.mode==='frp'?[.25,1.9,.7,1.4,.4,1.1,2.4,.9][i]:[.95,1.04,.98,1.08,.92,1.01,1.05,.97][i],L=V.c<.01?0:Math.min(1,Xn*sp/big/1.2);c.fillStyle=V.mode==='frp'?BLU:GRN;c.fillRect(X,22+i*((H-30)/8),Math.max(V.c<.01?0:2,w*L),Math.max(4,(H-30)/8-5))}},
+  out(V){const M0=86.09,Mn=chainMn(V.mode,V.c,V.dp),D=chainD(V.mode,V.c,V.dp);if(V.c<.01)return 'No monomer has reacted yet, so there are no chains. Raise the conversion.';
+   return `Methyl acrylate, 86.09 g/mol. Mₙ ≈ <b>${Math.round(Mn).toLocaleString('en-US')} g/mol</b> (Xₙ ≈ ${Math.round(Mn/M0)})<br>Dispersity Đ ≈ <b>${s_fx(D,2)}</b><br>${V.mode==='frp'?'Free radical: long chains appear at once and die quickly, so Mₙ hardly changes and lengths vary a lot.':'RAFT: every chain grows together, so Mₙ = conversion × '+V.dp+' × 86.09, a straight line.'}`}},
+ mwd:{title:'Molar mass distribution',ctl:[{k:'mn',l:'Mₙ (kg/mol)',min:10,max:200,st:5,v:50,f:v=>v},{k:'d',l:'Dispersity Đ',min:1.05,max:3,st:.05,v:1.5,f:v=>s_fx(v,2)}],
+  draw(c,W,H,V){const k=1/(V.d-1),Mn=V.mn*1000,lf=lm=>{const M=Math.pow(10,lm);return (k+1)*Math.log(M)-k*M/Mn},pk=lf(Math.log10(Mn*V.d));
+   chart(c,30,12,W-44,H-46,{x0:3,x1:6.5,y0:0,y1:1.1,fn:lm=>Math.exp(lf(lm)-pk),n:200,vl:[[Math.log10(Mn),BLU],[Math.log10(Mn*V.d),RED]],xl:'log M: bigger chains to the right',yl:'amount of polymer'});
+   const sx=lm=>30+(lm-3)/3.5*(W-44);ctext(c,'Mₙ',sx(Math.log10(Mn))-3,26,{al:'right',sz:11,col:BLU});ctext(c,'Mw',sx(Math.log10(Mn*V.d))+3,26,{sz:11,col:RED})},
+  out(V){const Mw=V.mn*V.d,Tg=100-1e5/(V.mn*1000);return `Mₙ = <b>${V.mn} kg/mol</b>, Mw = Đ × Mₙ = <b>${s_fx(Mw,0)} kg/mol</b><br>${V.d<1.2?'Narrow: the chains are nearly the same length, as RAFT can make.':V.d>1.8?'Broad, like a step-growth or plain free radical polymer.':'Medium spread.'}<br>On a GPC trace the big chains come out first.<br>If this were polystyrene, Flory–Fox gives Tg ≈ 100 − 100,000 ÷ Mₙ = <b>${s_fx(Tg,1)} °C</b>`}},
+ polymer:{title:'Step-growth chains',ctl:[{k:'m',l:'Polymer',opts:Object.keys(s_POLY).map(k=>[k,s_POLY[k][0]]),v:'nylon'},{k:'p',l:'Extent of reaction p',min:.5,max:.999,st:.001,v:.95,f:v=>s_fx(v,3)},{k:'r',l:'Balance of the two groups r',min:.9,max:1,st:.005,v:1,f:v=>s_fx(v,3)}],
+  draw(c,W,H,V){const Xn=polyXn(V),p=1-1/Xn;const qs=[.1,.25,.4,.5,.6,.75,.9];const len=q=>Math.max(1,Math.ceil(Math.log(1-q)/Math.log(p)));const mx=Math.max(len(.9),40);
    qs.forEach((q,i)=>{const L=len(q);const w=(W-60)*L/mx;const y=16+i*(H-30)/qs.length;c.fillStyle='#ffb86b';c.fillRect(10,y,Math.max(3,w),8);ctext(c,L,16+w,y+8,{sz:9,col:CH2})});
    ctext(c,'sample chains (units long)',W-8,H-4,{al:'right',sz:9,col:CH2})},
-  out(V){const P=s_POLY[V.m],Xn=1/(1-V.p),Mn=Xn*P[1],D=1+V.p;return `Carothers: Xₙ = 1 ÷ (1 − p) = <b>${s_fx(Xn,1)}</b><br>Mₙ ≈ Xₙ × ${P[1]} g/mol = <b>${Math.round(Mn).toLocaleString('en-US')} g/mol</b><br>Dispersity Đ = 1 + p = ${s_fx(D,3)}. Long chains need p very close to 1.`}}};
+  out(V){const P=s_POLY[V.m],Xn=polyXn(V),Mn=Xn*P[1],D=1+(1-1/Xn);return `${V.r<1?'With imbalance: Xₙ = (1 + r) ÷ (1 + r − 2rp)':'Carothers: Xₙ = 1 ÷ (1 − p)'} = <b>${s_fx(Xn,1)}</b><br>Mₙ ≈ Xₙ × ${P[1]} g/mol = <b>${Math.round(Mn).toLocaleString('en-US')} g/mol</b><br>Dispersity Đ ≈ 1 + p = ${s_fx(D,3)}. ${V.r<1?'The excess group caps the chains, however long you wait.':'Long chains need p very close to 1.'}`}}};
 
 function vsDraw(c,W,H,V,st,dt){st.a=(st.a||0)+dt*.6;const D=V.b+V.lp;if(D<2&&V.b===1){const cx=W/2,cy=H/2;dot(c,cx-25,cy,14,'#9aa3ad','#111');dot(c,cx+25,cy,11,'#6fd36f','#111');c.strokeStyle=CH;c.lineWidth=3;c.beginPath();c.moveTo(cx-11,cy);c.lineTo(cx+14,cy);c.stroke();return}
  let dirs=(DIRS[D]||DIRS[2]).slice();const lpIdx=new Set(D===5?[0,1,2].slice(0,V.lp):D===6?[0,1,2].slice(0,V.lp):[...Array(V.lp).keys()].map(i=>D-1-i));
@@ -357,7 +472,7 @@ function vsOut(V,col){const D=V.b+V.lp;if(V.b===1)return `<b>Linear</b>: two ato
 // ---------- the simulator window ----------
 const RAF=f=>window.requestAnimationFrame?window.requestAnimationFrame(f):setTimeout(()=>f(performance.now()),33),CAF=h=>window.cancelAnimationFrame?window.cancelAnimationFrame(h):clearTimeout(h);
 let SM=null;
-function openSim(id,back){const sp=SIMS[id];if(!sp)return;closeSim(true);const V={};sp.ctl.forEach(o=>V[o.k]=o.v);if(sp.fix)sp.fix(V,sp);
+function openSim(id,back){const sp=SIMS[id];if(!sp)return;closeSim(true);const V={};sp.ctl.forEach(o=>V[o.k]=o.v);if(sp.fix)sp.fix(V,sp);s_lims(V,sp);
  SM={id,sp,V,st:{},last:0,raf:0,back};const el=$('#sim');el.hidden=false;const pre=!!sp.pre;
  el.innerHTML=`<div class="simsheet${pre?' pre':''}" role="document"><div class="simh"><b>🔬 ${sp.title}</b><button class="x" id="simx" aria-label="Close the simulator">✕</button></div><div class="simcv"><canvas id="simc"></canvas></div><div class="simout" id="simout" aria-live="polite"></div><div class="simctl" id="simctl"></div></div>`;
  $('#simx').onclick=()=>{snd('pick');closeSim()};
@@ -373,10 +488,11 @@ function openSim(id,back){const sp=SIMS[id];if(!sp)return;closeSim(true);const V
     b.onpointerdown=()=>{stop();hold=setTimeout(()=>{b._held=1;hold=setInterval(step,90)},450)};b.onpointerup=b.onpointerleave=b.onpointercancel=stop})}
   cc.appendChild(row)});
  simSync(true);SM.raf=RAF(simLoop);return true}
-function setSim(k,v){if(!SM)return;const o=SM.sp.ctl.find(q=>q.k===k);if(o&&o.st&&typeof v==='number'){v=Math.min(o.max,Math.max(o.min,o.min+Math.round((v-o.min)/o.st)*o.st));v=+v.toFixed(6)}const old={...SM.V};SM.V[k]=v;if(SM.sp.set)SM.sp.set(SM.V,k);if(SM.sp.fix)SM.sp.fix(SM.V,SM.sp);simSync(false,old)}
+function s_lims(V,sp){sp.ctl.forEach(o=>{if(o.mnf||o.mxf)V[o.k]=clamp(V[o.k],o.mnf?o.mnf(V):o.min,o.mxf?o.mxf(V):o.max)})}
+function setSim(k,v){if(!SM)return;const o=SM.sp.ctl.find(q=>q.k===k);if(o&&o.st&&typeof v==='number'){v=Math.min(o.max,Math.max(o.min,o.min+Math.round((v-o.min)/o.st)*o.st));v=+v.toFixed(6)}const old={...SM.V};SM.V[k]=v;if(SM.sp.set)SM.sp.set(SM.V,k);if(SM.sp.fix)SM.sp.fix(SM.V,SM.sp);s_lims(SM.V,SM.sp);simSync(false,old)}
 function simSync(first,old){const {sp,V}=SM;sp.ctl.forEach(o=>{const row=$('#simctl').querySelector(`[data-k="${o.k}"]`);if(!row)return;row.hidden=!!(sp.hide&&sp.hide(V).includes(o.k));
   if(o.opts)row.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v===String(V[o.k])));
-  else{const i=row.querySelector('input');if(+i.value!==V[o.k])i.value=V[o.k];row.querySelectorAll('.sb').forEach(b=>b.disabled=+b.dataset.d<0?V[o.k]<=o.min:V[o.k]>=o.max);const out=row.querySelector('output');if(out)out.textContent=o.f?o.f(V[o.k]):V[o.k]}});
+  else{const i=row.querySelector('input'),lo=o.mnf?o.mnf(V):o.min,hi=o.mxf?o.mxf(V):o.max;if(+i.min!==lo)i.min=lo;if(+i.max!==hi)i.max=hi;if(+i.value!==V[o.k])i.value=V[o.k];row.querySelectorAll('.sb').forEach(b=>b.disabled=+b.dataset.d<0?V[o.k]<=lo:V[o.k]>=hi);const out=row.querySelector('output');if(out)out.textContent=o.f?o.f(V[o.k]):V[o.k]}});
  $('#simout').innerHTML=sp.out(V);
  if(sp.say){const line=sp.say(V,first?null:old);if(line)AU.speak(sp.who||'quiz',line,'replace')}
  if(!SM.raf)simFrame(0)}

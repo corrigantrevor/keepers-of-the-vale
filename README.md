@@ -246,7 +246,7 @@ The Deep Vale follows the College Board's AP Chemistry course framework. The tab
 | 7. Equilibrium | Alchemist Mire |
 | 8. Acids and bases | Alchemist Mire |
 | 9. Applications of thermodynamics (entropy, free energy, electrochemistry) | Solar Furnace |
-| Beyond AP: intro organic and polymer chemistry | Celestial Library |
+| Beyond AP: intro organic chemistry (naming, isomers, mechanisms, key reactions) and polymer chemistry (structure, step growth, chain growth and RAFT, molar mass and properties) | Celestial Library, eight lessons |
 
 #### 1. Obsidian Keep: Atomic Structure and Periodicity (Spectroscopy Lab)
 
@@ -298,14 +298,40 @@ The player titrates acetic acid with NaOH and reads the whole curve.
 - Relate Ka, Kb and Kw, and rank acid strength from structure.
 - Calculate molar solubility from Ksp and explain the common ion effect.
 
-#### 7. Celestial Library: Organic and Polymer Chemistry (Polymer Reactor Lab)
+#### 7. Celestial Library: Organic and Polymer Chemistry (eight lessons)
 
-The player runs a radical chain-growth reactor for polyethylene and a step-growth reactor for nylon-6,6.
-- Recognize functional groups: alcohols, carboxylic acids, esters, amines, amides, aldehydes, ketones, ethers and alkenes.
-- Classify reactions as addition, substitution, elimination or condensation, and recognize structural isomers.
-- Tell chain-growth (initiation, propagation, termination) from step-growth polymerization.
-- Calculate degree of polymerization and chain molar mass, use the Carothers equation, and find dispersity from Mn and Mw.
-- Relate structure to properties: branching and crystallinity (HDPE and LDPE), thermoplastics and thermosets, and the glass transition.
+Eight separate lessons, four on organic chemistry and four on polymers, each with its own scroll, simulator, lab and library entry. The teacher offers the next lesson after each lab, and any earlier one to review.
+
+**7a. Naming Organic Molecules (Naming Lab)**
+- Read skeletal formulas: every corner and line end is a carbon with enough hydrogens for four bonds.
+- Name alkanes, alkenes, alcohols, aldehydes, ketones, carboxylic acids, esters and amines by IUPAC rules: parent chain, suffix and the lowest position number.
+
+**7b. Isomers and 3D Shape (Isomer Lab)**
+- Tell constitutional isomers from stereoisomers, and find chiral centers and enantiomers (R and S).
+- Rank butane's conformations (anti, gauche, eclipsed) by energy from a Newman projection.
+
+**7c. Reaction Mechanisms (Mechanism Lab)**
+- Identify nucleophiles and electrophiles and follow curved arrows.
+- Predict SN1, SN2, E1 or E2 from the substrate, the reagent, the solvent and the temperature, and give each rate law.
+
+**7d. Key Organic Reactions (Synthesis Lab)**
+- Predict Markovnikov addition to alkenes and the reduction of aldehydes and ketones.
+- Make esters and amides, and use Le Chatelier's principle to raise an esterification yield.
+
+**7e. What a Polymer Is (Chain Builder Lab)**
+- Define monomer, repeat unit and degree of polymerization, and find a chain's molar mass.
+- Tell linear, branched, star and network polymers apart, and alternating, random, block and graft copolymers.
+
+**7f. Step-Growth Polymers (Polyester Lab)**
+- Explain why step growth needs very high conversion, and use the Carothers equation, including the stoichiometric imbalance form Xₙ = (1 + r)/(1 + r − 2rp).
+
+**7g. Chain-Growth Polymers (Radical Reactor Lab)**
+- Describe initiation, propagation and termination.
+- Compare free radical polymerization with RAFT: how Mₙ changes with conversion, and why RAFT gives low dispersity. Predict a RAFT polymer's Mₙ from [M]₀/[CTA]₀ and conversion.
+
+**7h. Molar Mass and Properties (GPC Lab)**
+- Calculate Mₙ, Mw and dispersity, and read a GPC trace.
+- Relate structure to properties: the glass transition, melting of crystalline regions, and the Flory–Fox equation.
 
 ### A note on AP readiness
 
@@ -373,7 +399,7 @@ Each land has a simulator with sliders or buttons for the variables in its key e
 | 4 | | **Balance the charges**: metal and nonmetal ions → the formula and name of the ionic compound | **Limiting reactant**: moles of H₂ and O₂ → which runs out, product and leftovers in mol and g | **Rate laws**: order, k and [A]₀ → half-life, and [A], ln[A] or 1/[A] against time to find the straight plot |
 | 5 | | **Balance the equation**: coefficients → atom counts on each side | Two simulators. **Coffee-cup calorimeter** (5a): reaction (neutralization, magnesium in acid, or baking soda in acid), amount that reacts and mass of water → q, ΔT, final temperature, exothermic or endothermic, with an energy diagram. **Collisions and reaction rate** (5b): temperature, concentration, activation energy and catalyst → A and B particles colliding and reacting, the energy hill with Ea, [A] falling over time, rate = k[A][B], the fraction of collisions with enough energy (e^(−Ea/RT)) and how many times faster or slower than the starting conditions | **Free energy**: a reaction (limestone breaking down by default, ammonia, or N₂O₄) or your own ΔH, ΔS and T → ΔG = ΔH − TΔS and K = e^(−ΔG/RT) |
 | 6 | **Mix the colors**: two potion colors → the new color | **pH and cabbage juice**: pH → acid, neutral or base, how many times more acidic, an everyday example and the cabbage juice color | **pH, [H⁺] and indicators**: pH → [H⁺], pOH, [OH⁻], Kw and indicator colors | **Weak acid titration**: acid, pKa and base added → pH from the full charge balance, buffer region, half-equivalence and equivalence |
-| 7 | | **Grams to moles**: substance and mass → molar mass, moles and number of particles | **Galvanic cell** (7a): anode and cathode metals and both ion concentrations → voltmeter reading, electrons moving through the wire, ions leaving the anode and reaching the cathode, the half-reactions, E°cell, the Nernst voltage and ΔG. **Half-life** (7b): isotope and time → amount left, (½)ⁿ and the nuclear equation | **Step-growth chains**: extent of reaction p → Carothers Xₙ = 1/(1 − p), Mₙ and dispersity Đ = 1 + p |
+| 7 | | **Grams to moles**: substance and mass → molar mass, moles and number of particles | **Galvanic cell** (7a): anode and cathode metals and both ion concentrations → voltmeter reading, electrons moving through the wire, ions leaving the anode and reaching the cathode, the half-reactions, E°cell, the Nernst voltage and ΔG. **Half-life** (7b): isotope and time → amount left, (½)ⁿ and the nuclear equation | Eight simulators. **Name a molecule** (7a): chain length, main group and position → skeletal formula, IUPAC name and formula. **Spin a bond** (7b): rotation → Newman projection and the energy curve for butane or ethane. **Substitution or elimination** (7c): substrate, reagent, solvent and temperature → the SN1, SN2, E1 and E2 mix and rate law. **Make an ester** (7d): alcohol ratio and water removed → equilibrium yield (K ≈ 4). **Polymer shapes** (7e): shape and copolymer type. **Step-growth chains** (7f): p and balance r → Xₙ, Mₙ and Đ. **Free radical or RAFT** (7g): conversion and [M]₀/[CTA]₀ → Mₙ against conversion and Đ. **Molar mass distribution** (7h): Mₙ and Đ → the distribution, Mw and Tg by Flory–Fox |
 
 Learning objectives the simulators support:
 
@@ -383,10 +409,11 @@ Learning objectives the simulators support:
 - See why heat, concentration and a catalyst speed up a reaction, by watching collisions and the energy hill (Starforge Reaches).
 - Read a titration curve, a concentration-time curve and integrated rate-law plots, and find pKa and reaction order from them (Starforge Reaches, Deep Vale).
 - Explain periodic trends with effective nuclear charge, and predict shape and hybridization from electron domains (Deep Vale).
+- Predict organic reaction pathways and polymer chain lengths, and connect molar mass to properties (Deep Vale).
 
 ### Topic library (Starforge Reaches and Deep Vale)
 
-The two realms have a **topic library** that lists all its topics in order (nine in the Starforge Reaches, where thermochemistry and kinetics, and electrochemistry and nuclear chemistry, are separate lessons, and seven in the Deep Vale), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
+The two realms have a **topic library** that lists all its topics in order (nine in the Starforge Reaches, where thermochemistry and kinetics, and electrochemistry and nuclear chemistry, are separate lessons, and fourteen in the Deep Vale, where the Celestial Library teaches eight separate organic and polymer lessons), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
 
 - **Lesson**: its lesson scroll.
 - **Simulator**: its simulator.

@@ -231,7 +231,7 @@ function partTeacher(z,heal,tp){const d=ZD[z],ps=partsOf(z);
  const pick=fn=>ps.map((P,q)=>({label:P.title,fn:()=>fn(q)}));
  if(S.done[z]){
   const menu=q=>{const P=ps[q];say([tp(`${P.title}. What would you like?`,[{label:`Play the ${P.chal} again`,fn:()=>startMini(z,true,q)},...simC(q),{label:'📜 See the scroll',fn:()=>openBoard(z,{part:q})},{label:'Goodbye'}])])};
-  return say([tp(`You have mastered ${ps.map(P=>P.title).join(' and ')}, Keeper. Which lesson would you like to practice?`,[...pick(menu),{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
+  return say([tp(ps.length>2?`You have mastered all ${ps.length} lessons here, Keeper. Which lesson would you like to practice?`:`You have mastered ${ps.map(P=>P.title).join(' and ')}, Keeper. Which lesson would you like to practice?`,[...pick(menu),{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
  }
  const p=partNow(z),P=ps[p],start=partStart(z,p),more=partMore(z,p);
  if((S.talked[z]|0)<p+1){
@@ -240,7 +240,7 @@ function partTeacher(z,heal,tp){const d=ZD[z],ps=partsOf(z);
   if(heal)return say([flick('A rest here filled your hearts back up.')],go);
   return go();
  }
- const back=p>0?[{label:`📜 Review ${ps[p-1].title}`,fn:()=>openBoard(z,{part:p-1})}]:[];
+ const back=p===1?[{label:`📜 Review ${ps[0].title}`,fn:()=>openBoard(z,{part:0})}]:p>1?[{label:'📜 Review an earlier lesson',fn:()=>say([tp('Which lesson would you like to see again?',[...ps.slice(0,p).map((P,q)=>({label:P.title,fn:()=>openBoard(z,{part:q})})),{label:'Not now'}])])}]:[];
  say([tp(`Ready for the ${P.chal}?`,[start,{label:'📜 Show me the scroll',fn:()=>openBoard(z,{part:p,start,more})},...simC(p),...back,{label:'Not yet'}])]);
 }
 function openChest(e){

@@ -296,5 +296,5 @@ const QUICK={
   caves:['Rate laws come from experiments, not from the balanced equation. The slowest step sets the rate.','Find orders and half-lives in my Kinetics Lab.'],
   ember:['ΔG = ΔH − TΔS decides whether a reaction runs by itself, and ΔG° = −nFE° ties it to a cell’s voltage.','Work it out in my Thermo and Electrolysis Lab.'],
   marsh:['Weak acids only partly ionize. Halfway to the equivalence point, pH equals pKa.','Read the curve in my Weak Acid Titration Lab.'],
-  sky:['Carbon chains build organic molecules, and functional groups decide how they react. Polymers are long chains of repeating units.','Grow chains in my Polymer Reactor Lab.']}};
+  sky:['Eight lessons here: four on organic chemistry, then four on polymers.','Start with my Naming Lab.']}};
 function quickFor(z){const src=SRC();return (QUICK[src]&&QUICK[src][z])||(QUICK.gs[z])}

@@ -188,12 +188,57 @@ const BOARDS={
    BS('Buffers','Pick a p K a near the p H you want.',
     bt('A buffer is a weak acid and its conjugate base. It soaks up added acid or base.'),bt('Choose an acid whose pKa is close to the pH you want.'))],
   sky:[
-   BS('Functional groups','Functional groups decide how a molecule reacts.',
-    btab([['–OH','alcohol'],['–COOH','carboxylic acid'],['–COO–','ester'],['–NH₂','amine'],['C=O','aldehyde or ketone']],['Group','Name'])),
-   BS('Watch me grow a chain','Each step adds one more unit to the chain.',
-    bt('Chain growth: initiation, propagation, termination.'),be('R• + CH₂=CH₂ → R–CH₂–CH₂•'),bt('Each propagation step adds one ethylene unit.'),be('Xₙ = Mₙ ÷ M₀ = 28,000 ÷ 28 = 1000'),by('About 1000 units per chain')),
-   BS('Step growth','Step growth needs nearly every group to react.',
-    bt('Nylon-6,6 forms when amine and acid groups join and give off water.'),be('Carothers: Xₙ = 1 ÷ (1 − p)'),be('p = 0.99 → Xₙ = 100'),bt('Long chains only form when almost every group has reacted.'))]}};
+   BS('Counting carbons','Meth, eth, prop, but: one, two, three, four.',
+    btab([['meth','1','pent','5'],['eth','2','hex','6'],['prop','3','hept','7'],['but','4','oct','8']],['Prefix','C','Prefix','C']),bt('Every corner and line end of a skeletal formula is one carbon.')),
+   BS('Watch me name one','Longest chain, lowest number, right ending.',
+    bq('CH₃–CH(OH)–CH₂–CH₃'),bt('Longest chain: 4 carbons, so but-.'),bt('The OH sits on carbon 2 from the left, carbon 3 from the right. Use the lower number.'),by('butan-2-ol')),
+   BS('Endings','The main group sets the ending.',
+    btab([['–OH','-ol'],['–CHO','-al'],['C=O in the chain','-one'],['–COOH','-oic acid'],['–COO–R','-oate'],['–NH₂','-amine'],['C=C','-ene']],['Group','Ending']))],
+  'sky#1':[
+   BS('Two kinds of isomers','Same formula, different structure or different shape.',
+    btab([['constitutional','atoms joined differently','butane, isobutane'],['stereo','same bonds, new 3D shape','cis and trans, R and S']],['Isomers','What differs','Example'])),
+   BS('Watch me find a chiral center','Four different groups make a chiral center.',
+    bq('Butan-2-ol: CH₃–CH(OH)–CH₂CH₃'),bt('Carbon 2 holds H, OH, CH₃ and CH₂CH₃.'),by('Four different groups: chiral, with R and S mirror images')),
+   BS('Spinning butane','Anti is lowest, eclipsed methyls are highest.',
+    btab([['180° anti','0'],['60° gauche','3.8'],['120° eclipsed','16'],['0° methyls eclipsed','19']],['Shape','Energy, kJ/mol']),bt('Big groups want to be far apart.'))],
+  'sky#2':[
+   BS('Four pathways','The substrate and the reagent pick the pathway.',
+    btab([['SN2','methyl, primary','strong nucleophile'],['SN1','tertiary','weak nucleophile, protic'],['E2','secondary, tertiary','strong or bulky base'],['E1','tertiary','weak base, heat']],['Path','Best carbon','Reagent'])),
+   BS('Watch me follow the arrows','Arrows start at the electrons.',
+    be('HO⁻ + CH₃–Br → HO–CH₃ + Br⁻'),bt('Arrow 1: a lone pair on OH⁻ attacks the carbon from the back.'),bt('Arrow 2: the C–Br bond pair leaves with the bromine.'),by('SN2: one step, rate = k[CH₃Br][OH⁻]'))],
+  'sky#3':[
+   BS('Markovnikov','The hydrogen goes where hydrogens already are.',
+    be('CH₂=CH–CH₃ + HBr → CH₃–CHBr–CH₃'),bt('H adds to carbon 1, making the more stable carbocation on carbon 2.'),by('2-bromopropane')),
+   BS('Watch me make an ester','Acid plus alcohol gives ester plus water.',
+    be('CH₃COOH + CH₃CH₂OH ⇌ CH₃COOCH₂CH₃ + H₂O'),bt('K is about 4, so equal amounts stop at 67% ester.'),by('Remove water or add extra alcohol to push it further')),
+   BS('Carbonyl reductions','Hydride turns C=O into an alcohol.',
+    btab([['aldehyde','primary alcohol'],['ketone','secondary alcohol']],['NaBH₄ reduces','to']))],
+  'sky#4':[
+   BS('Chain shapes','Shape decides how chains pack.',
+    btab([['linear','packs well, can crystallize'],['branched','packs loosely, softer'],['network','cross-linked, does not melt']],['Shape','What it means'])),
+   BS('Copolymers','Two monomers, four patterns.',
+    bm('alternating  ABABABAB\nrandom       AABABBBA\nblock        AAAABBBB\ngraft        AAAAAAAA\n               B   B\n               B   B')),
+   BS('Watch me find a molar mass','Repeat units times the unit’s mass.',
+    bq('Polystyrene, DP = 500, repeat unit 104.15 g/mol'),be('M = 500 × 104.15'),by('≈ 52,000 g/mol'))],
+  'sky#5':[
+   BS('Step growth','Any two groups can join.',
+    be('HOOC–R–COOH + HO–R′–OH → –CO–R–COO–R′–O– + H₂O'),bt('Monomers, dimers and long chains all react with each other.')),
+   BS('Watch me use Carothers','Long chains need almost every group to react.',
+    be('Xₙ = 1 ÷ (1 − p)'),btab([['0.90','10'],['0.99','100'],['0.995','200']],['p','Xₙ']),by('Even 99% conversion gives only 100 units')),
+   BS('Balance matters','A small excess caps the chains.',
+    be('Xₙ = (1 + r) ÷ (1 + r − 2rp)'),bq('r = 0.99, p = 1'),by('Xₙ = 1.99 ÷ 0.01 = 199'))],
+  'sky#6':[
+   BS('Three steps','Start, grow, stop.',
+    be('I → 2R• &nbsp;(initiation)'),be('R• + M → RM• &nbsp;(propagation)'),be('RMₙ• + •MₘR → dead chain &nbsp;(termination)')),
+   BS('Watch me aim a RAFT polymer','Every chain grows together.',
+    bq('[M]₀ ÷ [CTA]₀ = 200, methyl acrylate 86.09 g/mol, 50% conversion'),be('Xₙ = 0.50 × 200 = 100'),be('Mₙ ≈ 100 × 86.09'),by('≈ 8,600 g/mol, Đ about 1.1'))],
+  'sky#7':[
+   BS('Two averages','Mw always weighs the big chains more.',
+    be('Mₙ = ΣNᵢMᵢ ÷ ΣNᵢ'),be('Mw = ΣNᵢMᵢ² ÷ ΣNᵢMᵢ'),be('Đ = Mw ÷ Mₙ ≥ 1')),
+   BS('Watch me average two chains','One of each, ten and thirty thousand.',
+    bq('1 mol at 10,000 and 1 mol at 30,000 g/mol'),be('Mₙ = 40,000 ÷ 2 = 20,000'),be('Mw = (10,000² + 30,000²) ÷ 40,000 = 25,000'),by('Đ = 1.25')),
+   BS('Glass and rubber','Below Tg it is glassy, above it is rubbery.',
+    btab([['polystyrene','100 °C','glassy'],['polyethylene','−120 °C','tough, waxy'],['natural rubber','−70 °C','rubbery']],['Polymer','Tg','At room temperature']),bt('GPC sorts by size: the biggest chains come out first.'))]}};
 
 // Little Keeper: the teacher's own spoken lesson, one sentence group per step, with pictures.
 const PREPIC={village:['👋🧱','⚛️🔍','🧱🧱🧱'],woods:['👋🗂️','🔩🧲✨','🌳🧦'],lake:['👋💧','❄️🧊','☀️💧','🔥☁️'],caves:['👋🌊','🦆⬆️ 🪨⬇️','💦👀'],ember:['👋🔥','☀️🔥 🧊❄️ ✋','🧊➡️💧 🍳'],marsh:['👋🧪','🔴+🟡=🟠','👀🚫👅'],sky:['👋✨','🔢👩‍🔬','⭐⭐⭐']};

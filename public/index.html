@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 #por{width:76px;height:76px;flex:none;border-radius:14px;background:#d9efe9}
 #dwho{display:block;font-weight:900;color:#0d6e64}
 #dtext{margin:2px 0 8px;font-size:17px;line-height:1.45}
-#dch{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#dch{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-height:46vh;overflow-y:auto}
 .btn{border:0;border-radius:12px;background:var(--coral);color:#fff;font-weight:900;padding:10px 18px;min-height:44px;box-shadow:0 3px 0 #b8432a}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8432a}
 .btn.alt{background:#e4f1ee;color:var(--ink);box-shadow:0 3px 0 #b9d2cc}
@@ -1440,7 +1440,7 @@ function partTeacher(z,heal,tp){const d=ZD[z],ps=partsOf(z);
  const pick=fn=>ps.map((P,q)=>({label:P.title,fn:()=>fn(q)}));
  if(S.done[z]){
   const menu=q=>{const P=ps[q];say([tp(`${P.title}. What would you like?`,[{label:`Play the ${P.chal} again`,fn:()=>startMini(z,true,q)},...simC(q),{label:'📜 See the scroll',fn:()=>openBoard(z,{part:q})},{label:'Goodbye'}])])};
-  return say([tp(`You have mastered ${ps.map(P=>P.title).join(' and ')}, Keeper. Which lesson would you like to practice?`,[...pick(menu),{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
+  return say([tp(ps.length>2?`You have mastered all ${ps.length} lessons here, Keeper. Which lesson would you like to practice?`:`You have mastered ${ps.map(P=>P.title).join(' and ')}, Keeper. Which lesson would you like to practice?`,[...pick(menu),{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
  }
  const p=partNow(z),P=ps[p],start=partStart(z,p),more=partMore(z,p);
  if((S.talked[z]|0)<p+1){
@@ -1449,7 +1449,7 @@ function partTeacher(z,heal,tp){const d=ZD[z],ps=partsOf(z);
   if(heal)return say([flick('A rest here filled your hearts back up.')],go);
   return go();
  }
- const back=p>0?[{label:`📜 Review ${ps[p-1].title}`,fn:()=>openBoard(z,{part:p-1})}]:[];
+ const back=p===1?[{label:`📜 Review ${ps[0].title}`,fn:()=>openBoard(z,{part:0})}]:p>1?[{label:'📜 Review an earlier lesson',fn:()=>say([tp('Which lesson would you like to see again?',[...ps.slice(0,p).map((P,q)=>({label:P.title,fn:()=>openBoard(z,{part:q})})),{label:'Not now'}])])}]:[];
  say([tp(`Ready for the ${P.chal}?`,[start,{label:'📜 Show me the scroll',fn:()=>openBoard(z,{part:p,start,more})},...simC(p),...back,{label:'Not yet'}])]);
 }
 function openChest(e){
@@ -2062,7 +2062,7 @@ const QUICK={
   caves:['Rate laws come from experiments, not from the balanced equation. The slowest step sets the rate.','Find orders and half-lives in my Kinetics Lab.'],
   ember:['ΔG = ΔH − TΔS decides whether a reaction runs by itself, and ΔG° = −nFE° ties it to a cell’s voltage.','Work it out in my Thermo and Electrolysis Lab.'],
   marsh:['Weak acids only partly ionize. Halfway to the equivalence point, pH equals pKa.','Read the curve in my Weak Acid Titration Lab.'],
-  sky:['Carbon chains build organic molecules, and functional groups decide how they react. Polymers are long chains of repeating units.','Grow chains in my Polymer Reactor Lab.']}};
+  sky:['Eight lessons here: four on organic chemistry, then four on polymers.','Start with my Naming Lab.']}};
 function quickFor(z){const src=SRC();return (QUICK[src]&&QUICK[src][z])||(QUICK.gs[z])}
 
 // ===== Levels: Grade school (the original lands), High school and College labs =====
@@ -2688,27 +2688,124 @@ marsh:{title:'Equilibrium, Acids and Bases',topic:'col_eq',chal:'Weak Acid Titra
   MC('Buffers and solubility.',[
    Q('A buffer is 0.20 M acetic acid and 0.40 M acetate (pKa 4.74). Its pH is:','5.04',['4.44','4.74','9.26'],'pH = 4.74 + log(0.40 ÷ 0.20) = 4.74 + 0.30 = 5.04.'),
    Q('Ksp of AgCl is 1.8 × 10⁻¹⁰. What is its molar solubility?','1.3 × 10⁻⁵ M',['1.8 × 10⁻¹⁰ M','3.2 × 10⁻²⁰ M','9.0 × 10⁻¹¹ M'],'Ksp = s², so s = √(1.8 × 10⁻¹⁰) = 1.3 × 10⁻⁵ M.')])]},
-sky:{title:'Organic and Polymer Chemistry',topic:'col_org',chal:'Polymer Reactor Lab',
- lesson:['At last, the top of the Archive Tower. Carbon builds most of the molecules of life and industry, so our final subject is organic and polymer chemistry.',
- 'Carbon makes four bonds and links into chains and rings. Isomers have the same formula but different structures, like butane and isobutane.',
- 'Functional groups decide how a molecule reacts: alcohols have OH, carboxylic acids COOH, amines NH₂, and alkenes a carbon-carbon double bond. Esters and amides join two pieces together.',
- 'Four reaction types to know: addition across a double bond, substitution of one group for another, elimination that makes a double bond, and condensation that joins two molecules and releases water.',
- 'Polymers are giant chains of repeat units. Chain-growth polymers, like polyethylene, grow by initiation, propagation and termination, often with radicals. Step-growth polymers, like nylon and polyester, build up by condensation between two functional groups.',
- 'Chains come in many lengths, so we use averages: the number-average and weight-average molar masses, and dispersity, their ratio. For step growth, the Carothers equation says the degree of polymerization is 1 ÷ (1 − p), so long chains need very high conversion.',
- 'Structure sets properties. Unbranched chains pack into crystals, so HDPE is stiffer than LDPE. Cross-links make thermosets, which do not melt. Run my Polymer Reactor Lab.'],
- recap:['Isomers: same formula, different structure.','Groups: alcohol OH, carboxylic acid COOH, amine NH₂, ester COO, amide CONH, alkene C=C.','Reactions: addition, substitution, elimination, condensation.','Chain growth: initiation, propagation, termination. Step growth: condensation, often losing water.','Mn and Mw; dispersity = Mw ÷ Mn. Carothers: DP = 1 ÷ (1 − p). Cross-linked thermosets do not melt.'],
- lab:()=>[WG.poly(POLY.chain),WG.poly(POLY.step),
-  MC('Functional groups and reactions.',[
-   Q('Which functional group is in CH₃CH₂OH?','Alcohol',['Ether','Ketone','Carboxylic acid'],'The OH group on a carbon chain makes ethanol an alcohol.'),
-   Q('CH₃COOCH₂CH₃ is an:','Ester',['Ether','Aldehyde','Amide'],'A COO link between two carbon pieces is an ester. This one is ethyl acetate.'),
-   Q('Ethylene plus Br₂ gives 1,2-dibromoethane. What kind of reaction is this?','Addition',['Substitution','Elimination','Condensation'],'The two bromine atoms add across the C=C double bond, which becomes a single bond.'),
-   Q('CH₃CH₂Br + OH⁻ → CH₃CH₂OH + Br⁻ is:','Substitution',['Addition','Elimination','Polymerization'],'The OH⁻ swaps in for the bromide.')]),
-  MC('Polymer numbers and properties.',[
-   Q('Polyethylene chains have a degree of polymerization of 1000 (repeat unit C₂H₄, 28.05 g/mol). The molar mass of a chain is:','28,050 g/mol',['28.05 g/mol','1028 g/mol','2,805,000 g/mol'],'Molar mass = DP × repeat unit mass = 1000 × 28.05 = 28,050 g/mol.'),
-   Q('A step-growth reaction reaches p = 0.99. By the Carothers equation, the degree of polymerization is:','100',['99','10','1000'],'DP = 1 ÷ (1 − 0.99) = 100. Even 99% conversion gives fairly short chains.'),
-   Q('A sample has Mw = 150,000 and Mn = 100,000 g/mol. Its dispersity is:','1.5',['0.67','50,000','250,000'],'Dispersity = Mw ÷ Mn = 1.5. A value of 1 would mean every chain is the same length.'),
-   Q('Why is HDPE stiffer and denser than LDPE?','Its chains are unbranched, so they pack into crystals',['Its chains are shorter','It is cross-linked into one network','It is made from a different monomer'],'Both are polyethylene. Branches in LDPE keep the chains from packing tightly.'),
-   Q('Which of these is a thermoset?','Epoxy',['Polyethylene','Nylon-6,6','Polystyrene'],'Epoxy cures into a cross-linked network that chars instead of melting. The others are thermoplastics.')])]}},
+sky:{title:'Organic and Polymer Chemistry',topic:'col_org',chal:'Organic and Polymer Labs',
+ // Eight lessons in this land, each with its own scroll, lab, simulator and library card:
+ // four on organic chemistry (naming, 3D shape, mechanisms, key reactions), then four on polymers
+ // (what a polymer is, step growth, chain growth, molar mass and properties).
+ lesson:['At last, the top of the Archive Tower. Eight lessons wait here: four on organic chemistry, then four on polymers.'],
+ recap:[],
+ parts:[
+ {id:'name',title:'Naming Organic Molecules',chal:'Naming Lab',
+  quick:['Every corner of a skeletal formula is a carbon. A name is position, parent chain, then suffix.','Name some molecules in my Naming Lab.'],
+  next:'Well named! Next lesson: molecules in three dimensions.',
+  lesson:['At last, the top of the Archive Tower. Eight lessons wait here: four on organic chemistry, then four on polymers. First, how to read and name a carbon molecule.',
+  'In a skeletal formula, every corner and line end is a carbon. Each carbon has enough hydrogens to make four bonds, so we leave them out.',
+  'An IUPAC name has three parts: the parent chain, the longest chain that holds the main group; a suffix for that group; and position numbers, kept as low as possible.',
+  'Suffixes to know: -ane, -ene, -yne, -ol for alcohols, -al for aldehydes, -one for ketones, -oic acid, -oate for esters, and -amine.',
+  'Try my Naming Lab.'],
+  recap:['Skeletal formulas: every corner and line end is a carbon with enough H to make four bonds.','Name = position + parent chain + suffix, numbered from the end nearest the main group.','Prefixes: meth, eth, prop, but, pent, hex, hept, oct mean 1 to 8 carbons.','Suffixes: -ane, -ene, -yne, -ol, -al, -one, -oic acid, -oate, -amine.','Which group names the molecule: acid, then ester, aldehyde, ketone, alcohol, amine, then alkene.'],
+  lab:()=>[MC('Name these molecules.',[
+   Q('CH₃CH₂CH₂OH is named:','propan-1-ol',['propan-2-ol','propanal','propanoic acid'],'Three carbons (prop-) with an OH (-ol) on carbon 1.'),
+   Q('CH₃COCH₂CH₃ is named:','butan-2-one',['butanal','butan-2-ol','butanoic acid'],'Four carbons with a C=O inside the chain make a ketone, on carbon 2.'),
+   Q('CH₂=CHCH₂CH₃ is named:','but-1-ene',['but-2-ene','butane','propene'],'Number from the end nearest the double bond, so it starts at carbon 1.'),
+   Q('CH₃CH₂COOCH₃ is named:','methyl propanoate',['propyl methanoate','ethyl ethanoate','methyl butanoate'],'The acid part has 3 carbons (propanoate), and the methyl group sits on the oxygen.')])]},
+ {id:'iso',title:'Isomers and 3D Shape',chal:'Isomer Lab',
+  quick:['Same formula, different structure: constitutional isomers. Same bonds, different 3D arrangement: stereoisomers.','Spin some molecules in my Isomer Lab.'],
+  next:'Sharp eyes! Next lesson: how reactions really happen, arrow by arrow.',
+  lesson:['Second lesson: shape. Molecules are 3D, and shape changes how they behave.',
+  'Constitutional isomers have the same formula but atoms joined in a different order, like butane and isobutane. Stereoisomers have the same bonds but a different 3D arrangement.',
+  'A carbon with four different groups is a chiral center. Its two mirror images, called enantiomers, cannot be stacked on each other, like your left and right hands. They are labeled R and S.',
+  'Single bonds rotate. In butane, the anti shape, with the two methyl groups opposite, has the lowest energy. When the methyls line up, the strain is highest.',
+  'Spin some molecules in my Isomer Lab.'],
+  recap:['Constitutional isomers: same formula, atoms joined differently.','Stereoisomers: same bonds, different 3D arrangement. Cis and trans are one kind.','A chiral center has four different groups. Its mirror images are enantiomers, labeled R and S.','Enantiomers share boiling point and density but rotate polarized light in opposite directions.','Butane conformations: anti is lowest in energy, gauche is a little higher, eclipsed methyls are highest.'],
+  lab:()=>[MC('Isomers and shape.',[
+   Q('How many constitutional isomers does C₄H₁₀ have?','2',['1','3','4'],'Butane and 2-methylpropane (isobutane). No other way joins four carbons.'),
+   Q('Which molecule has a chiral center?','Butan-2-ol',['Butan-1-ol','Propan-2-ol','Ethanol'],'Carbon 2 of butan-2-ol holds H, OH, CH₃ and CH₂CH₃: four different groups.'),
+   Q('Two enantiomers differ in:','Which way they rotate polarized light',['Boiling point','Molar mass','Density'],'Enantiomers match in almost every physical property, except how they turn polarized light and how they meet other chiral molecules.'),
+   Q('Which butane conformation is the most stable?','Anti, with the methyls 180° apart',['Gauche, with the methyls 60° apart','Eclipsed, with the methyls lined up','All are equal'],'Anti keeps the two big methyl groups as far apart as they can be.')])]},
+ {id:'mech',title:'Reaction Mechanisms',chal:'Mechanism Lab',
+  quick:['Nucleophiles give electrons, electrophiles take them. Curved arrows show where each pair goes.','Pick the pathway in my Mechanism Lab.'],
+  next:'Arrows mastered! Next lesson: the reactions every chemist uses.',
+  lesson:['Third lesson: mechanisms, the step-by-step story of a reaction.',
+  'A nucleophile is electron rich and attacks. An electrophile is electron poor and gets attacked. A curved arrow starts at an electron pair and points where that pair goes.',
+  'SN2 happens in one step. The nucleophile hits the carbon from the back as the leaving group departs, and the carbon flips like an umbrella. It is fastest at methyl and primary carbons, and rate = k[substrate][nucleophile].',
+  'SN1 goes in two steps. The leaving group leaves first, making a carbocation, so tertiary carbons and polar protic solvents favor it. Rate = k[substrate].',
+  'Strong bases pull off a hydrogen instead and make a double bond: elimination, E2 or E1. Bulky bases and heat favor elimination.',
+  'Pick the pathway in my Mechanism Lab.'],
+  recap:['Nucleophile: electron-pair donor. Electrophile: electron-pair acceptor. Arrows go from electrons to where they end up.','SN2: one step, backside attack, inversion, methyl and primary best. Rate = k[RX][Nu].','SN1: carbocation first, tertiary best, polar protic solvent. Rate = k[RX].','E2: strong or bulky base, one step. E1: carbocation first, favored by heat.','Heat and bulky bases push toward elimination.'],
+  lab:()=>[MC('Which pathway?',[
+   Q('Bromomethane reacts with OH⁻. The rate law is:','rate = k[CH₃Br][OH⁻]',['rate = k[CH₃Br]','rate = k[OH⁻]','rate = k[CH₃Br]²'],'A methyl carbon goes by SN2, one step with both partners in it.'),
+   Q('2-bromo-2-methylpropane sits in warm water. The main pathway is:','SN1',['SN2','E2','No reaction'],'A tertiary carbon makes a stable carbocation, and water is a weak nucleophile in a polar protic solvent.'),
+   Q('2-bromopropane meets potassium tert-butoxide, a bulky strong base. The main product is:','Propene, by E2',['Propan-2-ol, by SN2','A tert-butyl ether, by SN2','Propane'],'The bulky base cannot reach the carbon, so it pulls off a hydrogen instead.'),
+   Q('In a curved-arrow drawing, the arrow for a nucleophile’s attack starts at:','A lone pair on the nucleophile',['The electrophile’s carbon','The leaving group','A proton'],'Arrows always start where the electrons are.')])]},
+ {id:'rxn',title:'Key Organic Reactions',chal:'Synthesis Lab',
+  quick:['Alkenes add across the double bond. Acids and alcohols condense into esters, and acids and amines into amides.','Make some products in my Synthesis Lab.'],
+  next:'Fine synthesis! Now we turn to polymers, the giant molecules.',
+  lesson:['Fourth lesson: the reactions you will use again and again.',
+  'Alkenes add across the double bond. With HBr, the hydrogen goes to the carbon that already has more hydrogens. That is Markovnikov’s rule, because it makes the more stable carbocation.',
+  'The carbonyl carbon is an electrophile. Hydride reagents like NaBH₄ reduce aldehydes to primary alcohols and ketones to secondary alcohols.',
+  'A carboxylic acid and an alcohol make an ester and water. An acid and an amine make an amide. These links hold polyesters and nylons together, which is where our polymer lessons begin.',
+  'Make some products in my Synthesis Lab.'],
+  recap:['Markovnikov: in HX addition, H goes to the carbon with more H, through the more stable carbocation.','Acid-catalyzed hydration turns an alkene into an alcohol.','NaBH₄: aldehyde to primary alcohol, ketone to secondary alcohol.','Acid + alcohol ⇌ ester + water (K about 4). Remove water or add excess alcohol to push it forward.','Acid + amine → amide. Ester and amide links build polyesters and nylons.'],
+  lab:()=>[MC('Predict the product.',[
+   Q('Propene + HBr gives mainly:','2-bromopropane',['1-bromopropane','Propane','1,2-dibromopropane'],'Markovnikov: H adds to carbon 1, which has more H, so the bromine lands on carbon 2.'),
+   Q('Butan-2-one + NaBH₄ gives:','Butan-2-ol',['Butan-1-ol','Butanal','Butanoic acid'],'A ketone is reduced to a secondary alcohol.'),
+   Q('Acetic acid + ethanol, with a little acid catalyst, gives:','Ethyl acetate and water',['Acetic anhydride','Diethyl ether','Ethanal'],'This is Fischer esterification.'),
+   Q('Equal moles of acid and alcohol reach only about 67% ester. One way to get more is to:','Remove the water as it forms',['Add more water','Use less alcohol','Remove the catalyst'],'Taking away a product pulls the equilibrium forward. That is Le Chatelier’s principle.')])]},
+ {id:'what',title:'What a Polymer Is',chal:'Chain Builder Lab',
+  quick:['A polymer is a long chain of repeat units. Its shape and its mix of monomers set how it behaves.','Build some chains in my Chain Builder Lab.'],
+  next:'Good building! Next lesson: polymers made one step at a time.',
+  lesson:['Fifth lesson, and our first on polymers. A polymer is a giant molecule made of many small pieces, called monomers, linked into a chain.',
+  'The repeat unit is the piece that repeats. The degree of polymerization counts the repeat units in one chain, and its mass times the repeat unit’s mass gives the chain’s molar mass.',
+  'Chains can be linear, branched, star shaped, or cross-linked into one network. Networks do not melt, so we call them thermosets.',
+  'Two monomers make a copolymer: alternating, random, block, or graft. Block copolymers can sort themselves into tiny patterns.',
+  'Build some chains in my Chain Builder Lab.'],
+  recap:['Monomer: a small piece. Repeat unit: the piece that repeats. DP: repeat units per chain.','Molar mass of a chain = DP × repeat unit mass.','Shapes: linear, branched, star, network. Cross-linked networks are thermosets and do not melt.','Copolymers: alternating ABAB, random, block AAABBB, graft (B branches on an A backbone).','Linear chains pack into crystals more easily than branched ones.'],
+  lab:()=>[MC('Polymer basics.',[
+   Q('A polystyrene chain has DP = 500. The repeat unit is C₈H₈, 104.15 g/mol. The chain’s molar mass is about:','52,000 g/mol',['104 g/mol','5,200 g/mol','520,000 g/mol'],'500 × 104.15 = 52,075 g/mol.'),
+   Q('AAAAABBBBB is a:','Block copolymer',['Random copolymer','Alternating copolymer','Homopolymer'],'Long runs of each monomer, one after the other, make blocks.'),
+   Q('A cured epoxy will not melt when heated. Its chains are:','Cross-linked into a network',['Very short','Linear and unbranched','Made of one monomer'],'Cross-links tie every chain to the next, so they cannot slide past each other.')])]},
+ {id:'step',title:'Step-Growth Polymers',chal:'Polyester Lab',
+  quick:['Step growth joins any two groups that meet, so long chains only appear at the very end. Carothers: Xₙ = 1 ÷ (1 − p).','Make some polyester in my Polyester Lab.'],
+  next:'Long chains at last! Next lesson: chain growth, one monomer at a time.',
+  lesson:['Sixth lesson: step-growth polymers. Two kinds of groups, like an acid and an alcohol, react wherever they meet, often giving off water. Nylon and polyester grow this way.',
+  'Any two pieces can join: monomers, dimers, or long chains. So the chains stay short until almost every group has reacted.',
+  'The Carothers equation says how long: Xₙ = 1 ÷ (1 − p), where p is the fraction of groups that have reacted. At p = 0.99, chains average only 100 units.',
+  'Even a tiny excess of one monomer caps the chains: Xₙ = (1 + r) ÷ (1 + r − 2rp), where r is the ratio of the two groups. That is why chemists weigh step-growth monomers so carefully.',
+  'Make some polyester in my Polyester Lab.'],
+  recap:['Step growth: any two groups can react, often releasing water or another small molecule.','Chains stay short until the very end of the reaction.','Carothers: Xₙ = 1 ÷ (1 − p). At p = 0.99, Xₙ = 100.','With an imbalance r: Xₙ = (1 + r) ÷ (1 + r − 2rp). A 1% excess limits Xₙ to about 200.','Dispersity of a step-growth polymer approaches 2.'],
+  lab:()=>[WG.poly(POLY.step),
+  MC('Step-growth numbers.',[
+   Q('A polyester reaction reaches p = 0.995. Xₙ is:','200',['199.5','100','995'],'Xₙ = 1 ÷ (1 − 0.995) = 1 ÷ 0.005 = 200.'),
+   Q('Which needs the higher conversion to reach long chains?','Step growth',['Chain growth','Both the same','Neither'],'Step growth only links up long chains when almost every group has reacted.'),
+   Q('The diacid and diol are mixed at r = 0.99, and the reaction runs to completion, p = 1. The longest Xₙ possible is:','199',['99','1000','Infinite'],'Xₙ = (1 + 0.99) ÷ (1 − 0.99) = 1.99 ÷ 0.01 = 199.')])]},
+ {id:'chain',title:'Chain-Growth Polymers',chal:'Radical Reactor Lab',
+  quick:['Chain growth: initiation, propagation, termination. RAFT keeps every chain growing at once, so Mn rises in a straight line.','Run a reactor in my Radical Reactor Lab.'],
+  next:'Controlled! Last lesson: measuring chains and what makes a plastic tough.',
+  lesson:['Seventh lesson: chain growth. A radical opens the double bond of one monomer, then the next, then the next.',
+  'Three steps: initiation makes the radicals, propagation adds monomers thousands of times a second, and termination ends a chain when two radicals meet.',
+  'In plain free radical polymerization, each chain is born, grows and dies in a moment. Long chains appear from the start, and their lengths vary a lot, with dispersity near 2.',
+  'Controlled methods like RAFT pass the radical between many chains, so they all grow together. Mₙ rises in a straight line with conversion and dispersity drops toward 1.1.',
+  'Run a reactor in my Radical Reactor Lab.'],
+  recap:['Chain growth: initiation, propagation, termination.','Free radical: long chains from the start, Mₙ about the same all through, Đ about 1.5 to 2.','RAFT: a chain transfer agent shares the radical, so every chain grows at once.','RAFT target: Mₙ ≈ conversion × ([M]₀ ÷ [CTA]₀) × M_monomer + M_CTA.','Low dispersity means chains of nearly equal length.'],
+  lab:()=>[WG.poly(POLY.chain),
+  MC('Chain-growth numbers.',[
+   Q('A RAFT reaction has [M]₀ ÷ [CTA]₀ = 200, using methyl acrylate (86.09 g/mol). At 50% conversion, Mₙ (ignoring the CTA) is about:','8,600 g/mol',['17,200 g/mol','4,300 g/mol','86 g/mol'],'0.50 × 200 = 100 units, and 100 × 86.09 ≈ 8,600 g/mol.'),
+   Q('In free radical polymerization, how does Mₙ change as conversion rises?','It stays about the same',['It rises in a straight line','It drops to zero','It doubles every minute'],'Chains form and die quickly, so new chains look like the old ones.'),
+   Q('Which step ends a radical chain?','Termination, when two radicals meet',['Initiation','Propagation','Chain transfer to a RAFT agent'],'Two radicals pair their electrons, and the chain stops for good. Transfer to a RAFT agent only pauses it.')])]},
+ {id:'mw',title:'Molar Mass and Properties',chal:'GPC Lab',
+  quick:['Mₙ counts chains, Mw weights the heavy ones, and Đ = Mw ÷ Mₙ. GPC sorts chains by size.','Read a trace in my GPC Lab.'],
+  lesson:['Last lesson: measuring chains, and how they turn into real materials.',
+  'Every sample holds chains of many lengths. Mₙ is the plain average per chain. Mw counts heavier chains more, so Mw is always at least Mₙ, and dispersity Đ = Mw ÷ Mₙ.',
+  'Gel permeation chromatography, or GPC, sorts chains by size. Big chains cannot fit into the pores of the column, so they come out first.',
+  'Below its glass transition temperature, Tg, a polymer is hard and glassy. Above it, rubbery. Crystalline parts melt at Tm, and short chains lower Tg a little, by the Flory–Fox equation.',
+  'Read a trace in my GPC Lab.'],
+  recap:['Mₙ = Σ NᵢMᵢ ÷ Σ Nᵢ. Mw = Σ NᵢMᵢ² ÷ Σ NᵢMᵢ. Đ = Mw ÷ Mₙ, at least 1.','GPC: big chains come out first, because they cannot enter the pores.','Tg: glass to rubber. Tm: crystals melt. Amorphous polymers have a Tg but no Tm.','Flory–Fox: Tg = Tg∞ − K ÷ Mₙ, so short chains soften sooner.','More crystallinity: stiffer, denser, often cloudy.'],
+  lab:()=>[MC('Molar mass and properties.',[
+   Q('A sample holds 1 mole of chains at 10,000 g/mol and 1 mole at 30,000 g/mol. Mₙ is:','20,000 g/mol',['25,000 g/mol','15,000 g/mol','40,000 g/mol'],'Mₙ = (10,000 + 30,000) ÷ 2 = 20,000 g/mol.'),
+   Q('For that same sample, Mw is:','25,000 g/mol',['20,000 g/mol','30,000 g/mol','22,500 g/mol'],'Mw = (10,000² + 30,000²) ÷ (10,000 + 30,000) = 1.0 × 10⁹ ÷ 40,000 = 25,000 g/mol, so Đ = 1.25.'),
+   Q('In a GPC run, which chains come out of the column first?','The largest',['The smallest','The most polar','All at once'],'Large chains are shut out of the pores and take the shortest path through the column.'),
+   Q('Polystyrene has Tg ≈ 100 °C. At room temperature it is:','Hard and glassy',['Soft and rubbery','Liquid','A gas'],'Room temperature is below its Tg, so the chains are frozen in place.')])]}]}},
 qb:{
 col_atom:[
 {q:'Nitrogen’s first ionization energy is higher than oxygen’s. Why?',a:'Oxygen’s fourth 2p electron is paired, and the pair repel',w:['Oxygen has fewer protons','Nitrogen is larger','Nitrogen has a full 2p subshell'],why:'Removing the paired electron relieves the repulsion, so it takes a little less energy.'},
@@ -3530,12 +3627,57 @@ const BOARDS={
    BS('Buffers','Pick a p K a near the p H you want.',
     bt('A buffer is a weak acid and its conjugate base. It soaks up added acid or base.'),bt('Choose an acid whose pKa is close to the pH you want.'))],
   sky:[
-   BS('Functional groups','Functional groups decide how a molecule reacts.',
-    btab([['–OH','alcohol'],['–COOH','carboxylic acid'],['–COO–','ester'],['–NH₂','amine'],['C=O','aldehyde or ketone']],['Group','Name'])),
-   BS('Watch me grow a chain','Each step adds one more unit to the chain.',
-    bt('Chain growth: initiation, propagation, termination.'),be('R• + CH₂=CH₂ → R–CH₂–CH₂•'),bt('Each propagation step adds one ethylene unit.'),be('Xₙ = Mₙ ÷ M₀ = 28,000 ÷ 28 = 1000'),by('About 1000 units per chain')),
-   BS('Step growth','Step growth needs nearly every group to react.',
-    bt('Nylon-6,6 forms when amine and acid groups join and give off water.'),be('Carothers: Xₙ = 1 ÷ (1 − p)'),be('p = 0.99 → Xₙ = 100'),bt('Long chains only form when almost every group has reacted.'))]}};
+   BS('Counting carbons','Meth, eth, prop, but: one, two, three, four.',
+    btab([['meth','1','pent','5'],['eth','2','hex','6'],['prop','3','hept','7'],['but','4','oct','8']],['Prefix','C','Prefix','C']),bt('Every corner and line end of a skeletal formula is one carbon.')),
+   BS('Watch me name one','Longest chain, lowest number, right ending.',
+    bq('CH₃–CH(OH)–CH₂–CH₃'),bt('Longest chain: 4 carbons, so but-.'),bt('The OH sits on carbon 2 from the left, carbon 3 from the right. Use the lower number.'),by('butan-2-ol')),
+   BS('Endings','The main group sets the ending.',
+    btab([['–OH','-ol'],['–CHO','-al'],['C=O in the chain','-one'],['–COOH','-oic acid'],['–COO–R','-oate'],['–NH₂','-amine'],['C=C','-ene']],['Group','Ending']))],
+  'sky#1':[
+   BS('Two kinds of isomers','Same formula, different structure or different shape.',
+    btab([['constitutional','atoms joined differently','butane, isobutane'],['stereo','same bonds, new 3D shape','cis and trans, R and S']],['Isomers','What differs','Example'])),
+   BS('Watch me find a chiral center','Four different groups make a chiral center.',
+    bq('Butan-2-ol: CH₃–CH(OH)–CH₂CH₃'),bt('Carbon 2 holds H, OH, CH₃ and CH₂CH₃.'),by('Four different groups: chiral, with R and S mirror images')),
+   BS('Spinning butane','Anti is lowest, eclipsed methyls are highest.',
+    btab([['180° anti','0'],['60° gauche','3.8'],['120° eclipsed','16'],['0° methyls eclipsed','19']],['Shape','Energy, kJ/mol']),bt('Big groups want to be far apart.'))],
+  'sky#2':[
+   BS('Four pathways','The substrate and the reagent pick the pathway.',
+    btab([['SN2','methyl, primary','strong nucleophile'],['SN1','tertiary','weak nucleophile, protic'],['E2','secondary, tertiary','strong or bulky base'],['E1','tertiary','weak base, heat']],['Path','Best carbon','Reagent'])),
+   BS('Watch me follow the arrows','Arrows start at the electrons.',
+    be('HO⁻ + CH₃–Br → HO–CH₃ + Br⁻'),bt('Arrow 1: a lone pair on OH⁻ attacks the carbon from the back.'),bt('Arrow 2: the C–Br bond pair leaves with the bromine.'),by('SN2: one step, rate = k[CH₃Br][OH⁻]'))],
+  'sky#3':[
+   BS('Markovnikov','The hydrogen goes where hydrogens already are.',
+    be('CH₂=CH–CH₃ + HBr → CH₃–CHBr–CH₃'),bt('H adds to carbon 1, making the more stable carbocation on carbon 2.'),by('2-bromopropane')),
+   BS('Watch me make an ester','Acid plus alcohol gives ester plus water.',
+    be('CH₃COOH + CH₃CH₂OH ⇌ CH₃COOCH₂CH₃ + H₂O'),bt('K is about 4, so equal amounts stop at 67% ester.'),by('Remove water or add extra alcohol to push it further')),
+   BS('Carbonyl reductions','Hydride turns C=O into an alcohol.',
+    btab([['aldehyde','primary alcohol'],['ketone','secondary alcohol']],['NaBH₄ reduces','to']))],
+  'sky#4':[
+   BS('Chain shapes','Shape decides how chains pack.',
+    btab([['linear','packs well, can crystallize'],['branched','packs loosely, softer'],['network','cross-linked, does not melt']],['Shape','What it means'])),
+   BS('Copolymers','Two monomers, four patterns.',
+    bm('alternating  ABABABAB\nrandom       AABABBBA\nblock        AAAABBBB\ngraft        AAAAAAAA\n               B   B\n               B   B')),
+   BS('Watch me find a molar mass','Repeat units times the unit’s mass.',
+    bq('Polystyrene, DP = 500, repeat unit 104.15 g/mol'),be('M = 500 × 104.15'),by('≈ 52,000 g/mol'))],
+  'sky#5':[
+   BS('Step growth','Any two groups can join.',
+    be('HOOC–R–COOH + HO–R′–OH → –CO–R–COO–R′–O– + H₂O'),bt('Monomers, dimers and long chains all react with each other.')),
+   BS('Watch me use Carothers','Long chains need almost every group to react.',
+    be('Xₙ = 1 ÷ (1 − p)'),btab([['0.90','10'],['0.99','100'],['0.995','200']],['p','Xₙ']),by('Even 99% conversion gives only 100 units')),
+   BS('Balance matters','A small excess caps the chains.',
+    be('Xₙ = (1 + r) ÷ (1 + r − 2rp)'),bq('r = 0.99, p = 1'),by('Xₙ = 1.99 ÷ 0.01 = 199'))],
+  'sky#6':[
+   BS('Three steps','Start, grow, stop.',
+    be('I → 2R• &nbsp;(initiation)'),be('R• + M → RM• &nbsp;(propagation)'),be('RMₙ• + •MₘR → dead chain &nbsp;(termination)')),
+   BS('Watch me aim a RAFT polymer','Every chain grows together.',
+    bq('[M]₀ ÷ [CTA]₀ = 200, methyl acrylate 86.09 g/mol, 50% conversion'),be('Xₙ = 0.50 × 200 = 100'),be('Mₙ ≈ 100 × 86.09'),by('≈ 8,600 g/mol, Đ about 1.1'))],
+  'sky#7':[
+   BS('Two averages','Mw always weighs the big chains more.',
+    be('Mₙ = ΣNᵢMᵢ ÷ ΣNᵢ'),be('Mw = ΣNᵢMᵢ² ÷ ΣNᵢMᵢ'),be('Đ = Mw ÷ Mₙ ≥ 1')),
+   BS('Watch me average two chains','One of each, ten and thirty thousand.',
+    bq('1 mol at 10,000 and 1 mol at 30,000 g/mol'),be('Mₙ = 40,000 ÷ 2 = 20,000'),be('Mw = (10,000² + 30,000²) ÷ 40,000 = 25,000'),by('Đ = 1.25')),
+   BS('Glass and rubber','Below Tg it is glassy, above it is rubbery.',
+    btab([['polystyrene','100 °C','glassy'],['polyethylene','−120 °C','tough, waxy'],['natural rubber','−70 °C','rubbery']],['Polymer','Tg','At room temperature']),bt('GPC sorts by size: the biggest chains come out first.'))]}};
 
 // Little Keeper: the teacher's own spoken lesson, one sentence group per step, with pictures.
 const PREPIC={village:['👋🧱','⚛️🔍','🧱🧱🧱'],woods:['👋🗂️','🔩🧲✨','🌳🧦'],lake:['👋💧','❄️🧊','☀️💧','🔥☁️'],caves:['👋🌊','🦆⬆️ 🪨⬇️','💦👀'],ember:['👋🔥','☀️🔥 🧊❄️ ✋','🧊➡️💧 🍳'],marsh:['👋🧪','🔴+🟡=🟠','👀🚫👅'],sky:['👋✨','🔢👩‍🔬','⭐⭐⭐']};
@@ -3595,7 +3737,7 @@ const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
  hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'galv','sky#1':'decay'},
- col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'polymer'}};
+ col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
 // A land with two lessons keeps the second lesson's simulator under 'land#1'.
 function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
 
@@ -3680,6 +3822,45 @@ function titrPH(pKa,Vb){const Ca=.1,Va=25,Cb=.1,Ka=Math.pow(10,-pKa),Kw=1e-14,Vt
  let lo=-15,hi=1;for(let i=0;i<80;i++){const m=(lo+hi)/2,h=Math.pow(10,m);const f=h+Na-Ka*Ct/(Ka+h)-Kw/h;if(f>0)hi=m;else lo=m}return -(lo+hi)/2}
 const s_POLY={nylon:['nylon-6,6',113.16],pet:['PET (polyester)',96.09]};
 
+// Deep Vale organic and polymer helpers
+const NAMG={ane:['none (-ane)','alkane','',1,'CH₄'],ene:['C=C (-ene)','alkene','double bond',2,''],ol:['OH (-ol)','alcohol','OH',1,'CH₃OH'],al:['CHO (-al)','aldehyde','CHO',1,'HCHO'],
+ one:['C=O inside (-one)','ketone','C=O',3,''],oic:['COOH (-oic acid)','carboxylic acid','COOH',1,'HCOOH'],amine:['NH₂ (-amine)','amine','NH₂',1,'CH₃NH₂']};
+const NAMS=['meth','eth','prop','but','pent','hex','hept','oct'];
+function namLow(V){const {n,g,p}=V;return g==='ene'?Math.min(p,n-p):g==='one'||g==='ol'||g==='amine'?Math.min(p,n+1-p):1}
+function namNoNum(V){const {n,g}=V;return g==='ane'||g==='al'||g==='oic'||(g==='ene'&&n<=3)||(g==='one'&&n===3)||((g==='ol'||g==='amine')&&n<=2)}
+function namName(V){const {n,g}=V,s=NAMS[n-1],lo=namLow(V),nn=namNoNum(V);
+ return g==='ane'?s+'ane':g==='ene'?(nn?s+'ene':`${s}-${lo}-ene`):g==='al'?s+'anal':g==='oic'?s+'anoic acid':g==='one'?(nn?s+'anone':`${s}an-${lo}-one`):g==='ol'?(nn?s+'anol':`${s}an-${lo}-ol`):(nn?s+'anamine':`${s}an-${lo}-amine`)}
+function namForm(V){const {n,g}=V,h={ane:2*n+2,ene:2*n,ol:2*n+2,al:2*n,one:2*n,oic:2*n,amine:2*n+3}[g],o={ol:1,al:1,one:1,oic:2}[g]||0,f=(e,k)=>k?e+(k>1?subN(k):''):'';return f('C',n)+f('H',h)+f('N',g==='amine'?1:0)+f('O',o)}
+function nmE(m,a){const r=a*Math.PI/180;return m==='butane'?Math.max(0,9.7667+2.2667*Math.cos(r)-.2667*Math.cos(2*r)+7.2333*Math.cos(3*r)):6*(1+Math.cos(3*r))}
+function nmName(V){const d=((V.a%360)+360)%360,near=x=>Math.min(Math.abs(d-x),360-Math.abs(d-x))<=10;
+ if(V.m==='ethane')return near(0)||near(120)||near(240)?'eclipsed':near(60)||near(180)||near(300)?'staggered':'in between';
+ return near(180)?'anti, methyls opposite':near(60)||near(300)?'gauche, methyls 60° apart':near(120)||near(240)?'eclipsed, methyl lined up with H':near(0)?'fully eclipsed, methyls lined up':'in between'}
+function snMix(V){const t=V.T/100,pro=V.sol==='pro',s=V.s,r=V.r;let w={SN2:0,SN1:0,E2:0,E1:0};
+ if(s==='me'){if(r!=='weak')w.SN2=1}
+ else if(s==='p1'){if(r==='nuc')w.SN2=1;else if(r==='base'){w.E2=.1+.3*t;w.SN2=1-w.E2}else if(r==='bulky'){w.E2=.85+.1*t;w.SN2=1-w.E2}}
+ else if(s==='p2'){if(r==='nuc'){w.SN2=pro?.8:.95;w.E2=1-w.SN2}else if(r==='base'){w.E2=.75+.15*t;w.SN2=1-w.E2}else if(r==='bulky'){w.E2=.95;w.SN2=.05}else if(pro){w.SN1=.7-.4*t;w.E1=1-w.SN1}}
+ else{if(r==='nuc'){if(pro){w.SN1=.75-.3*t;w.E1=1-w.SN1}else{w.E2=.7;w.SN1=.15;w.E1=.15}}else if(r==='base'||r==='bulky')w.E2=1;else if(pro){w.SN1=.8-.5*t;w.E1=1-w.SN1}}
+ return w}
+function snMajor(w){let k='none',b=0;for(const q in w)if(w[q]>b){b=w[q];k=q}return k}
+function snWhy(V,k){const hot=V.T>=60?' The heat pushes some of it toward elimination.':'';
+ if(k==='none')return V.s==='me'||V.s==='p1'?'Water and alcohols are weak nucleophiles, and this carbon cannot make a stable carbocation.':'A weak nucleophile needs a polar protic solvent to help the bromide leave. Try the other solvent.';
+ if(k==='SN2')return (V.s==='me'||V.s==='p1'?'An open carbon lets the nucleophile in from the back.':'A good nucleophile that is a weak base attacks the carbon instead of taking a hydrogen.')+(V.sol==='apro'?' The aprotic solvent leaves the nucleophile free and fast.':'')+hot;
+ if(k==='SN1')return 'A crowded carbon makes a stable carbocation, and the protic solvent helps the bromide leave.'+hot;
+ if(k==='E2')return (V.r==='bulky'?'The bulky base cannot reach the carbon, so it takes a hydrogen instead.':'A strong base and a crowded carbon favor taking a hydrogen.')+hot;
+ return 'Heat favors elimination from the carbocation.'}
+function esterX(r,f){const a=-3-f,b=4*(1+r),c=-4*r;return (-b+Math.sqrt(b*b-4*a*c))/(2*a)}
+function archSegs(V,W,H){const sh=V.cp==='graft'&&V.sh==='lin'?'br':V.sh,S=[];
+ if(sh==='lin'||sh==='br'){const n=clamp(Math.floor((W-40)/15),8,30),y0=H*(sh==='br'?.5:.45),P=[...Array(n)].map((_,i)=>[20+i*(W-40)/(n-1),y0+(sh==='br'?6:12)*Math.sin(i*.55)]);S.push({p:P,k:'main'});
+  if(sh==='br')[.2,.5,.8].forEach((f,j)=>{const i=Math.round((n-1)*f),[x,y]=P[i],d=j%2?1:-1,st=Math.min(14,H*.09);S.push({k:'br',j:[x,y],p:[1,2,3,4].map(k=>[x+k*8,y+d*k*st])})})}
+ else if(sh==='star'){const cx=W/2,cy=H*.45,st=Math.min(14,H*.42/6);S.push({p:[[cx,cy]],k:'main'});for(let a=0;a<6;a++){const t=a/6*Math.PI*2-Math.PI/2;S.push({k:'arm',j:[cx,cy],p:[1,2,3,4,5,6].map(k=>[cx+Math.cos(t)*k*st*1.4,cy+Math.sin(t)*k*st])})}}
+ else{const n=clamp(Math.floor((W-40)/18),8,22),ys=[.2,.45,.7].map(f=>H*f);const R=ys.map(y=>[...Array(n)].map((_,i)=>[20+i*(W-40)/(n-1),y]));
+  for(let j=0;j<2;j++)for(let i=1+j*2;i<n-1;i+=4)S.push({x:true,p:[R[j][i],R[j+1][i]]});R.forEach(P=>S.push({p:P,k:'main'}))}
+ S.forEach(sg=>{if(sg.j)sg.p=[sg.j,...sg.p];sg.skip=sg.j?1:0});return S}
+function archB(V,sg,i,n,idx){if(sg.skip&&i===0)return null;const cp=V.cp,ii=i-(sg.skip||0),nn=n-(sg.skip||0);
+ return cp==='alt'?idx%2===1:cp==='rand'?((Math.sin(idx*12.9898)*43758.5453)%1+1)%1<V.fb:cp==='block'?ii>=nn*(1-V.fb):cp==='graft'?sg.k!=='main':false}
+function chainMn(mode,c,dp){const M0=86.09;return mode==='frp'?400*(1-.3*c)*M0:c*dp*M0}
+function chainD(mode,c,dp){return mode==='frp'?1.8+.2*c:1.06+1/Math.max(1,c*dp)}
+function polyXn(V){const r=V.r==null?1:V.r;return (1+r)/(1+r-2*r*V.p)}
 const SIMS={
  // ===== Little Keeper =====
  pstate:{title:'Ice, water, steam',who:'tull',pre:true,
@@ -3922,11 +4103,87 @@ const SIMS={
   draw(c,W,H,V){chart(c,34,10,W-44,H-34,{x0:0,x1:50,y0:0,y1:14,fn:vb=>titrPH(V.pk,vb),mx:V.vb,n:160,xl:'NaOH added (mL)',yl:'pH',col:'#7fe08a',vl:[[12.5,CH2],[25,YEL]]})},
   out(V){const pH=titrPH(V.pk,V.vb);const r=V.vb===0?'Only the weak acid: it is partly ionized.':V.vb<25?`A buffer: ${s_fx(V.vb*.1,2)} mmol A⁻ and ${s_fx(2.5-V.vb*.1,2)} mmol HA.${Math.abs(V.vb-12.5)<.01?' Halfway: [A⁻] = [HA], so pH ≈ pKa'+(Math.abs(pH-V.pk)>.1?' (a stronger acid ionizes a little more, so the pH sits a bit off pKa).':'.'):''}`:V.vb===25?'Equivalence: only A⁻ is left, so the pH is above 7.':'Past equivalence: extra OH⁻ sets the pH.';
    return `pH = <b>${s_fx(pH,2)}</b><br>${r}<br>Half-equivalence at 12.5 mL (pH ${s_fx(titrPH(V.pk,12.5),2)}), equivalence at 25.0 mL (pH ${s_fx(titrPH(V.pk,25),2)}).`}},
- polymer:{title:'Step-growth chains',ctl:[{k:'m',l:'Polymer',opts:Object.keys(s_POLY).map(k=>[k,s_POLY[k][0]]),v:'nylon'},{k:'p',l:'Extent of reaction p',min:.5,max:.999,st:.001,v:.95,f:v=>s_fx(v,3)}],
-  draw(c,W,H,V){const p=V.p,Xn=1/(1-p);const qs=[.1,.25,.4,.5,.6,.75,.9];const len=q=>Math.max(1,Math.ceil(Math.log(1-q)/Math.log(p)));const mx=len(.9);
+ // ---------- the Deep Vale's organic and polymer lessons ----------
+ namer:{title:'Name a molecule',ctl:[{k:'n',l:'Carbons in the chain',min:1,max:8,st:1,v:4,mnf:V=>NAMG[V.g][3]},
+   {k:'g',l:'Main group',opts:Object.keys(NAMG).map(k=>[k,NAMG[k][0]]),v:'ol'},
+   {k:'p',l:'Position of the group',min:1,max:8,st:1,v:2,mnf:V=>V.g==='one'?2:1,mxf:V=>V.g==='ene'||V.g==='one'?V.n-1:(V.g==='al'||V.g==='oic'?1:V.n)}],
+  hide:V=>namNoNum(V)?['p']:[],
+  draw(c,W,H,V){const n=V.n,g=V.g,q=V.p-1,lo=namLow(V),rev=lo!==V.p;
+   if(n===1){ctext(c,NAMG[g][4],W/2,H/2,{al:'center',sz:26});ctext(c,'one carbon: written out in full',W/2,H/2+26,{al:'center',sz:11,col:CH2});return}
+   const dx=Math.min(46,(W-120)/(n-1)),x0=(W-dx*(n-1))/2,y0=H*.46,P=[...Array(n)].map((_,i)=>[x0+i*dx,y0+(i%2?-15:15)]);
+   c.strokeStyle=CH;c.lineWidth=3;c.lineCap='round';c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+   const dbl=(a,b,s)=>{const [x1,y1]=a,[x2,y2]=b,L=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/L*6*s,ny=(x2-x1)/L*6*s;c.beginPath();c.moveTo(lerp(x1,x2,.18)+nx,lerp(y1,y2,.18)+ny);c.lineTo(lerp(x1,x2,.82)+nx,lerp(y1,y2,.82)+ny);c.stroke()};
+   const out=i=>i===0?[-1,0]:i===n-1?[1,0]:[0,P[i][1]<y0?-1:1];
+   const grp=(i,lab,dbond,col)=>{const [ux,uy]=out(i),[x,y]=P[i],ex=x+ux*30,ey=y+uy*30;c.strokeStyle=col;c.beginPath();c.moveTo(x,y);c.lineTo(ex,ey);c.stroke();if(dbond)dbl([x,y],[ex,ey],1);ctext(c,lab,ex+ux*20,ey+uy*12,{al:'center',bl:'middle',sz:14,col})};
+   if(g==='ene'&&n>1)dbl(P[q],P[q+1],P[q][1]<y0?-1:1);
+   if(g==='ol')grp(q,'OH',0,RED);if(g==='amine')grp(q,'NH₂',0,BLU);if(g==='one')grp(q,'O',1,RED);
+   if(g==='al'||g==='oic'){const [x,y]=P[0],a=P[0][1]<y0?-1:1;c.strokeStyle=RED;c.beginPath();c.moveTo(x,y);c.lineTo(x-26,y-a*16);c.stroke();dbl([x,y],[x-26,y-a*16],1);ctext(c,'O',x-36,y-a*22,{al:'center',bl:'middle',sz:14,col:RED});
+    if(g==='oic'){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+a*30);c.stroke();ctext(c,'OH',x,y+a*42,{al:'center',bl:'middle',sz:14,col:RED})}else ctext(c,'H',x+(dx>30?0:-4),y+a*22,{al:'center',bl:'middle',sz:12,col:CH2})}
+   P.forEach(([x,y],i)=>{dot(c,x,y,3,CH);const gi=(g==='ol'||g==='amine'||g==='one')?q:(g==='al'||g==='oic'?0:-1),up=y<y0,ins=i===gi;ctext(c,rev?n-i:i+1,x+(ins&&(i===0||i===n-1)?(i?-10:10):0),y+(up!==ins?-12:20),{al:'center',sz:10,col:YEL})});
+   ctext(c,`yellow numbers: how the chain is counted${rev?', from the right':''}`,W/2,H-8,{al:'center',sz:10,col:CH2})},
+  out(V){const G=NAMG[V.g];return `Name: <b>${namName(V)}</b><br>Class: ${G[1]} · formula ${namForm(V)}<br>${V.g==='ane'?'No group, so the name is just the chain.':V.g==='al'||V.g==='oic'?'This group sits at the end, so it is always carbon 1.':namNoNum(V)?'With so few carbons, no number is needed.':'The chain is numbered from the end nearest the '+G[2]+'.'}`}},
+ newman:{title:'Spin a bond',ctl:[{k:'m',l:'Molecule',opts:[['butane','Butane'],['ethane','Ethane']],v:'butane'},{k:'a',l:'Rotation angle',min:0,max:360,st:5,v:180,f:v=>v+'°'}],
+  draw(c,W,H,V){const R=Math.min(42,H*.22),cx=Math.max(R+40,W*.24),cy=H/2,me=V.m==='butane';
+   const bond=(ang,r0,r1,lab,col)=>{const a=ang*Math.PI/180,x0=cx+Math.cos(a)*r0,y0=cy+Math.sin(a)*r0,x1=cx+Math.cos(a)*r1,y1=cy+Math.sin(a)*r1;c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();ctext(c,lab,cx+Math.cos(a)*(r1+12),cy+Math.sin(a)*(r1+12),{al:'center',bl:'middle',sz:lab.length>1?11:12,col})};
+   for(let j=0;j<3;j++)bond(-90+V.a+j*120,R,R+20,me&&j===0?'CH₃':'H',me&&j===0?YEL:CH2);
+   c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.fillStyle='#24303a';c.fill();c.strokeStyle=CH;c.lineWidth=2;c.stroke();
+   for(let j=0;j<3;j++)bond(-90+j*120,0,R+20,me&&j===0?'CH₃':'H',me&&j===0?YEL:CH);dot(c,cx,cy,3.5,CH);
+   ctext(c,'front carbon: lines to the center',cx,H-6,{al:'center',sz:9,col:CH2});
+   const X=cx+R+58,w=W-X-12;if(w>90)chart(c,X,14,w,H-44,{x0:0,x1:360,y0:-1,y1:me?21:14,fn:a=>nmE(V.m,a),mx:V.a,xl:'rotation angle',yl:'energy, kJ/mol',vl:[[V.a,CH2]]})},
+  out(V){const e=nmE(V.m,V.a);return `Shape: <b>${nmName(V)}</b><br>Energy above the best shape: <b>${s_fx(e,1)} kJ/mol</b><br>${V.m==='butane'?'The methyl groups want to stay apart. Most butane molecules sit anti, with some gauche.':'Ethane has only hydrogens, so every 60° it flips between staggered and eclipsed.'}`}},
+ sn:{title:'Substitution or elimination',ctl:[{k:'s',l:'Carbon holding the bromine',opts:[['me','Methyl'],['p1','Primary'],['p2','Secondary'],['p3','Tertiary']],v:'p2'},
+   {k:'r',l:'Reagent',opts:[['nuc','I⁻ or CN⁻ (good nucleophile)'],['base','OH⁻ or CH₃O⁻ (strong base)'],['bulky','t-BuO⁻ (bulky base)'],['weak','H₂O or CH₃OH (weak)']],v:'base'},
+   {k:'sol',l:'Solvent',opts:[['pro','Polar protic'],['apro','Polar aprotic']],v:'pro'},{k:'T',l:'Temperature',min:0,max:100,st:5,v:25,f:v=>v+' °C'}],
+  draw(c,W,H,V,st,dt){st.t=(st.t||0)+dt;const w=snMix(V),k=snMajor(w),u=(st.t%3.2)/3.2;
+   const L=Math.min(150,W*.42),cx=L*.55,cy=H/2;const deg={me:0,p1:1,p2:2,p3:3}[V.s];
+   const lv=k==='SN1'||k==='E1'?clamp(u/.45,0,1):clamp((u-.45)/.3,0,1),inn=k==='SN1'||k==='E1'?clamp((u-.5)/.35,0,1):clamp(u/.5,0,1);
+   const flip=k==='SN2'?clamp((u-.45)/.3,0,1)*2-1:-1;
+   [[-1,-1],[-1,1],[0,-1.25]].forEach(([sx,sy],i)=>{const x=cx+(sx===0?0:sx*-flip*22),y=cy+sy*20;c.strokeStyle=CH2;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(x,y);c.stroke();dot(c,x,y,i<deg?8:5,i<deg?'#3a3a3a':'#f4f4f4','#111');if(i<deg)ctext(c,'C',x,y+1,{al:'center',bl:'middle',sz:8})});
+   dot(c,cx,cy,9,'#3a3a3a','#ddd');ctext(c,'C',cx,cy+1,{al:'center',bl:'middle',sz:9});
+   const bx=cx+24+lv*40;dot(c,bx,cy,10,'#a0522d','#111');ctext(c,'Br',bx,cy+1,{al:'center',bl:'middle',sz:9});if(lv<.2){c.strokeStyle=CH;c.lineWidth=2;c.beginPath();c.moveTo(cx+9,cy);c.lineTo(bx-10,cy);c.stroke()}
+   if(k==='none'){ctext(c,'too slow',cx,H-10,{al:'center',sz:11,col:CH2})}
+   else if(k.startsWith('S')){const nx=k==='SN2'?lerp(cx-70,cx-26,inn):cx,ny=k==='SN2'?cy:lerp(cy-80,cy-28,inn);dot(c,nx,ny,9,BLU,'#111');ctext(c,'Nu',nx,ny+1,{al:'center',bl:'middle',sz:8,col:'#06223a'})}
+   else{const hx=cx-20,hy=cy+22;const bx2=lerp(cx-70,hx-14,inn);dot(c,bx2,hy+8,9,'#ffb86b','#111');ctext(c,'B',bx2,hy+9,{al:'center',bl:'middle',sz:9,col:'#3a2000'});if(inn>.95)ctext(c,'C=C forms',cx,H-10,{al:'center',sz:11,col:YEL})}
+   const X=L+10,bw=W-X-50,rows=['SN2','SN1','E2','E1'];rows.forEach((r,i)=>{const y=22+i*(H-40)/4,f=w[r]||0;ctext(c,r,X,y+12,{sz:12,col:r===k?YEL:CH});c.fillStyle='#2b3540';c.fillRect(X+38,y,bw-38,16);c.fillStyle=r===k?YEL:BLU;c.fillRect(X+38,y,(bw-38)*f,16);ctext(c,Math.round(f*100)+'%',X+bw+6,y+12,{sz:11,col:CH2})})},
+  out(V){const w=snMix(V),k=snMajor(w),why=snWhy(V,k);return k==='none'?`<b>Barely any reaction.</b> ${why}`:`Main pathway: <b>${k}</b>, about ${Math.round(w[k]*100)}% of the product.<br>${why}<br>${k==='SN2'?'Rate = k[RBr][Nu]. One step, backside attack, inversion.':k==='SN1'?'Rate = k[RBr]. A carbocation forms first.':k==='E2'?'Rate = k[RBr][base]. One step makes the C=C bond.':'Rate = k[RBr]. Carbocation first, then a weak base takes an H.'}`}},
+ ester:{title:'Make an ester',ctl:[{k:'r',l:'Alcohol per acid (mole ratio)',min:1,max:10,st:.5,v:1,f:v=>s_fx(v,1)+' : 1'},{k:'f',l:'Water removed as it forms',min:0,max:95,st:5,v:0,f:v=>v+'%'}],
+  draw(c,W,H,V){const x=esterX(V.r,V.f/100),sp=[['acid',1-x,RED],['alcohol',V.r-x,BLU],['ester',x,YEL],['water',x*(1-V.f/100),'#9fd8ff']],mx=Math.max(1,V.r);
+   const bw=Math.min(46,(W*.6-20)/4),X=16;sp.forEach(([n,m,col],i)=>{const h=(H-60)*m/mx,x0=X+i*(bw+10);c.fillStyle=col;c.fillRect(x0,H-30-h,bw,h);ctext(c,n,x0+bw/2,H-14,{al:'center',sz:10,col:CH2});ctext(c,s_fx(m,2),x0+bw/2,H-34-h,{al:'center',sz:10})});
+   ctext(c,'moles, starting from 1 mol acid',X,14,{sz:10,col:CH2});
+   const gx=W*.78,gy=H*.55,gr=Math.min(52,W*.16);c.lineWidth=12;c.strokeStyle='#2b3540';c.beginPath();c.arc(gx,gy,gr,Math.PI,2*Math.PI);c.stroke();c.strokeStyle=YEL;c.beginPath();c.arc(gx,gy,gr,Math.PI,Math.PI*(1+x));c.stroke();
+   ctext(c,Math.round(x*100)+'%',gx,gy-6,{al:'center',sz:20});ctext(c,'ester yield',gx,gy+14,{al:'center',sz:10,col:CH2})},
+  out(V){const x=esterX(V.r,V.f/100);return `CH₃COOH + CH₃CH₂OH ⇌ CH₃COOCH₂CH₃ + H₂O, K ≈ 4<br>Ester yield: <b>${Math.round(x*100)}%</b> of the acid<br>${V.r===1&&V.f===0?'Equal amounts stop at about two thirds. Add alcohol or remove water to push it further.':'Extra alcohol and removing water both pull the equilibrium toward ester: Le Chatelier.'}`}},
+ arch:{title:'Polymer shapes',ctl:[{k:'sh',l:'Shape',opts:[['lin','Linear'],['br','Branched'],['star','Star'],['net','Network']],v:'lin'},
+   {k:'cp',l:'Monomers',opts:[['homo','One kind'],['alt','Alternating'],['rand','Random'],['block','Block'],['graft','Graft']],v:'block'},
+   {k:'fb',l:'Share of monomer B',min:.1,max:.9,st:.05,v:.5,f:v=>Math.round(v*100)+'%'}],
+  hide:V=>V.cp==='homo'||V.cp==='alt'||V.cp==='graft'?['fb']:[],
+  draw(c,W,H,V,st,dt){st.t=(st.t||0)+dt;const segs=archSegs(V,W,H);let idx=0;
+   segs.forEach(sg=>{c.strokeStyle=sg.x?'#c9a0ff':CH2;c.lineWidth=sg.x?2:3;c.setLineDash(sg.x?[3,3]:[]);c.beginPath();sg.p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([])});
+   segs.forEach(sg=>{if(sg.x)return;const n=sg.p.length;sg.p.forEach(([x,y],i)=>{const b=archB(V,sg,i,n,idx);if(b===null)return;idx++;dot(c,x+Math.sin(st.t*1.4+idx)*.8,y+Math.cos(st.t*1.2+idx*.7)*.8,5.5,b?'#ffb86b':BLU,'#111')})});
+   ctext(c,'blue: monomer A · orange: monomer B'+(V.sh==='net'?' · purple: cross-links':''),W/2,H-6,{al:'center',sz:10,col:CH2})},
+  out(V){const S={lin:'Linear chains can line up and crystallize.',br:'Branches keep chains apart, so they pack loosely: softer and less dense, like LDPE.',star:'Several arms meet at one core. Stars flow more easily than a linear chain of the same mass.',net:'Cross-links tie everything into one network: a thermoset, which will not melt.'},
+   C={homo:'A homopolymer has one kind of repeat unit.',alt:'Alternating: ABABAB, as in nylon-6,6.',rand:'Random: the two units are mixed, so properties fall in between.',block:'Block: long runs of A then B. Blocks can sort into tiny domains, as in tough SBS rubber.',graft:'Graft: B chains hang off an A backbone, as in high-impact polystyrene.'};
+   return `<b>${S[V.sh]}</b><br>${C[V.cp]}`}},
+ chain:{title:'Chain growth: free radical or RAFT',ctl:[{k:'mode',l:'Method',opts:[['frp','Free radical'],['raft','RAFT']],v:'raft'},{k:'c',l:'Conversion',min:0,max:.95,st:.01,v:.5,f:v=>Math.round(v*100)+'%'},{k:'dp',l:'[M]₀ ÷ [CTA]₀',min:50,max:1000,st:10,v:200,f:v=>v}],
+  hide:V=>V.mode==='frp'?['dp']:[],
+  draw(c,W,H,V){const M0=86.09,top=Math.max(400,V.dp)*M0/1000,cw=W*.55;
+   chart(c,40,12,cw-50,H-44,{x0:0,x1:1,y0:0,y1:top*1.05,fn:x=>chainMn('frp',x,V.dp)/1000,col:V.mode==='frp'?BLU:'#3a4a58',mx:V.mode==='frp'?V.c:null,xl:'conversion',yl:'Mₙ, kg/mol'});
+   chart(c,40,12,cw-50,H-44,{x0:0,x1:1,y0:0,y1:top*1.05,fn:x=>chainMn('raft',x,V.dp)/1000,col:V.mode==='raft'?GRN:'#3a4a58',mx:V.mode==='raft'?V.c:null});
+   ctext(c,'free radical',cw-12,24,{al:'right',sz:9,col:V.mode==='frp'?BLU:CH2});ctext(c,'RAFT',cw-12,H-40,{al:'right',sz:9,col:V.mode==='raft'?GRN:CH2});
+   const X=cw+8,w=W-X-8,Xn=chainMn(V.mode,V.c,V.dp)/M0,big=Math.max(400,V.dp);ctext(c,'eight sample chains',X,14,{sz:10,col:CH2});
+   for(let i=0;i<8;i++){const sp=V.mode==='frp'?[.25,1.9,.7,1.4,.4,1.1,2.4,.9][i]:[.95,1.04,.98,1.08,.92,1.01,1.05,.97][i],L=V.c<.01?0:Math.min(1,Xn*sp/big/1.2);c.fillStyle=V.mode==='frp'?BLU:GRN;c.fillRect(X,22+i*((H-30)/8),Math.max(V.c<.01?0:2,w*L),Math.max(4,(H-30)/8-5))}},
+  out(V){const M0=86.09,Mn=chainMn(V.mode,V.c,V.dp),D=chainD(V.mode,V.c,V.dp);if(V.c<.01)return 'No monomer has reacted yet, so there are no chains. Raise the conversion.';
+   return `Methyl acrylate, 86.09 g/mol. Mₙ ≈ <b>${Math.round(Mn).toLocaleString('en-US')} g/mol</b> (Xₙ ≈ ${Math.round(Mn/M0)})<br>Dispersity Đ ≈ <b>${s_fx(D,2)}</b><br>${V.mode==='frp'?'Free radical: long chains appear at once and die quickly, so Mₙ hardly changes and lengths vary a lot.':'RAFT: every chain grows together, so Mₙ = conversion × '+V.dp+' × 86.09, a straight line.'}`}},
+ mwd:{title:'Molar mass distribution',ctl:[{k:'mn',l:'Mₙ (kg/mol)',min:10,max:200,st:5,v:50,f:v=>v},{k:'d',l:'Dispersity Đ',min:1.05,max:3,st:.05,v:1.5,f:v=>s_fx(v,2)}],
+  draw(c,W,H,V){const k=1/(V.d-1),Mn=V.mn*1000,lf=lm=>{const M=Math.pow(10,lm);return (k+1)*Math.log(M)-k*M/Mn},pk=lf(Math.log10(Mn*V.d));
+   chart(c,30,12,W-44,H-46,{x0:3,x1:6.5,y0:0,y1:1.1,fn:lm=>Math.exp(lf(lm)-pk),n:200,vl:[[Math.log10(Mn),BLU],[Math.log10(Mn*V.d),RED]],xl:'log M: bigger chains to the right',yl:'amount of polymer'});
+   const sx=lm=>30+(lm-3)/3.5*(W-44);ctext(c,'Mₙ',sx(Math.log10(Mn))-3,26,{al:'right',sz:11,col:BLU});ctext(c,'Mw',sx(Math.log10(Mn*V.d))+3,26,{sz:11,col:RED})},
+  out(V){const Mw=V.mn*V.d,Tg=100-1e5/(V.mn*1000);return `Mₙ = <b>${V.mn} kg/mol</b>, Mw = Đ × Mₙ = <b>${s_fx(Mw,0)} kg/mol</b><br>${V.d<1.2?'Narrow: the chains are nearly the same length, as RAFT can make.':V.d>1.8?'Broad, like a step-growth or plain free radical polymer.':'Medium spread.'}<br>On a GPC trace the big chains come out first.<br>If this were polystyrene, Flory–Fox gives Tg ≈ 100 − 100,000 ÷ Mₙ = <b>${s_fx(Tg,1)} °C</b>`}},
+ polymer:{title:'Step-growth chains',ctl:[{k:'m',l:'Polymer',opts:Object.keys(s_POLY).map(k=>[k,s_POLY[k][0]]),v:'nylon'},{k:'p',l:'Extent of reaction p',min:.5,max:.999,st:.001,v:.95,f:v=>s_fx(v,3)},{k:'r',l:'Balance of the two groups r',min:.9,max:1,st:.005,v:1,f:v=>s_fx(v,3)}],
+  draw(c,W,H,V){const Xn=polyXn(V),p=1-1/Xn;const qs=[.1,.25,.4,.5,.6,.75,.9];const len=q=>Math.max(1,Math.ceil(Math.log(1-q)/Math.log(p)));const mx=Math.max(len(.9),40);
    qs.forEach((q,i)=>{const L=len(q);const w=(W-60)*L/mx;const y=16+i*(H-30)/qs.length;c.fillStyle='#ffb86b';c.fillRect(10,y,Math.max(3,w),8);ctext(c,L,16+w,y+8,{sz:9,col:CH2})});
    ctext(c,'sample chains (units long)',W-8,H-4,{al:'right',sz:9,col:CH2})},
-  out(V){const P=s_POLY[V.m],Xn=1/(1-V.p),Mn=Xn*P[1],D=1+V.p;return `Carothers: Xₙ = 1 ÷ (1 − p) = <b>${s_fx(Xn,1)}</b><br>Mₙ ≈ Xₙ × ${P[1]} g/mol = <b>${Math.round(Mn).toLocaleString('en-US')} g/mol</b><br>Dispersity Đ = 1 + p = ${s_fx(D,3)}. Long chains need p very close to 1.`}}};
+  out(V){const P=s_POLY[V.m],Xn=polyXn(V),Mn=Xn*P[1],D=1+(1-1/Xn);return `${V.r<1?'With imbalance: Xₙ = (1 + r) ÷ (1 + r − 2rp)':'Carothers: Xₙ = 1 ÷ (1 − p)'} = <b>${s_fx(Xn,1)}</b><br>Mₙ ≈ Xₙ × ${P[1]} g/mol = <b>${Math.round(Mn).toLocaleString('en-US')} g/mol</b><br>Dispersity Đ ≈ 1 + p = ${s_fx(D,3)}. ${V.r<1?'The excess group caps the chains, however long you wait.':'Long chains need p very close to 1.'}`}}};
 
 function vsDraw(c,W,H,V,st,dt){st.a=(st.a||0)+dt*.6;const D=V.b+V.lp;if(D<2&&V.b===1){const cx=W/2,cy=H/2;dot(c,cx-25,cy,14,'#9aa3ad','#111');dot(c,cx+25,cy,11,'#6fd36f','#111');c.strokeStyle=CH;c.lineWidth=3;c.beginPath();c.moveTo(cx-11,cy);c.lineTo(cx+14,cy);c.stroke();return}
  let dirs=(DIRS[D]||DIRS[2]).slice();const lpIdx=new Set(D===5?[0,1,2].slice(0,V.lp):D===6?[0,1,2].slice(0,V.lp):[...Array(V.lp).keys()].map(i=>D-1-i));
@@ -3945,7 +4202,7 @@ function vsOut(V,col){const D=V.b+V.lp;if(V.b===1)return `<b>Linear</b>: two ato
 // ---------- the simulator window ----------
 const RAF=f=>window.requestAnimationFrame?window.requestAnimationFrame(f):setTimeout(()=>f(performance.now()),33),CAF=h=>window.cancelAnimationFrame?window.cancelAnimationFrame(h):clearTimeout(h);
 let SM=null;
-function openSim(id,back){const sp=SIMS[id];if(!sp)return;closeSim(true);const V={};sp.ctl.forEach(o=>V[o.k]=o.v);if(sp.fix)sp.fix(V,sp);
+function openSim(id,back){const sp=SIMS[id];if(!sp)return;closeSim(true);const V={};sp.ctl.forEach(o=>V[o.k]=o.v);if(sp.fix)sp.fix(V,sp);s_lims(V,sp);
  SM={id,sp,V,st:{},last:0,raf:0,back};const el=$('#sim');el.hidden=false;const pre=!!sp.pre;
  el.innerHTML=`<div class="simsheet${pre?' pre':''}" role="document"><div class="simh"><b>🔬 ${sp.title}</b><button class="x" id="simx" aria-label="Close the simulator">✕</button></div><div class="simcv"><canvas id="simc"></canvas></div><div class="simout" id="simout" aria-live="polite"></div><div class="simctl" id="simctl"></div></div>`;
  $('#simx').onclick=()=>{snd('pick');closeSim()};
@@ -3961,10 +4218,11 @@ function openSim(id,back){const sp=SIMS[id];if(!sp)return;closeSim(true);const V
     b.onpointerdown=()=>{stop();hold=setTimeout(()=>{b._held=1;hold=setInterval(step,90)},450)};b.onpointerup=b.onpointerleave=b.onpointercancel=stop})}
   cc.appendChild(row)});
  simSync(true);SM.raf=RAF(simLoop);return true}
-function setSim(k,v){if(!SM)return;const o=SM.sp.ctl.find(q=>q.k===k);if(o&&o.st&&typeof v==='number'){v=Math.min(o.max,Math.max(o.min,o.min+Math.round((v-o.min)/o.st)*o.st));v=+v.toFixed(6)}const old={...SM.V};SM.V[k]=v;if(SM.sp.set)SM.sp.set(SM.V,k);if(SM.sp.fix)SM.sp.fix(SM.V,SM.sp);simSync(false,old)}
+function s_lims(V,sp){sp.ctl.forEach(o=>{if(o.mnf||o.mxf)V[o.k]=clamp(V[o.k],o.mnf?o.mnf(V):o.min,o.mxf?o.mxf(V):o.max)})}
+function setSim(k,v){if(!SM)return;const o=SM.sp.ctl.find(q=>q.k===k);if(o&&o.st&&typeof v==='number'){v=Math.min(o.max,Math.max(o.min,o.min+Math.round((v-o.min)/o.st)*o.st));v=+v.toFixed(6)}const old={...SM.V};SM.V[k]=v;if(SM.sp.set)SM.sp.set(SM.V,k);if(SM.sp.fix)SM.sp.fix(SM.V,SM.sp);s_lims(SM.V,SM.sp);simSync(false,old)}
 function simSync(first,old){const {sp,V}=SM;sp.ctl.forEach(o=>{const row=$('#simctl').querySelector(`[data-k="${o.k}"]`);if(!row)return;row.hidden=!!(sp.hide&&sp.hide(V).includes(o.k));
   if(o.opts)row.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v===String(V[o.k])));
-  else{const i=row.querySelector('input');if(+i.value!==V[o.k])i.value=V[o.k];row.querySelectorAll('.sb').forEach(b=>b.disabled=+b.dataset.d<0?V[o.k]<=o.min:V[o.k]>=o.max);const out=row.querySelector('output');if(out)out.textContent=o.f?o.f(V[o.k]):V[o.k]}});
+  else{const i=row.querySelector('input'),lo=o.mnf?o.mnf(V):o.min,hi=o.mxf?o.mxf(V):o.max;if(+i.min!==lo)i.min=lo;if(+i.max!==hi)i.max=hi;if(+i.value!==V[o.k])i.value=V[o.k];row.querySelectorAll('.sb').forEach(b=>b.disabled=+b.dataset.d<0?V[o.k]<=lo:V[o.k]>=hi);const out=row.querySelector('output');if(out)out.textContent=o.f?o.f(V[o.k]):V[o.k]}});
  $('#simout').innerHTML=sp.out(V);
  if(sp.say){const line=sp.say(V,first?null:old);if(line)AU.speak(sp.who||'quiz',line,'replace')}
  if(!SM.raf)simFrame(0)}
