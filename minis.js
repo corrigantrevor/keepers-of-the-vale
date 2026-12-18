@@ -14,7 +14,7 @@ function openModal(title,small,body,col,onClose){
 }
 function closeModal(){AU.hush();$('#modal').hidden=true;$('#sheet').innerHTML='';stopAnim();updHUD()}
 let animId=0;function stopAnim(){cancelAnimationFrame(animId);animId=0}
-function fb(msg,kind){const e=$('#fb');if(!e)return;if(msg)AU.cue(AU.who,msg,10);e.textContent=msg;e.className='fb'+(kind?' '+kind:'')}
+function fb(msg,kind,quiet){const e=$('#fb');if(!e)return;if(msg&&!quiet)AU.cue(AU.who,msg,10);e.textContent=msg;e.className='fb'+(kind?' '+kind:'')}
 // MC runner used in minigames (no hearts lost)
 function mcRun(box,qs,done){
  let i=0;const next=()=>{if(i>=qs.length)return done();const q=qs[i++];const opts=shuffle([q.a,...q.w]);

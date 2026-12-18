@@ -335,7 +335,7 @@ body.pre .why{font-size:18px;text-align:center}
 .simctl{padding:4px 14px 6px}
 .sr{padding:6px 0;border-top:1px solid var(--line)}.sr[hidden]{display:none}
 .sr label{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}.sr output{font-variant-numeric:tabular-nums;color:var(--teal)}
-.sr input[type=range]{width:100%;height:36px;accent-color:var(--coral)}
+.sr input[type=range]{width:100%;height:36px;accent-color:var(--coral)}.srw{display:flex;align-items:center;gap:8px}.srw input[type=range]{flex:1 1 auto;min-width:0;width:auto}.sb{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:22px;font-weight:900;line-height:1;padding:0;color:var(--ink);touch-action:manipulation;-webkit-user-select:none;user-select:none}.sb:active{background:var(--ink);color:#fff}.sb:disabled{opacity:.35}.simsheet.pre .sb{width:58px;height:58px;font-size:32px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;min-height:40px}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -1495,7 +1495,7 @@ function openModal(title,small,body,col,onClose){
 }
 function closeModal(){AU.hush();$('#modal').hidden=true;$('#sheet').innerHTML='';stopAnim();updHUD()}
 let animId=0;function stopAnim(){cancelAnimationFrame(animId);animId=0}
-function fb(msg,kind){const e=$('#fb');if(!e)return;if(msg)AU.cue(AU.who,msg,10);e.textContent=msg;e.className='fb'+(kind?' '+kind:'')}
+function fb(msg,kind,quiet){const e=$('#fb');if(!e)return;if(msg&&!quiet)AU.cue(AU.who,msg,10);e.textContent=msg;e.className='fb'+(kind?' '+kind:'')}
 // MC runner used in minigames (no hearts lost)
 function mcRun(box,qs,done){
  let i=0;const next=()=>{if(i>=qs.length)return done();const q=qs[i++];const opts=shuffle([q.a,...q.w]);
@@ -2055,7 +2055,7 @@ const QUICK={
   caves:['A balanced equation is a recipe in moles. The reactant that runs out first decides how much you make.','Find the limiting reactant in my Reaction Yield Lab.'],
   ember:['Two lessons here: the heat a reaction gives off or takes in, and how fast a reaction goes.','Start with my Calorimetry Lab.'],
   marsh:['At equilibrium, the forward and reverse reactions run at the same speed. pH tells you how much H⁺ there is.','Find the endpoint in my Titration Lab.'],
-  sky:['In a battery, electrons flow from the anode to the cathode. Unstable nuclei decay with a fixed half-life.','Build cells and track decay in my Cell and Decay Lab.']},
+  sky:['Two lessons here: how chemistry makes electricity, and how a nucleus changes.','Start with my Galvanic Cell Lab.']},
  col:{village:['Effective nuclear charge explains the trends. Atoms shrink across a period, and ionization energy rises.','Read real spectra in my Spectroscopy Lab, photoelectron spectra included.'],
   woods:['Hybrid orbitals set bond angles, and intermolecular forces set boiling points.','Match them up in my Hybridization Lab.'],
   lake:['Absorbance rises with concentration, A = εbc, so light can measure what is dissolved.','Build a calibration line in my Beer’s Law Lab.'],
@@ -2296,7 +2296,7 @@ WG.decay=(o)=>next=>{let n=o.n0,t=0,hist=[[0,o.n0]];const alive=Array(o.n0).fill
   <button class="btn wide" id="dw" ${hist.length>o.steps?'disabled':''}>Wait ${o.half} ${o.unit}</button>`;
   $('#dw').onclick=step};
  const step=()=>{for(let i=0;i<alive.length;i++)if(alive[i]&&Math.random()<.5)alive[i]=0;n=alive.reduce((a,b)=>a+b,0);t+=o.half;hist.push([t,n]);draw();snd('pick');
-  fb(`About half decayed: ${n} left. Expected: ${Math.round(o.n0/2**(hist.length-1))}.`);
+  fb(`About half decayed: ${n} left. Expected: ${Math.round(o.n0/2**(hist.length-1))}.`,'',1);
   if(hist.length>o.steps){snd('good');fb(`After ${o.steps} half-lives, about 1/${2**o.steps} of the sample remains: ${n} of ${o.n0} atoms. Each decay is random, but the half-life is not.`,'good');
    $('#dw').outerHTML='<button class="btn wide" id="dn">Next</button>';$('#dn').onclick=next}};
  LABAUTO=()=>{while($('#dw'))$('#dw').click();$('#dn').click()};
@@ -2451,23 +2451,51 @@ marsh:{title:'Equilibrium, Acids and Bases',topic:'hs_eq',kname:'Keystone of Bal
    Q('The pH of 0.100 M acetic acid (Ka = 1.8 × 10⁻⁵) is about:','2.87',['1.00','4.74','5.74'],'[H⁺] = √(Ka × C) = √(1.8 × 10⁻⁶) = 1.34 × 10⁻³ M, so pH = 2.87. A weak acid ionizes only a little, so its pH is higher than a strong acid’s.'),
    Q('N₂ + 3 H₂ ⇌ 2 NH₃ is at equilibrium. You add more N₂. The system:','Shifts right, making more NH₃',['Shifts left','Does not change','Stops reacting'],'Le Chatelier: the system uses up some of the added N₂ by making more product.'),
    Q('For 2 SO₂ + O₂ ⇌ 2 SO₃, the equilibrium expression is:','K = [SO₃]² ÷ ([SO₂]²[O₂])',['K = [SO₂]²[O₂] ÷ [SO₃]²','K = [SO₃] ÷ ([SO₂][O₂])','K = 2[SO₃] ÷ (2[SO₂][O₂])'],'Products over reactants, each raised to the power of its coefficient.')])]}},
-sky:{title:'Electrochemistry and Nuclear Chemistry',topic:'hs_echem',kname:'Keystone of Measure',chal:'Cell and Decay Lab',
- lesson:['Welcome to the top of the tower, Keeper. Our last two subjects: electricity from chemistry, and the chemistry of the nucleus.',
- 'Redox reactions move electrons. Oxidation is loss of electrons and reduction is gain. Remember OIL RIG.',
- 'A galvanic cell splits a redox reaction into two halves joined by a wire. Oxidation happens at the anode and reduction at the cathode.',
- 'Each half-reaction has a standard reduction potential, E°. The cell voltage is E° of the cathode minus E° of the anode. A positive voltage means the reaction runs by itself, and ΔG° = −nFE°.',
- 'Electrolysis runs the other way: a power supply forces a reaction that would not go by itself, like plating copper or splitting water.',
- 'Unstable nuclei decay. Alpha decay loses 2 protons and 2 neutrons. Beta decay turns a neutron into a proton. Gamma rays carry off extra energy.',
- 'Each isotope has a half-life, the time for half of a sample to decay. After 3 half-lives, one eighth is left. Try my Cell and Decay Lab.'],
- recap:['Oxidation is loss of electrons, reduction is gain: OIL RIG.','Anode: oxidation. Cathode: reduction. Electrons flow from anode to cathode.','E° cell = E° cathode − E° anode. Positive means spontaneous, and ΔG° = −nFE°.','Alpha: mass number −4, atomic number −2. Beta: atomic number +1. Gamma: neither changes.','After n half-lives, (1/2) to the power n of the sample is left.'],
- lab:()=>[WG.cell([{t:'Build a working cell from zinc and copper.',m:['Zn','Cu'],ok:(a,c)=>a==='Zn'&&c==='Cu',best:['Zn','Cu'],miss:''},
+sky:{title:'Electrochemistry and Nuclear Chemistry',topic:'hs_echem',kname:'Keystone of Measure',chal:'Cell and Decay Labs',
+ // Two separate lessons in this land, each with its own scroll, lab, simulator and library entry:
+ // electrochemistry (electrons moving between atoms) first, then nuclear chemistry (the nucleus itself changing).
+ lesson:['Welcome to the top of the tower, Keeper. Two lessons here. First, electricity from chemistry. Then, the chemistry of the nucleus.'],
+ recap:[],
+ parts:[
+ {id:'echem',title:'Electrochemistry',chal:'Galvanic Cell Lab',
+  quick:['A galvanic cell turns a redox reaction into electricity. E° cell is E° cathode minus E° anode.','Build one in my Galvanic Cell Lab.'],
+  next:'Bright work! Next, a new lesson: the nucleus itself.',
+  lesson:['Welcome to the top of the tower, Keeper. First lesson: electrochemistry, how chemistry makes electricity.',
+  'Redox reactions move electrons. Oxidation is loss of electrons and reduction is gain. Remember OIL RIG.',
+  'A galvanic cell splits a redox reaction into two halves joined by a wire. Oxidation happens at the anode and reduction at the cathode, and electrons flow through the wire from anode to cathode.',
+  'A salt bridge lets ions move between the two beakers, so neither side builds up charge. Without it, the current stops.',
+  'Each half-reaction has a standard reduction potential, E°. The cell voltage is E° of the cathode minus E° of the anode. A positive voltage means the reaction runs by itself, and ΔG° = −nFE°.',
+  'Change the concentrations and the voltage shifts. More product ions or fewer reactant ions lower it. That is the Nernst equation.',
+  'Electrolysis runs the other way: a power supply forces a reaction that would not go by itself, like plating copper or splitting water.',
+  'Step up to my Galvanic Cell Lab.'],
+  recap:['Oxidation is loss of electrons, reduction is gain: OIL RIG.','Anode: oxidation. Cathode: reduction. Electrons flow through the wire from anode to cathode.','The salt bridge carries ions, not electrons, and keeps both sides neutral.','E° cell = E° cathode − E° anode. Positive means spontaneous, and ΔG° = −nFE°.','Electrolysis uses a power supply to force a reaction that would not run by itself.'],
+  lab:()=>[WG.cell([{t:'Build a working cell from zinc and copper.',m:['Zn','Cu'],ok:(a,c)=>a==='Zn'&&c==='Cu',best:['Zn','Cu'],miss:''},
    {t:'Pick the two metals that give the biggest voltage.',m:['Mg','Zn','Fe','Cu','Ag'],ok:(a,c)=>a==='Mg'&&c==='Ag',best:['Mg','Ag'],miss:'That works, but another pair gives more. Pair the most negative E° with the most positive.'}]),
-  WG.decay({t:'Decay chamber: a sample of iodine-131, which doctors use to treat thyroid disease.',iso:'I-131',half:8,unit:'days',n0:160,steps:3}),
-  MC('Cell and decay problems.<small>Faraday constant F = 96,485 C per mole of electrons.</small>',[
-   Q('The zinc and copper cell has E° = 1.10 V, with 2 electrons moved. What is ΔG°?','−212 kJ',['+212 kJ','−106 kJ','−0.212 kJ'],'ΔG° = −nFE° = −(2)(96,485)(1.10) = −212,000 J = −212 kJ. Negative, so it is spontaneous.'),
+  MC('Cell problems.<small>Faraday constant F = 96,485 C per mole of electrons.</small>',[
+   Q('In the zinc and copper cell, which way do electrons flow through the wire?','From zinc to copper',['From copper to zinc','Through the salt bridge','They do not move'],'Zinc is oxidized at the anode and gives up electrons. They travel through the wire to the copper cathode. Only ions move through the salt bridge.'),
+   Q('What happens at the cathode of a magnesium and silver cell?','Ag⁺ + e⁻ → Ag',['Mg → Mg²⁺ + 2e⁻','Ag → Ag⁺ + e⁻','Mg²⁺ + 2e⁻ → Mg'],'Reduction happens at the cathode, and silver has the higher reduction potential (+0.80 V).'),
+   Q('What is the job of the salt bridge?','It lets ions move so both sides stay neutral',['It carries electrons between the metals','It speeds up the reaction','It stores the charge'],'As zinc ions pile up on one side and copper ions leave the other, ions from the bridge balance the charge, so the current can keep flowing.'),
+   Q('The zinc and copper cell has E° = 1.10 V, with 2 electrons moved. What is ΔG°?','−212 kJ',['+212 kJ','−106 kJ','−0.212 kJ'],'ΔG° = −nFE° = −(2)(96,485)(1.10) = −212,000 J = −212 kJ. Negative, so it is spontaneous.')])]},
+ {id:'nuc',title:'Nuclear Chemistry',chal:'Decay Lab',
+  quick:['Unstable nuclei decay by alpha, beta or gamma, each isotope with its own half-life.','Track a sample in my Decay Lab.'],
+  lesson:['Now my second lesson: nuclear chemistry. Everything so far moved electrons. Here the nucleus itself changes, so one element turns into another.',
+  'A nucleus holds protons and neutrons. Isotopes with too many or too few neutrons are unstable, and they decay.',
+  'Alpha decay throws out a helium-4 nucleus. The mass number drops by 4 and the atomic number by 2.',
+  'Beta decay turns a neutron into a proton and throws out an electron. The atomic number goes up by 1 and the mass number stays the same.',
+  'Gamma rays are pure energy and change neither number. Paper stops alpha, aluminum stops beta, and gamma needs thick lead.',
+  'In a nuclear equation, the mass numbers on each side add up to the same total, and so do the atomic numbers.',
+  'Each isotope has a half-life, the time for half of a sample to decay. After n half-lives, one half to the power n is left. Carbon-14 dating works this way.',
+  'Fission splits a heavy nucleus and fusion joins light ones. Both turn a little mass into a lot of energy: E = mc².',
+  'Try my Decay Lab.'],
+  recap:['Alpha: mass number −4, atomic number −2. Beta: atomic number +1. Gamma: neither changes.','Balance a nuclear equation: the mass numbers add up on both sides, and so do the atomic numbers.','After n half-lives, (½)ⁿ of the sample is left.','Paper stops alpha, aluminum stops beta, thick lead stops gamma.','Fission splits heavy nuclei and fusion joins light ones. E = mc².'],
+  lab:()=>[WG.decay({t:'Decay chamber: a sample of iodine-131, which doctors use to treat thyroid disease.',iso:'I-131',half:8,unit:'days',n0:160,steps:3}),
+  MC('Decay problems.',[
    Q('An 80.0 g sample of I-131 (half-life 8.0 days) sits for 32 days. How much is left?','5.00 g',['10.0 g','20.0 g','2.50 g'],'32 days is 4 half-lives: 80 → 40 → 20 → 10 → 5.00 g.'),
    Q('U-238 gives off an alpha particle. What does it become?','Th-234',['U-234','Pa-238','Th-238'],'Alpha decay removes 2 protons and 2 neutrons: atomic number 92 − 2 = 90, which is thorium, and mass number 238 − 4 = 234.'),
-   Q('C-14 undergoes beta decay. The product is:','N-14',['B-14','C-13','N-15'],'A neutron becomes a proton, so the atomic number goes from 6 to 7, which is nitrogen. The mass number stays 14.')])]}},
+   Q('C-14 undergoes beta decay. The product is:','N-14',['B-14','C-13','N-15'],'A neutron becomes a proton, so the atomic number goes from 6 to 7, which is nitrogen. The mass number stays 14.'),
+   Q('Complete the equation: ²²²₈₆Rn → ²¹⁸₈₄Po + ?','⁴₂He, an alpha particle',['⁰₋₁e, a beta particle','¹₀n, a neutron','⁰₀γ, a gamma ray'],'Mass numbers: 222 − 218 = 4. Atomic numbers: 86 − 84 = 2. That is a helium-4 nucleus.'),
+   Q('A wooden tool has 25% of the carbon-14 that living wood has. The half-life is 5,730 years. About how old is it?','11,460 years',['5,730 years','17,190 years','2,865 years'],'25% is (½)², so two half-lives have passed: 2 × 5,730 = 11,460 years.'),
+   Q('Which radiation does a sheet of paper stop?','Alpha',['Beta','Gamma','All three'],'Alpha particles are heavy and carry a +2 charge, so they stop quickly. Beta needs aluminum and gamma needs thick lead or concrete.')])]}]}},
 qb:{
 hs_atom:[
 {q:'How many neutrons are in an atom of chlorine-37 (17 protons)?',a:'20',w:['17','37','54'],why:'Neutrons = mass number − protons = 37 − 17 = 20.'},
@@ -3449,8 +3477,15 @@ const BOARDS={
     bt('OIL RIG: Oxidation Is Loss, Reduction Is Gain of electrons.'),be('Zn → Zn²⁺ + 2e⁻ &nbsp;(anode)'),be('Cu²⁺ + 2e⁻ → Cu &nbsp;(cathode)'),bt('Electrons flow through the wire from the anode to the cathode.')),
    BS('Watch me find the voltage','Zinc and copper make one point one zero volts.',
     be('E°cell = E°cathode − E°anode'),be('= +0.34 V − (−0.76 V)'),by('= +1.10 V'),bt('A positive E°cell means the cell runs by itself.')),
+   BS('Free energy from a cell','A positive voltage means negative delta G.',
+    be('ΔG° = −nFE°'),bq('Zinc and copper: n = 2, E° = +1.10 V'),be('ΔG° = −2 × 96,485 × 1.10'),by('= −212 kJ: it runs by itself'),bt('The salt bridge lets ions flow so the current keeps going.'))],
+  'sky#1':[
+   BS('Three kinds of decay','Alpha, beta and gamma change the nucleus in different ways.',
+    btab([['alpha ⁴₂He','−4','−2','paper'],['beta ⁰₋₁e','0','+1','aluminum'],['gamma γ','0','0','lead']],['Decay','Mass','Atomic','Stopped by']),bt('Mass number and atomic number change by these amounts.')),
+   BS('Watch me balance a decay','The top numbers add up, and so do the bottom numbers.',
+    be('²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He'),bt('Mass numbers: 238 = 234 + 4'),bt('Atomic numbers: 92 = 90 + 2'),by('Alpha decay: uranium becomes thorium')),
    BS('Half-lives','Every half-life, half is left.',
-    bt('Carbon-14 has a half-life of about 5,730 years.'),be('100 g → 50 g → 25 g → 12.5 g'),bt('After 3 half-lives, about 17,200 years, 12.5% is left.'))]},
+    bt('Carbon-14 has a half-life of about 5,730 years.'),be('100 g → 50 g → 25 g → 12.5 g'),be('amount left = start × (½)ⁿ'),bt('After 3 half-lives, about 17,200 years, 12.5% is left.'))]},
  col:{
   village:[
    BS('Why the trends happen','More charge and less distance mean a stronger pull.',
@@ -3559,7 +3594,7 @@ function boardKey(ev){if(!BD)return false;
 const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
- hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'decay'},
+ hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'galv','sky#1':'decay'},
  col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'polymer'}};
 // A land with two lessons keeps the second lesson's simulator under 'land#1'.
 function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
@@ -3632,6 +3667,7 @@ const s_MOLS=[['water','H₂O',18.02],['carbon dioxide','CO₂',44.01],['table s
 function wlRGB(l){let r=0,g=0,b=0;if(l>=380&&l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else if(l<=750){r=1}
  const f=l<420?.3+.7*(l-380)/40:l>700?.3+.7*(750-l)/50:1;const h=v=>Math.round(255*Math.pow(v*f,.8)).toString(16).padStart(2,'0');return l<380||l>750?null:'#'+h(r)+h(g)+h(b)}
 const HLINES=[[656.3,'3 → 2'],[486.1,'4 → 2'],[434.0,'5 → 2'],[410.2,'6 → 2']];
+const GALV={Mg:[-2.37,2,'#d9dde2',[200,205,215],'#e8ecf2','Mg²⁺'],Zn:[-0.76,2,'#9aa7b4',[190,200,210],'#cfd8e2','Zn²⁺'],Fe:[-0.44,2,'#6c6f73',[160,200,140],'#b5d79a','Fe²⁺'],Pb:[-0.13,2,'#7a8090',[185,185,205],'#c9c9dd','Pb²⁺'],Cu:[0.34,2,'#c8793f',[50,130,230],'#5aa8ff','Cu²⁺'],Ag:[0.80,1,'#e6e8ea',[205,205,215],'#f2f2f6','Ag⁺']};
 const ISOT={c14:['Carbon-14',5730,'years','¹⁴₆C → ¹⁴₇N + ⁰₋₁e','beta'],i131:['Iodine-131',8.02,'days','¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e','beta (and gamma)'],co60:['Cobalt-60',5.27,'years','⁶⁰₂₇Co → ⁶⁰₂₈Ni + ⁰₋₁e','beta (and gamma)'],u238:['Uranium-238',4.47e9,'years','²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He','alpha']};
 function slater(Z){const sh=shellsOf(Z).slice(0,3);if(Z>18)return null;const n=sh.length,same=sh[n-1]-1,inner=n>=2?sh[n-2]:0,deep=n>=3?sh[0]:0;
  return Z-(same*(n===1?.30:.35)+inner*(n===1?0:.85)+deep*1)}
@@ -3801,6 +3837,45 @@ const SIMS={
    ctext(c,`[A] = ${s_fx(nA/10,1)} M`,X+w-4,Y2+12,{al:'right',sz:11})},
   out(V){const sp=SIMS.collide,Ea=sp.Ea(V),f=sp.f(V),f0=Math.exp(-50000/(8.314*300)),ratio=f/f0*V.c*V.c,up10=Math.exp(Ea*1000/8.314*(1/V.T-1/(V.T+10)));
    return `rate = k[A][B], &nbsp; k = A·e<sup>−Ea/RT</sup><br>Collisions with enough energy: e<sup>−Ea/RT</sup> = <b>${sci(f,2)}</b>${V.cat?` (the catalyst lowers Ea from ${V.E} to ${s_fx(Ea,0)} kJ/mol)`:''}<br>Starting rate compared with 300 K, 1.00 M, Ea = 50 kJ/mol and no catalyst: <b>×${sci(ratio,2)}</b><br>Warming by 10 K makes it ×${s_fx(up10,1)} faster.<br><span class="nb">The picture shrinks the hill so you can watch reactions happen. The numbers are the real ones.</span>`}},
+ galv:{title:'Galvanic cell',ctl:[{k:'an',l:'Anode metal (left)',opts:Object.keys(GALV).map(k=>[k,k]),v:'Zn'},{k:'ca',l:'Cathode metal (right)',opts:Object.keys(GALV).map(k=>[k,k]),v:'Cu'},
+  {k:'qa',l:'Left ion concentration',min:.01,max:2,st:.01,v:1,f:v=>s_fx(v,2)+' M'},{k:'qc',l:'Right ion concentration',min:.01,max:2,st:.01,v:1,f:v=>s_fx(v,2)+' M'}],
+  // Standard reduction potentials at 25 °C; the cell voltage follows the Nernst equation.
+  calc(V){const A=GALV[V.an],C=GALV[V.ca],za=A[1],zc=C[1],g=(a,b)=>b?g(b,a%b):a,n=za*zc/g(za,zc),ka=n/za,kc=n/zc;
+   const E0=C[0]-A[0],lq=ka*Math.log10(V.qa)-kc*Math.log10(V.qc),E=E0-0.05916/n*lq;return {A,C,za,zc,n,ka,kc,E0,lq,E,dG:-n*96485*E/1000}},
+  draw(c,W,H,V,st,dt){const k=SIMS.galv.calc(V),A=k.A,C=k.C;st.t=(st.t||0)+dt;
+   const bw=Math.min(W*.3,150),xL=12,xR=W-12-bw,yB=H*.46,hB=H*.4,yW=24;
+   const sol=(x,ion,q)=>{const a=clamp(.15+q*.3,.15,.75),t=ion[3],bg=[18,38,44];c.fillStyle=`rgb(${t.map((v,i)=>Math.round(bg[i]+(v-bg[i])*a)).join(',')})`;c.fillRect(x+2,yB+hB*.18,bw-4,hB*.82-2);c.strokeStyle=CH2;c.lineWidth=2;c.beginPath();c.moveTo(x,yB);c.lineTo(x,yB+hB);c.lineTo(x+bw,yB+hB);c.lineTo(x+bw,yB);c.stroke()};
+   sol(xL,A,V.qa);sol(xR,C,V.qc);
+   // salt bridge
+   const sbL=xL+bw*.82,sbR=xR+bw*.18,sbT=yB-14;c.strokeStyle='#4a5d63';c.lineWidth=12;c.lineJoin='round';c.beginPath();c.moveTo(sbL,yB+hB*.45);c.lineTo(sbL,sbT);c.lineTo(sbR,sbT);c.lineTo(sbR,yB+hB*.45);c.stroke();c.lineWidth=1;
+   ctext(c,'salt bridge',(sbL+sbR)/2,sbT-9,{al:'center',sz:9,col:CH2});
+   // electrodes
+   const eL=xL+bw*.38,eR=xR+bw*.62,ew=12,eT=yB-22,eH=hB*.78+22;
+   c.fillStyle=A[2];c.fillRect(eL-ew/2,eT,ew,eH);c.fillStyle=C[2];c.fillRect(eR-ew/2,eT,ew,eH);
+   // wire and voltmeter
+   c.strokeStyle='#bbb';c.lineWidth=2.5;c.beginPath();c.moveTo(eL,eT);c.lineTo(eL,yW);c.lineTo(eR,yW);c.lineTo(eR,eT);c.stroke();
+   const mx=W/2,mr=33;c.fillStyle='#20303a';c.fillRect(mx-mr,yW-13,2*mr,26);c.strokeStyle=CH;c.lineWidth=1.5;c.strokeRect(mx-mr,yW-13,2*mr,26);ctext(c,(k.E>=0?'+':'−')+s_fx(Math.abs(k.E),2)+' V',mx,yW+5,{al:'center',sz:13,col:k.E>0.005?GRN:k.E<-0.005?RED:CH});
+   // moving electrons and ions: speed follows the voltage, and direction its sign
+   const sp=clamp(Math.abs(k.E),0,3)/3,dir=k.E>0.005?1:k.E<-0.005?-1:0,L1=eT-yW,L2=eR-eL,LT=2*L1+L2;
+   if(!st.e)st.e=[...Array(9)].map((_,i)=>i/9);
+   st.e=st.e.map(s=>((s+dir*dt*(.05+.25*sp))%1+1)%1);
+   for(const s of st.e){const d=s*LT;let x,y;if(d<L1){x=eL;y=eT-d}else if(d<L1+L2){x=eL+(d-L1);y=yW}else{x=eR;y=yW+(d-L1-L2)}if(Math.abs(x-mx)<mr+2&&y===yW)continue;dot(c,x,y,4,YEL);ctext(c,'−',x,y+3,{al:'center',sz:8,col:'#222'})}
+   const ionsIn=(key,x0,xe,q,col,out)=>{if(!st[key])st[key]=[...Array(14)].map((_,i)=>({u:Math.random(),v:Math.random(),sd:i%2?1:-1}));const N=Math.round(clamp(3+q*5,3,13));
+    st[key].forEach((p,i)=>{if(i>=N)return;p.u+=dir*out*dt*(.04+.18*sp);if(p.u>1)p.u-=1;if(p.u<0)p.u+=1;   // anode ions leave the metal; cathode ions come to it
+     const room=p.sd>0?x0+bw-6-(xe+9):(xe-9)-(x0+6),x=xe+p.sd*(9+p.u*room),y=yB+hB*.25+p.v*hB*.68;dot(c,x,y,3.5,col,'rgba(0,0,0,.4)')})};
+   ionsIn('ia',xL,eL,V.qa,A[4],1);ionsIn('ic',xR,eR,V.qc,C[4],-1);
+   const yl=Math.min(H-3,yB+hB+14);
+   ctext(c,`${V.an}: ${dir>=0?'anode (−)':'cathode (+)'}`,xL+bw/2,yl,{al:'center',sz:11,col:CH});
+   ctext(c,`${V.ca}: ${dir>=0?'cathode (+)':'anode (−)'}`,xR+bw/2,yl,{al:'center',sz:11,col:CH});
+   ctext(c,`${A[5]} ${s_fx(V.qa,2)} M`,xL+bw-5,yB+hB-5,{al:'right',sz:10,col:CH2});ctext(c,`${C[5]} ${s_fx(V.qc,2)} M`,xR+5,yB+hB-5,{sz:10,col:CH2});
+   ctext(c,dir>0?'e⁻ →':dir<0?'← e⁻':'no current',mx,yW+28,{al:'center',sz:10,col:YEL})},
+  out(V){const k=SIMS.galv.calc(V),A=k.A,C=k.C,cf=x=>x===1?'':x,sg=x=>(x>=0?'+':'−')+s_fx(Math.abs(x),2);
+   const sm=V.an===V.ca,iL=A[5]+(sm?'(left)':''),iR=C[5]+(sm?'(right)':'');
+   const ox=`${V.an} → ${iL} + ${cf(k.za)}e⁻`,red=`${iR} + ${cf(k.zc)}e⁻ → ${V.ca}`,all=`${cf(k.ka)}${V.an} + ${cf(k.kc)}${iR} → ${cf(k.ka)}${iL} + ${cf(k.kc)}${V.ca}`;
+   const Qs=`${k.ka>1?`[${iL}]<sup>${k.ka}</sup>`:`[${iL}]`} ÷ ${k.kc>1?`[${iR}]<sup>${k.kc}</sup>`:`[${iR}]`}`;
+   const same=V.an===V.ca?'<br><span class="nb">Same metal on both sides: this is a concentration cell. Only the difference in concentration makes a voltage.</span>':'';
+   const verdict=k.E>0.005?`ΔG = −nFE = <b>${s_fx(k.dG,0).replace('-','−')} kJ</b>: spontaneous. Electrons flow through the wire from ${sm?'the left electrode':V.an} to ${sm?'the right one':V.ca}.`:k.E<-0.005?`ΔG = −nFE = <b>+${s_fx(k.dG,0)} kJ</b>: not spontaneous this way. The cell would run backward, so swap the two metals.`:'E = 0: the cell is at equilibrium, a dead battery. No current flows.';
+   return `Anode (oxidation): ${ox} &nbsp; Cathode (reduction): ${red}<br>Overall: ${all} &nbsp; (n = ${k.n})<br>E°cell = E°cathode − E°anode = ${sg(C[0])} − (${sg(A[0])}) = <b>${sg(k.E0)} V</b><br>Nernst: E = E° − (0.0592/n) log Q, with Q = ${Qs} = ${sci(Math.pow(10,k.lq),3)} → E = <b>${sg(k.E)} V</b><br>${verdict}${same}`}},
  phlog:{title:'pH, [H⁺] and indicators',ctl:[{k:'p',l:'pH',min:0,max:14,st:.1,v:3,f:v=>s_fx(v,1)}],
   draw(c,W,H,V){const tube=(x,col,lab)=>{c.fillStyle=col;c.fillRect(x,H*.35,26,H*.5);c.strokeStyle=CH;c.lineWidth=2;c.strokeRect(x,H*.12,26,H*.73);ctext(c,lab,x+13,H-4,{al:'center',sz:9,col:CH2})};
    tube(W*.06,s_ramp(UNIV,V.p),'universal');const pp=V.p<8.2?'rgba(255,255,255,.18)':V.p<10?'#f7a1d0':'#e0399a';tube(W*.22,pp,'phenol.');
@@ -3877,14 +3952,19 @@ function openSim(id,back){const sp=SIMS[id];if(!sp)return;closeSim(true);const V
  const cc=$('#simctl');sp.ctl.forEach(o=>{const row=document.createElement('div');row.className='sr';row.dataset.k=o.k;
   if(o.opts){row.innerHTML=`${o.l?`<label>${o.l}</label>`:''}<div class="chips">${o.opts.map(([v,l])=>`<button class="chip${String(v)===String(V[o.k])?' on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
    row.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const v=typeof o.v==='number'?+b.dataset.v:b.dataset.v;setSim(o.k,v);snd('pick')})}
-  else{row.innerHTML=`<label for="sl_${o.k}">${o.l} <output id="so_${o.k}"></output></label><input type="range" id="sl_${o.k}" min="${o.min}" max="${o.max}" step="${o.st}" value="${V[o.k]}">`;
-   row.querySelector('input').oninput=e=>setSim(o.k,+e.target.value)}
+  else{const nm=o.l.replace(/<[^>]*>/g,'');
+   row.innerHTML=`<label for="sl_${o.k}">${o.l} <output id="so_${o.k}"></output></label><div class="srw"><button class="sb" data-d="-1" aria-label="Lower ${nm}">−</button><input type="range" id="sl_${o.k}" min="${o.min}" max="${o.max}" step="${o.st}" value="${V[o.k]}"><button class="sb" data-d="1" aria-label="Raise ${nm}">+</button></div>`;
+   row.querySelector('input').oninput=e=>setSim(o.k,+e.target.value);
+   // up and down buttons step the value one notch; holding one down keeps stepping
+   row.querySelectorAll('.sb').forEach(b=>{const d=+b.dataset.d;let hold=0;const step=()=>{if(!SM)return stop();const v=SM.V[o.k];setSim(o.k,v+d*o.st);if(SM.V[o.k]===v)stop()};const stop=()=>{clearTimeout(hold);clearInterval(hold);hold=0};
+    b.onclick=e=>{if(b._held){b._held=0;return}step();snd('pick')};
+    b.onpointerdown=()=>{stop();hold=setTimeout(()=>{b._held=1;hold=setInterval(step,90)},450)};b.onpointerup=b.onpointerleave=b.onpointercancel=stop})}
   cc.appendChild(row)});
  simSync(true);SM.raf=RAF(simLoop);return true}
 function setSim(k,v){if(!SM)return;const o=SM.sp.ctl.find(q=>q.k===k);if(o&&o.st&&typeof v==='number'){v=Math.min(o.max,Math.max(o.min,o.min+Math.round((v-o.min)/o.st)*o.st));v=+v.toFixed(6)}const old={...SM.V};SM.V[k]=v;if(SM.sp.set)SM.sp.set(SM.V,k);if(SM.sp.fix)SM.sp.fix(SM.V,SM.sp);simSync(false,old)}
 function simSync(first,old){const {sp,V}=SM;sp.ctl.forEach(o=>{const row=$('#simctl').querySelector(`[data-k="${o.k}"]`);if(!row)return;row.hidden=!!(sp.hide&&sp.hide(V).includes(o.k));
   if(o.opts)row.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v===String(V[o.k])));
-  else{const i=row.querySelector('input');if(+i.value!==V[o.k])i.value=V[o.k];const out=row.querySelector('output');if(out)out.textContent=o.f?o.f(V[o.k]):V[o.k]}});
+  else{const i=row.querySelector('input');if(+i.value!==V[o.k])i.value=V[o.k];row.querySelectorAll('.sb').forEach(b=>b.disabled=+b.dataset.d<0?V[o.k]<=o.min:V[o.k]>=o.max);const out=row.querySelector('output');if(out)out.textContent=o.f?o.f(V[o.k]):V[o.k]}});
  $('#simout').innerHTML=sp.out(V);
  if(sp.say){const line=sp.say(V,first?null:old);if(line)AU.speak(sp.who||'quiz',line,'replace')}
  if(!SM.raf)simFrame(0)}

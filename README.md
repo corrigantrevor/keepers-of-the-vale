@@ -211,13 +211,21 @@ The player titrates an unknown HCl solution drop by drop with a buret and a phen
 - Find an unknown concentration from titration data.
 - Estimate the pH of a weak acid solution.
 
-#### 7. Aurora Spire: Electrochemistry and Nuclear Chemistry (Cell and Decay Lab)
+#### 7. Aurora Spire: Electrochemistry and Nuclear Chemistry (Galvanic Cell Lab, then Decay Lab)
 
-The player builds galvanic cells from a table of reduction potentials and watches a sample decay.
-- Identify oxidation and reduction, the anode and the cathode, and electron flow.
-- Calculate E°cell from standard reduction potentials and ΔG° = −nFE°.
-- Describe alpha, beta and gamma decay and balance nuclear equations (U-238, C-14).
-- Use half-lives to find the amount left or the age of a sample.
+Two separate lessons, each with its own scroll, simulator, lab and library entry. The Keystone comes after both labs.
+
+**Lesson 7a, Electrochemistry (Galvanic Cell Lab).** The player builds galvanic cells from a table of reduction potentials.
+- Identify oxidation and reduction, the anode and the cathode, and which way electrons flow.
+- Explain what the salt bridge does.
+- Calculate E°cell from standard reduction potentials and ΔG° = −nFE°, and see how concentration shifts the voltage (Nernst equation).
+- Tell a galvanic cell from electrolysis.
+
+**Lesson 7b, Nuclear Chemistry (Decay Lab).** The player watches a sample decay and balances nuclear equations.
+- Describe alpha, beta and gamma decay, what each does to the mass and atomic numbers, and what stops each one.
+- Balance nuclear equations (U-238, C-14, Rn-222).
+- Use half-lives to find the amount left or the age of a sample, as in carbon-14 dating.
+- Tell fission from fusion, and relate both to E = mc².
 
 ## College level: learning objectives
 
@@ -355,7 +363,7 @@ The scroll is quick and never in the way:
 
 ### Simulators
 
-Each land has a simulator with sliders or buttons for the variables in its key equation, and a live drawing and readout. They are optional: nothing in the game needs them. Open one from the last step of a scroll, from the teacher, from the **Sims** tab of the Keeper's Toolkit, or from the topic library. The simulators get more detailed as the levels go up.
+Each land has a simulator with sliders or buttons for the variables in its key equation, and a live drawing and readout. They are optional: nothing in the game needs them. Open one from the last step of a scroll, from the teacher, from the **Sims** tab of the Keeper's Toolkit, or from the topic library. The simulators get more detailed as the levels go up. Every slider has − and + buttons beside it that move it one step, and holding a button keeps it moving.
 
 | Land | Little Keeper | Grade school | Starforge Reaches (High school) | Deep Vale (College) |
 | --- | --- | --- | --- | --- |
@@ -365,20 +373,20 @@ Each land has a simulator with sliders or buttons for the variables in its key e
 | 4 | | **Balance the charges**: metal and nonmetal ions → the formula and name of the ionic compound | **Limiting reactant**: moles of H₂ and O₂ → which runs out, product and leftovers in mol and g | **Rate laws**: order, k and [A]₀ → half-life, and [A], ln[A] or 1/[A] against time to find the straight plot |
 | 5 | | **Balance the equation**: coefficients → atom counts on each side | Two simulators. **Coffee-cup calorimeter** (5a): reaction (neutralization, magnesium in acid, or baking soda in acid), amount that reacts and mass of water → q, ΔT, final temperature, exothermic or endothermic, with an energy diagram. **Collisions and reaction rate** (5b): temperature, concentration, activation energy and catalyst → A and B particles colliding and reacting, the energy hill with Ea, [A] falling over time, rate = k[A][B], the fraction of collisions with enough energy (e^(−Ea/RT)) and how many times faster or slower than the starting conditions | **Free energy**: a reaction (limestone breaking down by default, ammonia, or N₂O₄) or your own ΔH, ΔS and T → ΔG = ΔH − TΔS and K = e^(−ΔG/RT) |
 | 6 | **Mix the colors**: two potion colors → the new color | **pH and cabbage juice**: pH → acid, neutral or base, how many times more acidic, an everyday example and the cabbage juice color | **pH, [H⁺] and indicators**: pH → [H⁺], pOH, [OH⁻], Kw and indicator colors | **Weak acid titration**: acid, pKa and base added → pH from the full charge balance, buffer region, half-equivalence and equivalence |
-| 7 | | **Grams to moles**: substance and mass → molar mass, moles and number of particles | **Half-life**: isotope and time → amount left, (½)ⁿ and the nuclear equation | **Step-growth chains**: extent of reaction p → Carothers Xₙ = 1/(1 − p), Mₙ and dispersity Đ = 1 + p |
+| 7 | | **Grams to moles**: substance and mass → molar mass, moles and number of particles | **Galvanic cell** (7a): anode and cathode metals and both ion concentrations → voltmeter reading, electrons moving through the wire, ions leaving the anode and reaching the cathode, the half-reactions, E°cell, the Nernst voltage and ΔG. **Half-life** (7b): isotope and time → amount left, (½)ⁿ and the nuclear equation | **Step-growth chains**: extent of reaction p → Carothers Xₙ = 1/(1 − p), Mₙ and dispersity Đ = 1 + p |
 
 Learning objectives the simulators support:
 
 - Predict how a change in one variable changes the others in a chemistry equation, then check it (all levels above Little Keeper).
 - Describe particle motion and arrangement in solids, liquids and gases, and how heating changes them (Little Keeper, Grade school, Starforge Reaches).
-- Use PV = nRT, E = hν, q = mcΔT, A = εbc and ΔG = ΔH − TΔS with real units (Starforge Reaches, Deep Vale).
+- Use PV = nRT, E = hν, q = mcΔT, A = εbc, E°cell = E°cathode − E°anode and ΔG = ΔH − TΔS with real units (Starforge Reaches, Deep Vale).
 - See why heat, concentration and a catalyst speed up a reaction, by watching collisions and the energy hill (Starforge Reaches).
 - Read a titration curve, a concentration-time curve and integrated rate-law plots, and find pKa and reaction order from them (Starforge Reaches, Deep Vale).
 - Explain periodic trends with effective nuclear charge, and predict shape and hybridization from electron domains (Deep Vale).
 
 ### Topic library (Starforge Reaches and Deep Vale)
 
-The two realms have a **topic library** that lists all its topics in order (eight in the Starforge Reaches, where thermochemistry and kinetics are separate, and seven in the Deep Vale), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
+The two realms have a **topic library** that lists all its topics in order (nine in the Starforge Reaches, where thermochemistry and kinetics, and electrochemistry and nuclear chemistry, are separate lessons, and seven in the Deep Vale), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
 
 - **Lesson**: its lesson scroll.
 - **Simulator**: its simulator.

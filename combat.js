@@ -289,7 +289,7 @@ const QUICK={
   caves:['A balanced equation is a recipe in moles. The reactant that runs out first decides how much you make.','Find the limiting reactant in my Reaction Yield Lab.'],
   ember:['Two lessons here: the heat a reaction gives off or takes in, and how fast a reaction goes.','Start with my Calorimetry Lab.'],
   marsh:['At equilibrium, the forward and reverse reactions run at the same speed. pH tells you how much H⁺ there is.','Find the endpoint in my Titration Lab.'],
-  sky:['In a battery, electrons flow from the anode to the cathode. Unstable nuclei decay with a fixed half-life.','Build cells and track decay in my Cell and Decay Lab.']},
+  sky:['Two lessons here: how chemistry makes electricity, and how a nucleus changes.','Start with my Galvanic Cell Lab.']},
  col:{village:['Effective nuclear charge explains the trends. Atoms shrink across a period, and ionization energy rises.','Read real spectra in my Spectroscopy Lab, photoelectron spectra included.'],
   woods:['Hybrid orbitals set bond angles, and intermolecular forces set boiling points.','Match them up in my Hybridization Lab.'],
   lake:['Absorbance rises with concentration, A = εbc, so light can measure what is dissolved.','Build a calibration line in my Beer’s Law Lab.'],

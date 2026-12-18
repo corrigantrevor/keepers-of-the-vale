@@ -135,8 +135,15 @@ const BOARDS={
     bt('OIL RIG: Oxidation Is Loss, Reduction Is Gain of electrons.'),be('Zn → Zn²⁺ + 2e⁻ &nbsp;(anode)'),be('Cu²⁺ + 2e⁻ → Cu &nbsp;(cathode)'),bt('Electrons flow through the wire from the anode to the cathode.')),
    BS('Watch me find the voltage','Zinc and copper make one point one zero volts.',
     be('E°cell = E°cathode − E°anode'),be('= +0.34 V − (−0.76 V)'),by('= +1.10 V'),bt('A positive E°cell means the cell runs by itself.')),
+   BS('Free energy from a cell','A positive voltage means negative delta G.',
+    be('ΔG° = −nFE°'),bq('Zinc and copper: n = 2, E° = +1.10 V'),be('ΔG° = −2 × 96,485 × 1.10'),by('= −212 kJ: it runs by itself'),bt('The salt bridge lets ions flow so the current keeps going.'))],
+  'sky#1':[
+   BS('Three kinds of decay','Alpha, beta and gamma change the nucleus in different ways.',
+    btab([['alpha ⁴₂He','−4','−2','paper'],['beta ⁰₋₁e','0','+1','aluminum'],['gamma γ','0','0','lead']],['Decay','Mass','Atomic','Stopped by']),bt('Mass number and atomic number change by these amounts.')),
+   BS('Watch me balance a decay','The top numbers add up, and so do the bottom numbers.',
+    be('²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He'),bt('Mass numbers: 238 = 234 + 4'),bt('Atomic numbers: 92 = 90 + 2'),by('Alpha decay: uranium becomes thorium')),
    BS('Half-lives','Every half-life, half is left.',
-    bt('Carbon-14 has a half-life of about 5,730 years.'),be('100 g → 50 g → 25 g → 12.5 g'),bt('After 3 half-lives, about 17,200 years, 12.5% is left.'))]},
+    bt('Carbon-14 has a half-life of about 5,730 years.'),be('100 g → 50 g → 25 g → 12.5 g'),be('amount left = start × (½)ⁿ'),bt('After 3 half-lives, about 17,200 years, 12.5% is left.'))]},
  col:{
   village:[
    BS('Why the trends happen','More charge and less distance mean a stronger pull.',

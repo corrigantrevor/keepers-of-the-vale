@@ -6,7 +6,7 @@
 const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
- hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'decay'},
+ hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'galv','sky#1':'decay'},
  col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'polymer'}};
 // A land with two lessons keeps the second lesson's simulator under 'land#1'.
 function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
@@ -79,6 +79,7 @@ const s_MOLS=[['water','H₂O',18.02],['carbon dioxide','CO₂',44.01],['table s
 function wlRGB(l){let r=0,g=0,b=0;if(l>=380&&l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else if(l<=750){r=1}
  const f=l<420?.3+.7*(l-380)/40:l>700?.3+.7*(750-l)/50:1;const h=v=>Math.round(255*Math.pow(v*f,.8)).toString(16).padStart(2,'0');return l<380||l>750?null:'#'+h(r)+h(g)+h(b)}
 const HLINES=[[656.3,'3 → 2'],[486.1,'4 → 2'],[434.0,'5 → 2'],[410.2,'6 → 2']];
+const GALV={Mg:[-2.37,2,'#d9dde2',[200,205,215],'#e8ecf2','Mg²⁺'],Zn:[-0.76,2,'#9aa7b4',[190,200,210],'#cfd8e2','Zn²⁺'],Fe:[-0.44,2,'#6c6f73',[160,200,140],'#b5d79a','Fe²⁺'],Pb:[-0.13,2,'#7a8090',[185,185,205],'#c9c9dd','Pb²⁺'],Cu:[0.34,2,'#c8793f',[50,130,230],'#5aa8ff','Cu²⁺'],Ag:[0.80,1,'#e6e8ea',[205,205,215],'#f2f2f6','Ag⁺']};
 const ISOT={c14:['Carbon-14',5730,'years','¹⁴₆C → ¹⁴₇N + ⁰₋₁e','beta'],i131:['Iodine-131',8.02,'days','¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e','beta (and gamma)'],co60:['Cobalt-60',5.27,'years','⁶⁰₂₇Co → ⁶⁰₂₈Ni + ⁰₋₁e','beta (and gamma)'],u238:['Uranium-238',4.47e9,'years','²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He','alpha']};
 function slater(Z){const sh=shellsOf(Z).slice(0,3);if(Z>18)return null;const n=sh.length,same=sh[n-1]-1,inner=n>=2?sh[n-2]:0,deep=n>=3?sh[0]:0;
  return Z-(same*(n===1?.30:.35)+inner*(n===1?0:.85)+deep*1)}
@@ -248,6 +249,45 @@ const SIMS={
    ctext(c,`[A] = ${s_fx(nA/10,1)} M`,X+w-4,Y2+12,{al:'right',sz:11})},
   out(V){const sp=SIMS.collide,Ea=sp.Ea(V),f=sp.f(V),f0=Math.exp(-50000/(8.314*300)),ratio=f/f0*V.c*V.c,up10=Math.exp(Ea*1000/8.314*(1/V.T-1/(V.T+10)));
    return `rate = k[A][B], &nbsp; k = A·e<sup>−Ea/RT</sup><br>Collisions with enough energy: e<sup>−Ea/RT</sup> = <b>${sci(f,2)}</b>${V.cat?` (the catalyst lowers Ea from ${V.E} to ${s_fx(Ea,0)} kJ/mol)`:''}<br>Starting rate compared with 300 K, 1.00 M, Ea = 50 kJ/mol and no catalyst: <b>×${sci(ratio,2)}</b><br>Warming by 10 K makes it ×${s_fx(up10,1)} faster.<br><span class="nb">The picture shrinks the hill so you can watch reactions happen. The numbers are the real ones.</span>`}},
+ galv:{title:'Galvanic cell',ctl:[{k:'an',l:'Anode metal (left)',opts:Object.keys(GALV).map(k=>[k,k]),v:'Zn'},{k:'ca',l:'Cathode metal (right)',opts:Object.keys(GALV).map(k=>[k,k]),v:'Cu'},
+  {k:'qa',l:'Left ion concentration',min:.01,max:2,st:.01,v:1,f:v=>s_fx(v,2)+' M'},{k:'qc',l:'Right ion concentration',min:.01,max:2,st:.01,v:1,f:v=>s_fx(v,2)+' M'}],
+  // Standard reduction potentials at 25 °C; the cell voltage follows the Nernst equation.
+  calc(V){const A=GALV[V.an],C=GALV[V.ca],za=A[1],zc=C[1],g=(a,b)=>b?g(b,a%b):a,n=za*zc/g(za,zc),ka=n/za,kc=n/zc;
+   const E0=C[0]-A[0],lq=ka*Math.log10(V.qa)-kc*Math.log10(V.qc),E=E0-0.05916/n*lq;return {A,C,za,zc,n,ka,kc,E0,lq,E,dG:-n*96485*E/1000}},
+  draw(c,W,H,V,st,dt){const k=SIMS.galv.calc(V),A=k.A,C=k.C;st.t=(st.t||0)+dt;
+   const bw=Math.min(W*.3,150),xL=12,xR=W-12-bw,yB=H*.46,hB=H*.4,yW=24;
+   const sol=(x,ion,q)=>{const a=clamp(.15+q*.3,.15,.75),t=ion[3],bg=[18,38,44];c.fillStyle=`rgb(${t.map((v,i)=>Math.round(bg[i]+(v-bg[i])*a)).join(',')})`;c.fillRect(x+2,yB+hB*.18,bw-4,hB*.82-2);c.strokeStyle=CH2;c.lineWidth=2;c.beginPath();c.moveTo(x,yB);c.lineTo(x,yB+hB);c.lineTo(x+bw,yB+hB);c.lineTo(x+bw,yB);c.stroke()};
+   sol(xL,A,V.qa);sol(xR,C,V.qc);
+   // salt bridge
+   const sbL=xL+bw*.82,sbR=xR+bw*.18,sbT=yB-14;c.strokeStyle='#4a5d63';c.lineWidth=12;c.lineJoin='round';c.beginPath();c.moveTo(sbL,yB+hB*.45);c.lineTo(sbL,sbT);c.lineTo(sbR,sbT);c.lineTo(sbR,yB+hB*.45);c.stroke();c.lineWidth=1;
+   ctext(c,'salt bridge',(sbL+sbR)/2,sbT-9,{al:'center',sz:9,col:CH2});
+   // electrodes
+   const eL=xL+bw*.38,eR=xR+bw*.62,ew=12,eT=yB-22,eH=hB*.78+22;
+   c.fillStyle=A[2];c.fillRect(eL-ew/2,eT,ew,eH);c.fillStyle=C[2];c.fillRect(eR-ew/2,eT,ew,eH);
+   // wire and voltmeter
+   c.strokeStyle='#bbb';c.lineWidth=2.5;c.beginPath();c.moveTo(eL,eT);c.lineTo(eL,yW);c.lineTo(eR,yW);c.lineTo(eR,eT);c.stroke();
+   const mx=W/2,mr=33;c.fillStyle='#20303a';c.fillRect(mx-mr,yW-13,2*mr,26);c.strokeStyle=CH;c.lineWidth=1.5;c.strokeRect(mx-mr,yW-13,2*mr,26);ctext(c,(k.E>=0?'+':'−')+s_fx(Math.abs(k.E),2)+' V',mx,yW+5,{al:'center',sz:13,col:k.E>0.005?GRN:k.E<-0.005?RED:CH});
+   // moving electrons and ions: speed follows the voltage, and direction its sign
+   const sp=clamp(Math.abs(k.E),0,3)/3,dir=k.E>0.005?1:k.E<-0.005?-1:0,L1=eT-yW,L2=eR-eL,LT=2*L1+L2;
+   if(!st.e)st.e=[...Array(9)].map((_,i)=>i/9);
+   st.e=st.e.map(s=>((s+dir*dt*(.05+.25*sp))%1+1)%1);
+   for(const s of st.e){const d=s*LT;let x,y;if(d<L1){x=eL;y=eT-d}else if(d<L1+L2){x=eL+(d-L1);y=yW}else{x=eR;y=yW+(d-L1-L2)}if(Math.abs(x-mx)<mr+2&&y===yW)continue;dot(c,x,y,4,YEL);ctext(c,'−',x,y+3,{al:'center',sz:8,col:'#222'})}
+   const ionsIn=(key,x0,xe,q,col,out)=>{if(!st[key])st[key]=[...Array(14)].map((_,i)=>({u:Math.random(),v:Math.random(),sd:i%2?1:-1}));const N=Math.round(clamp(3+q*5,3,13));
+    st[key].forEach((p,i)=>{if(i>=N)return;p.u+=dir*out*dt*(.04+.18*sp);if(p.u>1)p.u-=1;if(p.u<0)p.u+=1;   // anode ions leave the metal; cathode ions come to it
+     const room=p.sd>0?x0+bw-6-(xe+9):(xe-9)-(x0+6),x=xe+p.sd*(9+p.u*room),y=yB+hB*.25+p.v*hB*.68;dot(c,x,y,3.5,col,'rgba(0,0,0,.4)')})};
+   ionsIn('ia',xL,eL,V.qa,A[4],1);ionsIn('ic',xR,eR,V.qc,C[4],-1);
+   const yl=Math.min(H-3,yB+hB+14);
+   ctext(c,`${V.an}: ${dir>=0?'anode (−)':'cathode (+)'}`,xL+bw/2,yl,{al:'center',sz:11,col:CH});
+   ctext(c,`${V.ca}: ${dir>=0?'cathode (+)':'anode (−)'}`,xR+bw/2,yl,{al:'center',sz:11,col:CH});
+   ctext(c,`${A[5]} ${s_fx(V.qa,2)} M`,xL+bw-5,yB+hB-5,{al:'right',sz:10,col:CH2});ctext(c,`${C[5]} ${s_fx(V.qc,2)} M`,xR+5,yB+hB-5,{sz:10,col:CH2});
+   ctext(c,dir>0?'e⁻ →':dir<0?'← e⁻':'no current',mx,yW+28,{al:'center',sz:10,col:YEL})},
+  out(V){const k=SIMS.galv.calc(V),A=k.A,C=k.C,cf=x=>x===1?'':x,sg=x=>(x>=0?'+':'−')+s_fx(Math.abs(x),2);
+   const sm=V.an===V.ca,iL=A[5]+(sm?'(left)':''),iR=C[5]+(sm?'(right)':'');
+   const ox=`${V.an} → ${iL} + ${cf(k.za)}e⁻`,red=`${iR} + ${cf(k.zc)}e⁻ → ${V.ca}`,all=`${cf(k.ka)}${V.an} + ${cf(k.kc)}${iR} → ${cf(k.ka)}${iL} + ${cf(k.kc)}${V.ca}`;
+   const Qs=`${k.ka>1?`[${iL}]<sup>${k.ka}</sup>`:`[${iL}]`} ÷ ${k.kc>1?`[${iR}]<sup>${k.kc}</sup>`:`[${iR}]`}`;
+   const same=V.an===V.ca?'<br><span class="nb">Same metal on both sides: this is a concentration cell. Only the difference in concentration makes a voltage.</span>':'';
+   const verdict=k.E>0.005?`ΔG = −nFE = <b>${s_fx(k.dG,0).replace('-','−')} kJ</b>: spontaneous. Electrons flow through the wire from ${sm?'the left electrode':V.an} to ${sm?'the right one':V.ca}.`:k.E<-0.005?`ΔG = −nFE = <b>+${s_fx(k.dG,0)} kJ</b>: not spontaneous this way. The cell would run backward, so swap the two metals.`:'E = 0: the cell is at equilibrium, a dead battery. No current flows.';
+   return `Anode (oxidation): ${ox} &nbsp; Cathode (reduction): ${red}<br>Overall: ${all} &nbsp; (n = ${k.n})<br>E°cell = E°cathode − E°anode = ${sg(C[0])} − (${sg(A[0])}) = <b>${sg(k.E0)} V</b><br>Nernst: E = E° − (0.0592/n) log Q, with Q = ${Qs} = ${sci(Math.pow(10,k.lq),3)} → E = <b>${sg(k.E)} V</b><br>${verdict}${same}`}},
  phlog:{title:'pH, [H⁺] and indicators',ctl:[{k:'p',l:'pH',min:0,max:14,st:.1,v:3,f:v=>s_fx(v,1)}],
   draw(c,W,H,V){const tube=(x,col,lab)=>{c.fillStyle=col;c.fillRect(x,H*.35,26,H*.5);c.strokeStyle=CH;c.lineWidth=2;c.strokeRect(x,H*.12,26,H*.73);ctext(c,lab,x+13,H-4,{al:'center',sz:9,col:CH2})};
    tube(W*.06,s_ramp(UNIV,V.p),'universal');const pp=V.p<8.2?'rgba(255,255,255,.18)':V.p<10?'#f7a1d0':'#e0399a';tube(W*.22,pp,'phenol.');
@@ -324,14 +364,19 @@ function openSim(id,back){const sp=SIMS[id];if(!sp)return;closeSim(true);const V
  const cc=$('#simctl');sp.ctl.forEach(o=>{const row=document.createElement('div');row.className='sr';row.dataset.k=o.k;
   if(o.opts){row.innerHTML=`${o.l?`<label>${o.l}</label>`:''}<div class="chips">${o.opts.map(([v,l])=>`<button class="chip${String(v)===String(V[o.k])?' on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
    row.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const v=typeof o.v==='number'?+b.dataset.v:b.dataset.v;setSim(o.k,v);snd('pick')})}
-  else{row.innerHTML=`<label for="sl_${o.k}">${o.l} <output id="so_${o.k}"></output></label><input type="range" id="sl_${o.k}" min="${o.min}" max="${o.max}" step="${o.st}" value="${V[o.k]}">`;
-   row.querySelector('input').oninput=e=>setSim(o.k,+e.target.value)}
+  else{const nm=o.l.replace(/<[^>]*>/g,'');
+   row.innerHTML=`<label for="sl_${o.k}">${o.l} <output id="so_${o.k}"></output></label><div class="srw"><button class="sb" data-d="-1" aria-label="Lower ${nm}">−</button><input type="range" id="sl_${o.k}" min="${o.min}" max="${o.max}" step="${o.st}" value="${V[o.k]}"><button class="sb" data-d="1" aria-label="Raise ${nm}">+</button></div>`;
+   row.querySelector('input').oninput=e=>setSim(o.k,+e.target.value);
+   // up and down buttons step the value one notch; holding one down keeps stepping
+   row.querySelectorAll('.sb').forEach(b=>{const d=+b.dataset.d;let hold=0;const step=()=>{if(!SM)return stop();const v=SM.V[o.k];setSim(o.k,v+d*o.st);if(SM.V[o.k]===v)stop()};const stop=()=>{clearTimeout(hold);clearInterval(hold);hold=0};
+    b.onclick=e=>{if(b._held){b._held=0;return}step();snd('pick')};
+    b.onpointerdown=()=>{stop();hold=setTimeout(()=>{b._held=1;hold=setInterval(step,90)},450)};b.onpointerup=b.onpointerleave=b.onpointercancel=stop})}
   cc.appendChild(row)});
  simSync(true);SM.raf=RAF(simLoop);return true}
 function setSim(k,v){if(!SM)return;const o=SM.sp.ctl.find(q=>q.k===k);if(o&&o.st&&typeof v==='number'){v=Math.min(o.max,Math.max(o.min,o.min+Math.round((v-o.min)/o.st)*o.st));v=+v.toFixed(6)}const old={...SM.V};SM.V[k]=v;if(SM.sp.set)SM.sp.set(SM.V,k);if(SM.sp.fix)SM.sp.fix(SM.V,SM.sp);simSync(false,old)}
 function simSync(first,old){const {sp,V}=SM;sp.ctl.forEach(o=>{const row=$('#simctl').querySelector(`[data-k="${o.k}"]`);if(!row)return;row.hidden=!!(sp.hide&&sp.hide(V).includes(o.k));
   if(o.opts)row.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v===String(V[o.k])));
-  else{const i=row.querySelector('input');if(+i.value!==V[o.k])i.value=V[o.k];const out=row.querySelector('output');if(out)out.textContent=o.f?o.f(V[o.k]):V[o.k]}});
+  else{const i=row.querySelector('input');if(+i.value!==V[o.k])i.value=V[o.k];row.querySelectorAll('.sb').forEach(b=>b.disabled=+b.dataset.d<0?V[o.k]<=o.min:V[o.k]>=o.max);const out=row.querySelector('output');if(out)out.textContent=o.f?o.f(V[o.k]):V[o.k]}});
  $('#simout').innerHTML=sp.out(V);
  if(sp.say){const line=sp.say(V,first?null:old);if(line)AU.speak(sp.who||'quiz',line,'replace')}
  if(!SM.raf)simFrame(0)}

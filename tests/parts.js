@@ -45,11 +45,18 @@ lok.click();dlg();ok(R('S.done.ember')===true,'keystone earned after both labs')
 R("teacherTalk('ember')");const ch2=$$('#dch button').map(b=>b.textContent);ok(ch2.includes('Thermochemistry')&&ch2.includes('Reaction Kinetics'),'done: choose a lesson to practice: '+ch2.join(' | '));
 $$('#dch button').find(b=>b.textContent==='Reaction Kinetics').click();const ch3=$$('#dch button').map(b=>b.textContent);
 ok(ch3.some(t=>/Reaction Rates Lab again/.test(t))&&ch3.some(t=>/Collisions/.test(t)),'kinetics practice menu: '+ch3.join(' | '));dlg();
-// library: 8 cards, thermo and kinetics separate
-R('openLib(false)');const cards=$$('#libb .lt b').map(b=>b.textContent);ok(cards.length===8&&cards.includes('5. Thermochemistry')&&cards.includes('6. Reaction Kinetics'),'library: '+cards.join(', '));
+// library: 9 cards, thermo and kinetics separate, electrochemistry and nuclear separate
+R('openLib(false)');const cards=$$('#libb .lt b').map(b=>b.textContent);ok(cards.length===9&&cards.includes('5. Thermochemistry')&&cards.includes('6. Reaction Kinetics')&&cards.includes('8. Electrochemistry')&&cards.includes('9. Nuclear Chemistry'),'library: '+cards.join(', '));
 const kc=$$('#libb .lt').find(c=>/Reaction Kinetics/.test(c.textContent));kc.querySelector('[data-a=read]').click();ok(/activation energy/.test(kc.textContent)&&!/calorimeter/i.test(kc.querySelector('.ltr').textContent),'kinetics full lesson is kinetics only');
 kc.querySelector('[data-a=sim]').click();ok(/Collisions/.test($('.simh').textContent),'library opens the collision simulator');R('closeSim(true)');
 kc.querySelector('[data-a=scroll]').click();ok(vis('#board')&&/Reaction Kinetics/.test($('.bt small').textContent),'library opens the kinetics scroll');R('closeBoard()');R('closeLib()');
+R('openLib(false)');{const cs=$$('#libb .lt');const ec=cs.find(x=>/Electrochemistry/.test(x.textContent)),nc=cs.find(x=>/Nuclear/.test(x.textContent));
+ ec.querySelector('[data-a=sim]').click();ok(/Galvanic/.test($('.simh').textContent),'library opens the galvanic cell simulator');
+ const up=$$('#simctl .sb[data-d="1"]')[0],before=R('SM.V.qa');up.click();ok(Math.abs(R('SM.V.qa')-before-0.01)<1e-9,'the up button steps the concentration by 0.01');
+ const dn=$$('#simctl .sb[data-d="-1"]')[0];dn.click();dn.click();ok(Math.abs(R('SM.V.qa')-before+0.01)<1e-9,'the down button steps it back down');
+ ok($$('#simctl .srw').every(r=>r.querySelectorAll('.sb').length===2&&r.querySelector('input[type=range]')),'every slider keeps its bar and has two buttons');R('closeSim(true)');
+ nc.querySelector('[data-a=sim]').click();ok(/Half-life/.test($('.simh').textContent),'library opens the half-life simulator for nuclear');R('closeSim(true)');
+ nc.querySelector('[data-a=scroll]').click();ok(vis('#board')&&/Nuclear Chemistry/.test($('.bt small').textContent),'library opens the nuclear scroll');R('closeBoard()');R('closeLib()')}
 // toolkit lists both
 const box=win.document.createElement('div');R('window.__b=null');win.__b=box;R('simTool(window.__b)');const tl=[...box.querySelectorAll('b')].map(b=>b.textContent);
 ok(tl.includes('Coffee-cup calorimeter')&&tl.includes('Collisions and reaction rate')&&!tl.includes('Heating curve of water'),'toolkit: '+tl.join(', '));

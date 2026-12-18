@@ -229,7 +229,7 @@ WG.decay=(o)=>next=>{let n=o.n0,t=0,hist=[[0,o.n0]];const alive=Array(o.n0).fill
   <button class="btn wide" id="dw" ${hist.length>o.steps?'disabled':''}>Wait ${o.half} ${o.unit}</button>`;
   $('#dw').onclick=step};
  const step=()=>{for(let i=0;i<alive.length;i++)if(alive[i]&&Math.random()<.5)alive[i]=0;n=alive.reduce((a,b)=>a+b,0);t+=o.half;hist.push([t,n]);draw();snd('pick');
-  fb(`About half decayed: ${n} left. Expected: ${Math.round(o.n0/2**(hist.length-1))}.`);
+  fb(`About half decayed: ${n} left. Expected: ${Math.round(o.n0/2**(hist.length-1))}.`,'',1);
   if(hist.length>o.steps){snd('good');fb(`After ${o.steps} half-lives, about 1/${2**o.steps} of the sample remains: ${n} of ${o.n0} atoms. Each decay is random, but the half-life is not.`,'good');
    $('#dw').outerHTML='<button class="btn wide" id="dn">Next</button>';$('#dn').onclick=next}};
  LABAUTO=()=>{while($('#dw'))$('#dw').click();$('#dn').click()};
