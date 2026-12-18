@@ -7,7 +7,7 @@ const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
  hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'galv','sky#1':'decay'},
- col:{village:'massspec','village#1':'pes','village#2':'zeff',woods:'fcharge','woods#1':'vsepr6','woods#2':'lattice',lake:'imf','lake#1':'realgas','lake#2':'beer','lake#3':'netionic','lake#4':'limit','lake#5':'redox',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
+ col:{village:'massspec','village#1':'pes','village#2':'zeff',woods:'fcharge','woods#1':'vsepr6','woods#2':'lattice',lake:'imf','lake#1':'realgas','lake#2':'beer','lake#3':'netionic','lake#4':'limit','lake#5':'redox',caves:'kinetics','caves#1':'mech','caves#2':'arrh',ember:'calor','ember#1':'bonden','ember#2':'heatcurve','ember#3':'gibbs','ember#4':'gk','ember#5':'galv',marsh:'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
 // A land with two lessons keeps the second lesson's simulator under 'land#1'.
 function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
 
@@ -181,6 +181,28 @@ function rdxCalc(V){const m=V.m,i=V.i,zm=GALV[m][1],zi=i==='H'?1:GALV[i][1],ion=
  if(rdxE(i)<=rdxE(m))return {go:false,why:`${m} is less active than ${i==='H'?'hydrogen':i}, so it cannot give its electrons to ${ion}.`};
  const ze=i==='H'?2:zi,g=(a,b)=>b?g(b,a%b):a,n=zm*ze/g(zm,ze),km=n/zm,ki=i==='H'?n:n/zi,kp=i==='H'?n/2:n/zi,c=k=>k>1?k:'';
  return {go:true,n,eq:`${c(km)}${m}(s) + ${c(ki)}${ion}(aq) → ${c(km)}${GALV[m][5]}(aq) + ${c(kp)}${i==='H'?'H₂(g)':i+'(s)'}`}}
+// ---- Deep Vale units 5, 6 and 9 helpers ----
+// Average bond energies (kJ/mol) and standard enthalpies of formation (kJ/mol, gases unless marked).
+const BE={'C–H':413,'O=O':495,'C=O':799,'O–H':463,'H–H':436,'Cl–Cl':242,'H–Cl':431,'N≡N':945,'N–H':391,'C=C':614,'C–C':348};
+const BEN_R={
+ ch4:{n:'CH₄ + 2O₂ → CO₂ + 2H₂O(g)',br:[['C–H',4],['O=O',2]],mk:[['C=O',2],['O–H',4]],re:[['CH₄',1,-74.8],['O₂',2,0]],pr:[['CO₂',1,-393.5],['H₂O(g)',2,-241.8]]},
+ hcl:{n:'H₂ + Cl₂ → 2HCl',br:[['H–H',1],['Cl–Cl',1]],mk:[['H–Cl',2]],re:[['H₂',1,0],['Cl₂',1,0]],pr:[['HCl',2,-92.3]]},
+ nh3:{n:'N₂ + 3H₂ → 2NH₃',br:[['N≡N',1],['H–H',3]],mk:[['N–H',6]],re:[['N₂',1,0],['H₂',3,0]],pr:[['NH₃',2,-45.9]]},
+ eth:{n:'C₂H₄ + H₂ → C₂H₆',br:[['C=C',1],['H–H',1]],mk:[['C–C',1],['C–H',2]],re:[['C₂H₄',1,52.4],['H₂',1,0]],pr:[['C₂H₆',1,-84.0]]}};
+// Returns the energy of the bonds broken and made, both estimates of ΔH, and the sums of the formation enthalpies.
+function benCalc(r){const R=BEN_R[r],sum=l=>l.reduce((s,[b,n])=>s+BE[b]*n,0),hf=l=>l.reduce((s,[,n,h])=>s+n*h,0);
+ const br=sum(R.br),mk=sum(R.mk),hr=hf(R.re),hp=hf(R.pr);return {br,mk,bond:br-mk,hr,hp,form:hp-hr}}
+// Energy profile through a list of [x, energy] points, eased between each pair so peaks and valleys are smooth.
+function profY(pts,x){for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1];if(x<=x1||i===pts.length-2){const t=clamp((x-x0)/(x1-x0),0,1),s=(1-Math.cos(Math.PI*t))/2;return y0+(y1-y0)*s}}return pts[pts.length-1][1]}
+// Two-step mechanism for NO₂ + CO: the step whose transition state sits highest is the slow one.
+function mechCalc(V){const ts1=V.e1,int=V.i,ts2=Math.max(int+V.e2,V.h+5,int+5);return {ts1,int,ts2,slow:ts1>=ts2?1:2}}
+// Arrhenius: A = 1e10 per second for every setting, so only Ea and T change k.
+const ARR_A=1e10,RGAS=8.314;
+function arrEa(V){return V.cat?Math.max(5,V.E-30):V.E}
+function arrK(Ea,T){return ARR_A*Math.exp(-Ea*1000/(RGAS*T))}
+// Free energy of a mixture A ⇌ B as it reacts (per mole), and where it bottoms out.
+function gkK(V){return Math.exp(-V.g*1000/(RGAS*V.T))}
+function gkG(V,x){x=clamp(x,1e-6,1-1e-6);return x*V.g+RGAS*V.T/1000*(x*Math.log(x)+(1-x)*Math.log(1-x))}
 const SIMS={
  // ===== Little Keeper =====
  pstate:{title:'Ice, water, steam',who:'tull',pre:true,
@@ -566,6 +588,83 @@ const SIMS={
    L.forEach((e,j)=>{const y=ly+j*lh,on=e===V.m||e===V.i;dot(c,lx+8,y,4,on?YEL:CH2);ctext(c,(e==='H'?'H₂ / H⁺':e)+'  '+(rdxE(e)>=0?'+':'')+s_fx(rdxE(e),2)+' V',lx+18,y+4,{sz:10,col:on?YEL:CH2})})},
   out(V){const k=rdxCalc(V);if(!k.go)return `<b>No reaction.</b> ${k.why}`;
    return `<b>${k.eq}</b><br>${V.m} is oxidized (0 → +${GALV[V.m][1]}), losing electrons. ${V.i==='H'?'H⁺ is reduced to hydrogen gas.':GALV[V.i][5]+' is reduced to '+V.i+' metal, which coats the strip.'}<br>${k.n} electrons move for each pass of the equation. The more active metal always gives up its electrons.`}},
+ mech:{title:'Two-step mechanism',ctl:[{k:'e1',l:'Step 1 hill, Ea₁ (kJ/mol)',min:20,max:200,st:1,v:120,f:v=>v+' kJ/mol'},{k:'i',l:'Intermediate energy (kJ/mol)',min:-60,max:80,st:1,v:40,f:v=>(v>0?'+':'')+v+' kJ/mol'},
+   {k:'e2',l:'Step 2 hill, Ea₂ from the intermediate (kJ/mol)',min:10,max:200,st:1,v:40,f:v=>v+' kJ/mol'},{k:'h',l:'Overall ΔH (kJ/mol)',min:-260,max:-20,st:1,v:-226,f:v=>v+' kJ/mol'}],
+  draw(c,W,H,V){const m=mechCalc(V),pts=[[.04,0],[.28,m.ts1],[.5,m.int],[.72,m.ts2],[.96,V.h]];
+   const lo=Math.min(0,m.int,V.h)-25,hi=Math.max(m.ts1,m.ts2)+30,X=30,Y=12,w=W-38,h=H-40,sx=x=>X+x*w,sy=e=>Y+h-(e-lo)/(hi-lo)*h;
+   c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+h);c.lineTo(X+w,Y+h);c.stroke();
+   ctext(c,'energy',X+4,Y+10,{sz:10,col:CH2});
+   const seg=(a,b,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(let i=0;i<=60;i++){const x=a+(b-a)*i/60,px=sx(x),py=sy(profY(pts,x));i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()};
+   seg(.04,.96,CH,2);if(m.slow===1)seg(.04,.5,RED,3);else seg(.5,.96,RED,3);
+   const pk=m.slow===1?[.28,m.ts1]:[.72,m.ts2];ctext(c,'slow step',sx(pk[0]),sy(pk[1])-8,{al:'center',sz:11,col:RED});
+   const arr=(x,e0,e1,lab,al)=>{c.strokeStyle=YEL;c.lineWidth=1.5;c.beginPath();c.moveTo(sx(x),sy(e0));c.lineTo(sx(x),sy(e1)+2);c.stroke();
+    c.setLineDash([2,3]);c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(sx(x-.03),sy(e0));c.lineTo(sx(x+.03),sy(e0));c.stroke();c.setLineDash([]);
+    ctext(c,lab,sx(x)+(al==='right'?-4:4),(sy(e0)+sy(e1))/2+4,{al,sz:11,col:YEL})};
+   arr(.16,0,m.ts1,'Ea₁','right');arr(.6,m.int,m.ts2,'Ea₂','right');
+   ctext(c,'ΔH = '+(V.h<0?'−'+(-V.h):V.h),sx(.96),sy(V.h)-6,{al:'right',sz:10,col:CH2});
+   ctext(c,'reactants',sx(.02),Y+h+13,{sz:10,col:CH2});ctext(c,'intermediate',sx(.5),Y+h+13,{al:'center',sz:10,col:CH2});ctext(c,'products',sx(.98),Y+h+13,{al:'right',sz:10,col:CH2})},
+  out(V){const m=mechCalc(V),gap=Math.abs(m.ts1-m.ts2);
+   return `Step 1: NO₂ + NO₂ → NO₃ + NO &nbsp; Step 2: NO₃ + CO → NO₂ + CO₂<br>The highest hill is step ${m.slow} (${Math.round(Math.max(m.ts1,m.ts2))} kJ/mol above the start), so <b>step ${m.slow} is slow</b>.<br>`+
+    (m.slow===1?'Rate law: <b>rate = k[NO₂]²</b>. CO only reacts after the slow step, so it is not in the rate law.':'Rate law: <b>rate = k[NO₂]²[CO] ÷ [NO]</b>. Step 1 goes back and forth fast, and the slow step needs its NO₃.')+
+    `<br>NO₃ is the intermediate: it sits in the valley between the hills.${gap<8?' The two hills are almost the same height, so both steps matter.':''}`}},
+ arrh:{title:'Arrhenius and catalysts',ctl:[{k:'T',l:'Temperature T (K)',min:250,max:600,st:5,v:300,f:v=>v+' K'},{k:'E',l:'Activation energy Ea (kJ/mol)',min:20,max:120,st:1,v:60,f:v=>v+' kJ/mol'},{k:'cat',l:'Catalyst',opts:[[0,'None'],[1,'Added']],v:0}],
+  draw(c,W,H,V){const Ea=arrEa(V),pw=W*.48,X=8,Y=12,w=pw-14,h=H-38;
+   // left: how collision energies spread out, with the hill shrunk tenfold so the tail shows
+   const fd=(E,T)=>{const rt=RGAS*T/1000;return E<=0?0:2*Math.sqrt(E/Math.PI)*Math.pow(1/rt,1.5)*Math.exp(-E/rt)};
+   const ev=V.E/10,ec=Ea/10,x1=Math.max(16,ev*1.5),y1=Math.max(fd(RGAS*V.T/2000,V.T),fd(RGAS*.15,250))*1.12,o={x0:0,x1,y0:0,y1};
+   const sx=x=>X+x/x1*w,sy=y=>Y+h-y/y1*h;
+   c.fillStyle='rgba(255,210,74,.35)';c.beginPath();c.moveTo(sx(ec),sy(0));for(let i=0;i<=60;i++){const e=ec+(x1-ec)*i/60;c.lineTo(sx(e),sy(fd(e,V.T)))}c.lineTo(sx(x1),sy(0));c.closePath();c.fill();
+   if(V.T!==300)chart(c,X,Y,w,h,{...o,fn:e=>fd(e,300),col:CH2});
+   chart(c,X,Y,w,h,{...o,fn:e=>fd(e,V.T),col:'#ffb86b',xl:'collision energy',vl:V.cat?[[ev,CH2],[ec,GRN]]:[[ev,YEL]]});
+   ctext(c,V.cat?'Ea with catalyst':'Ea',sx(ec)+4,Y+12,{sz:10,col:V.cat?GRN:YEL});if(V.T!==300)ctext(c,'grey: 300 K',X+w-3,Y+24,{al:'right',sz:10,col:CH2});
+   // right: ln k against 1000/T, a straight line with slope −Ea/R
+   const X2=pw+14,w2=W-X2-8,la=Math.log(ARR_A),lk=(E,x)=>la-E*x/RGAS,yl=lk(V.E,4),yh=lk(Ea,1.667),p=(yh-yl)*.08;const o2={x0:1.667,x1:4,y0:yl-p,y1:yh+p};
+   if(V.cat)chart(c,X2,Y,w2,h,{...o2,fn:x=>lk(V.E,x),col:CH2});
+   chart(c,X2,Y,w2,h,{...o2,fn:x=>lk(Ea,x),mx:1000/V.T,col:V.cat?GRN:'#c6a0ff',xl:'1000 ÷ T',yl:'ln k'});
+   ctext(c,'slope −Ea/R',X2+w2-3,Y+h-6,{al:'right',sz:10,col:CH2})},
+  out(V){const Ea=arrEa(V),k=arrK(Ea,V.T),f=Math.exp(-Ea*1000/(RGAS*V.T)),up=arrK(Ea,V.T+10)/k,cr=arrK(Ea,V.T)/arrK(V.E,V.T);
+   return `k = A·e<sup>−Ea/RT</sup> = <b>${sci(k,3)} s⁻¹</b> &nbsp; (A = 10¹⁰ s⁻¹)<br>Share of collisions with at least Ea: e<sup>−Ea/RT</sup> = ${sci(f,2)}<br>Warming by 10 K makes k ×${s_fx(up,2)} bigger.${V.cat?`<br>The catalyst lowers Ea from ${V.E} to ${Ea} kJ/mol: <b>×${sci(cr,2)}</b> faster. ΔH and K stay the same.`:''}<br>Arrhenius plot slope = −Ea ÷ R = <b>${Math.round(-Ea*1000/RGAS)} K</b><br><span class="nb">The left picture shrinks the hill tenfold so you can see the tail. The numbers are the real ones.</span>`}},
+ bonden:{title:'Bond energies and Hess’s law',ctl:[{k:'r',l:'Reaction',opts:Object.keys(BEN_R).map(k=>[k,BEN_R[k].n]),v:'hcl'},{k:'m',l:'Method',opts:[['b','Bond energies'],['f','Formation enthalpies']],v:'b'},
+   {k:'d',l:'Direction',opts:[[1,'Forward'],[-1,'Flipped']],v:1},{k:'n',l:'Multiply the reaction by',min:.5,max:4,st:.5,v:1,f:v=>'× '+s_fx(v,1)}],
+  draw(c,W,H,V){const R=benCalc(V.r),d=+V.d,n=V.n,X=34,Y=14,w=W-44,h=H-42;
+   if(V.m==='b'){const br=(d>0?R.br:R.mk)*n,mk=(d>0?R.mk:R.br)*n,top=br,lo=Math.min(0,br-mk),hi=top,sy=e=>Y+h-(e-lo)/(hi-lo||1)*h,x0=X,x1=X+w*.33,x2=X+w*.66,x3=X+w;
+    c.lineWidth=3;c.strokeStyle=CH;[[x0,0],[x1,br],[x2,br-mk]].forEach(([x,e],i)=>{c.beginPath();c.moveTo(x+6,sy(e));c.lineTo(x+(i===1?x2-x1:x1-x0)-6,sy(e));c.stroke()});
+    const ar=(x,e0,e1,col,lab)=>{c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x,sy(e0));c.lineTo(x,sy(e1));c.stroke();const up=e1>e0;c.beginPath();c.moveTo(x-5,sy(e1)+(up?7:-7));c.lineTo(x,sy(e1));c.lineTo(x+5,sy(e1)+(up?7:-7));c.stroke();ctext(c,lab,x+6,(sy(e0)+sy(e1))/2+4,{sz:11,col})};
+    ar(x1-2,0,br,RED,'broken +'+Math.round(br));ar(x2-2,br,br-mk,GRN,'made −'+Math.round(mk));
+    c.setLineDash([3,3]);c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(X,sy(0));c.lineTo(x3,sy(0));c.stroke();c.setLineDash([]);
+    ctext(c,'ΔH = '+Math.round(br-mk)+' kJ',x3-2,sy(br-mk)-8,{al:'right',sz:12,col:YEL});
+    ctext(c,'reactants',x0+4,Y+h+14,{sz:10,col:CH2});ctext(c,'loose atoms',(x1+x2)/2,Y+h+14,{al:'center',sz:10,col:CH2});ctext(c,'products',x3-2,Y+h+14,{al:'right',sz:10,col:CH2})}
+   else{const hr=(d>0?R.hr:R.hp)*n,hp=(d>0?R.hp:R.hr)*n,sp0=Math.max(0,hr,hp)-Math.min(0,hr,hp)||1,lo=Math.min(0,hr,hp)-sp0*.16,hi=Math.max(0,hr,hp)+sp0*.12,sy=e=>Y+h-(e-lo)/(hi-lo)*h,xa=X+w*.1,xb=X+w*.6;
+    c.setLineDash([3,3]);c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(X,sy(0));c.lineTo(X+w,sy(0));c.stroke();c.setLineDash([]);ctext(c,'elements: 0',X+2,sy(0)-4,{sz:10,col:CH2});
+    c.lineWidth=3;c.strokeStyle=BLU;c.beginPath();c.moveTo(xa,sy(hr));c.lineTo(xa+w*.28,sy(hr));c.stroke();c.strokeStyle='#ffb86b';c.beginPath();c.moveTo(xb,sy(hp));c.lineTo(xb+w*.28,sy(hp));c.stroke();
+    ctext(c,'reactants '+s_fx(hr,1),xa,sy(hr)+15,{sz:11,col:BLU});ctext(c,'products '+s_fx(hp,1),xb,sy(hp)+15,{sz:11,col:'#ffb86b'});
+    c.strokeStyle=YEL;c.lineWidth=2;const xm=xa+w*.38;c.beginPath();c.moveTo(xm,sy(hr));c.lineTo(xm,sy(hp));c.stroke();ctext(c,'ΔH = '+s_fx(hp-hr,1),xm+6,(sy(hr)+sy(hp))/2+4,{sz:12,col:YEL})}},
+  out(V){const R=benCalc(V.r),d=+V.d,n=V.n,B=BEN_R[V.r],sh=l=>l.map(([b,k])=>(k*n===1?'':s_fx(k*n,1)+' ')+b).join(' + '),sp=l=>l.map(([s,k,h])=>(k*n===1?'':s_fx(k*n,1))+s+' ('+h+')').join(' + ');
+   const eq=d>0?B.n:B.n.split(' → ').reverse().join(' → '),pre=n===1?'':'× '+s_fx(n,1)+': ';
+   if(V.m==='b'){const br=d>0?B.br:B.mk,mk=d>0?B.mk:B.br,H=(d>0?R.bond:-R.bond)*n;
+    return `${pre}${eq}<br>Broken: ${sh(br)} = +${Math.round((d>0?R.br:R.mk)*n)} kJ &nbsp; Made: ${sh(mk)} = −${Math.round((d>0?R.mk:R.br)*n)} kJ<br>ΔH ≈ broken − made = <b>${Math.round(H)} kJ</b> &nbsp; (formation enthalpies give ${s_fx(d*R.form*n,1)} kJ; bond energies are averages)`}
+   const re=d>0?B.re:B.pr,pr=d>0?B.pr:B.re,H=d*R.form*n;
+   return `${pre}${eq}<br>ΣΔHf° products: ${sp(pr)} &nbsp; ΣΔHf° reactants: ${sp(re)}<br>ΔH° = products − reactants = <b>${s_fx(H,1)} kJ</b>${d<0?' (flipped, so the sign flips)':''}${n!==1?' (multiplied, so ΔH is multiplied too)':''}`}},
+ heatcurve:{title:'Heating curve of water',ctl:[{k:'q',l:'Heat added to 18.0 g of ice at −20 °C (kJ)',min:0,max:60,st:.5,v:0,f:v=>s_fx(v,1)+' kJ'}],
+  K:(()=>{const m=18.02,a=m*2.09*20/1000,b=6.01,c=m*4.18*100/1000,d=40.7;return {m,a,b,c,d}})(),
+  at(q){const {m,a,b,c,d}=SIMS.heatcurve.K;if(q<a)return [ -20+q*1000/(m*2.09),0,0,'q = mcΔT (ice, c = 2.09 J/g·°C)'];if(q<a+b)return [0,0,(q-a)/b,'q = n × ΔH fus (6.01 kJ/mol)'];
+   if(q<a+b+c)return [(q-a-b)*1000/(m*4.18),1,0,'q = mcΔT (water, c = 4.18 J/g·°C)'];if(q<a+b+c+d)return [100,1,(q-a-b-c)/d,'q = n × ΔH vap (40.7 kJ/mol)'];return [100+(q-a-b-c-d)*1000/(m*2.01),2,0,'q = mcΔT (steam, c = 2.01 J/g·°C)']},
+  draw(c,W,H,V,st,dt){partsInit(st,24);const [T,p,f]=SIMS.heatcurve.at(V.q);const pw=W*.42;partsDraw(c,6,6,pw,H-12,st,dt,p,f,clamp((T+20)/260,0,1));
+   chart(c,pw+22,10,W-pw-30,H-34,{x0:0,x1:60,y0:-30,y1:250,fn:q=>SIMS.heatcurve.at(q)[0],mx:V.q,xl:'heat added (kJ)',yl:'T (°C)',col:'#ff9f6b',vl:[]})},
+  out(V){const [T,p,f,eq]=SIMS.heatcurve.at(V.q);const name=f?(p===0?`Melting: ${Math.round(f*100)}% melted`:`Boiling: ${Math.round(f*100)}% boiled`):['Solid ice','Liquid water','Steam'][p];
+   return `<b>${name}</b>, T = ${s_fx(T,1)} °C<br>Now using ${eq}<br>While it melts or boils, the heat goes into breaking particles free, so T stays flat.`}},
+ gk:{title:'Free energy and K',ctl:[{k:'g',l:'ΔG° (kJ/mol)',min:-30,max:30,st:.1,v:-5.7,f:v=>s_fx(v,1)+' kJ/mol'},{k:'T',l:'Temperature T (K)',min:250,max:600,st:5,v:300,f:v=>v+' K'},{k:'q',l:'Where the mixture starts: log Q',min:-4,max:4,st:.1,v:-2,f:v=>s_fx(v,1)}],
+  draw(c,W,H,V){const K=gkK(V),xe=K/(1+K),Q=Math.pow(10,V.q),xq=Q/(1+Q),pw=W*.5,Y=12,h=H-38;
+   // left: the free energy of the mixture as A turns into B; the bottom is equilibrium
+   let lo=Infinity,hi=-Infinity;for(let i=1;i<100;i++){const g=gkG(V,i/100);lo=Math.min(lo,g);hi=Math.max(hi,g)}hi=Math.max(hi,0,V.g);const pd=(hi-lo)*.1;
+   chart(c,8,Y,pw-16,h,{x0:0,x1:1,y0:lo-pd,y1:hi+pd,fn:x=>gkG(V,x),mx:xq,n:100,xl:'all A → all B',yl:'G',col:'#c6a0ff',vl:[[xe,GRN]]});
+   ctext(c,Math.abs(xq-xe)<.01?'at the bottom':xq<xe?'rolls right →':'← rolls left',8+xq*(pw-16),Y+h-6,{al:xq<.5?'left':'right',sz:10,col:YEL});
+   // right: ΔG against log Q, crossing zero where Q = K
+   const lK=Math.log10(K),f=x=>V.g+RGAS*V.T/1000*Math.LN10*x,ys=[f(-4),f(4)];
+   chart(c,pw+20,Y,W-pw-28,h,{x0:-4,x1:4,y0:Math.min(...ys)-2,y1:Math.max(...ys)+2,fn:f,mx:V.q,zero:true,xl:'log Q',yl:'ΔG (kJ)',col:'#7fd3ff',vl:[[lK,GRN]]});
+   ctext(c,'Q = K',pw+20+(clamp(lK,-4,4)+4)/8*(W-pw-28)+3,Y+h-6,{sz:10,col:GRN})},
+  out(V){const K=gkK(V),G=V.g+RGAS*V.T/1000*Math.LN10*V.q,Q=Math.pow(10,V.q);
+   return `K = e<sup>−ΔG°/RT</sup> = <b>${sci(K,3)}</b> ${V.g<0?'(more than 1: products favored)':V.g>0?'(less than 1: reactants favored)':'(exactly 1)'}<br>ΔG = ΔG° + RT ln Q = ${s_fx(V.g,1)} + ${s_fx(RGAS*V.T/1000*Math.LN10*V.q,1)} = <b>${s_fx(G,1)} kJ/mol</b><br>${Math.abs(G)<.3?'ΔG ≈ 0: the mixture is at equilibrium, Q = K.':G<0?'ΔG is negative, so the reaction runs forward until Q grows to K.':'ΔG is positive, so the reaction runs backward until Q shrinks to K.'}`}},
  mwd:{title:'Molar mass distribution',ctl:[{k:'mn',l:'Mₙ (kg/mol)',min:10,max:200,st:5,v:50,f:v=>v},{k:'d',l:'Dispersity Đ',min:1.05,max:3,st:.05,v:1.5,f:v=>s_fx(v,2)}],
   draw(c,W,H,V){const k=1/(V.d-1),Mn=V.mn*1000,lf=lm=>{const M=Math.pow(10,lm);return (k+1)*Math.log(M)-k*M/Mn},pk=lf(Math.log10(Mn*V.d));
    chart(c,30,12,W-44,H-46,{x0:3,x1:6.5,y0:0,y1:1.1,fn:lm=>Math.exp(lf(lm)-pk),n:200,vl:[[Math.log10(Mn),BLU],[Math.log10(Mn*V.d),RED]],xl:'log M: bigger chains to the right',yl:'amount of polymer'});

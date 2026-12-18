@@ -6,7 +6,7 @@ const vis=s=>!!$(s)&&!$(s).hidden;
 const dlg=()=>{let k=0;while(vis('#dlg')&&k++<30){const b=$$('#dch button')[0];if(b)b.click();else $('#dlg').click()}};
 R(`useLevel('${LV}')`);R('newGame()');dlg();
 const ps=R("partsOf('ember')");
-if(LV!=='hs'){ok(!ps,`${LV}: no land teaches two lessons`);ok(errs.length===0,'no console errors');console.log(`${LV}: ${fails} failures`);process.exit(fails?1:0)}
+if(LV!=='hs'){ok(LV==='col'?(ps&&ps.length===6):!ps,LV==='col'?'col: the forge teaches six lessons (checked in colunits.js)':`${LV}: no land teaches two lessons`);ok(errs.length===0,'no console errors');console.log(`${LV}: ${fails} failures`);process.exit(fails?1:0)}
 ok(ps&&ps.length===2&&ps[0].title==='Thermochemistry'&&ps[1].title==='Reaction Kinetics','fifth land has two lessons: '+(ps||[]).map(p=>p.title).join(', '));
 ok(R("ZD.ember.recap.length")>=8,'notes hold both lessons');
 // first visit: thermochemistry scroll

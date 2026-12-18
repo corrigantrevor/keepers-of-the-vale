@@ -241,11 +241,11 @@ The Deep Vale follows the College Board's AP Chemistry course framework. The tab
 | 2. Molecular and ionic compound structure and properties | Moonroot Wilds, three lessons |
 | 3. Intermolecular forces and properties | Tidewell Abyss, lessons 3a to 3c |
 | 4. Chemical reactions | Tidewell Abyss, lessons 3d to 3f |
-| 5. Kinetics | Quartz Labyrinth |
-| 6. Thermochemistry | Solar Furnace |
+| 5. Kinetics | Quartz Labyrinth, three lessons |
+| 6. Thermochemistry | Solar Furnace, lessons 5a to 5c |
 | 7. Equilibrium | Alchemist Mire |
 | 8. Acids and bases | Alchemist Mire |
-| 9. Applications of thermodynamics (entropy, free energy, electrochemistry) | Solar Furnace |
+| 9. Applications of thermodynamics (entropy, free energy, electrochemistry) | Solar Furnace, lessons 5d to 5f |
 | Beyond AP: intro organic chemistry (naming, isomers, mechanisms, key reactions) and polymer chemistry (structure, step growth, chain growth and RAFT, molar mass and properties) | Celestial Library, eight lessons |
 
 #### 1. Obsidian Keep: Atomic Structure and Periodicity (three lessons)
@@ -306,21 +306,47 @@ AP units 3 and 4, in six lessons.
 - Assign oxidation numbers and identify what is oxidized and reduced.
 - Predict single-replacement reactions from metal activity and balance electrons between half-reactions.
 
-#### 4. Quartz Labyrinth: Kinetics (Kinetics Lab)
+#### 4. Quartz Labyrinth: Kinetics (three lessons)
 
-The player plots concentration data three ways to find the order.
+Three lessons here, each with its own scroll, simulator, lab and library entry.
+
+**4a. Rate Laws (Rate Law Lab)**
 - Use integrated rate laws and straight-line plots ([A], ln[A] and 1/[A] against time) to find the order.
-- Calculate k and the half-life of a first-order reaction and predict concentrations.
-- Derive a rate law from a mechanism with a slow step, and identify intermediates and catalysts.
-- Use the Arrhenius equation and reaction energy diagrams.
+- Find orders from initial-rate data, and calculate k and a first-order half-life.
 
-#### 5. Solar Furnace: Thermodynamics and Electrochemistry (Thermo and Electrolysis Lab)
+**4b. Reaction Mechanisms (Mechanism Lab)**
+- Derive a rate law from a mechanism with a slow step, and identify intermediates.
+- Read a two-step energy diagram: each hill is a transition state, the valley is the intermediate, and the highest hill is the slow step.
 
-The player drops a hot metal block into a calorimeter and identifies the metal.
-- Find a specific heat from calorimetry data.
-- Calculate ΔH° from enthalpies of formation and bond energies, and predict the sign of ΔS.
-- Use ΔG = ΔH − TΔS to decide when a reaction is favorable and find the crossover temperature.
-- Connect ΔG°, K and E° (ΔG° = −RT ln K = −nFE°).
+**4c. Catalysts and Arrhenius (Catalyst Lab)**
+- Explain with collision theory and the energy distribution why a small rise in temperature speeds a reaction so much.
+- Use k = A e^(−Ea/RT) and find Ea from the slope of ln k against 1/T.
+- Explain how a catalyst lowers Ea without changing ΔH or K.
+
+#### 5. Solar Furnace: Thermodynamics and Electrochemistry (six lessons)
+
+Three lessons on heat (AP unit 6), then three on free energy and electrochemistry (AP unit 9).
+
+**5a. Enthalpy and Calorimetry (Calorimetry Lab)**
+- Tell exothermic from endothermic by the sign of ΔH, and find a specific heat from calorimetry data (the player drops a hot metal block into water and identifies the metal).
+
+**5b. Hess's Law and Bond Energies (Bond Energy Lab)**
+- Combine reactions with Hess's law, flipping and scaling ΔH.
+- Estimate ΔH from bond energies and calculate ΔH° from enthalpies of formation, and explain why the two differ a little.
+
+**5c. Phase Changes (Heating Curve Lab)**
+- Read a heating curve, using q = mcΔT on the slopes and q = nΔH on the flat parts.
+- Explain why the temperature stays constant during melting and boiling.
+
+**5d. Entropy and Free Energy (Free Energy Lab)**
+- Predict the sign of ΔS, and use ΔG = ΔH − TΔS to decide when a reaction is favorable and find the crossover temperature.
+
+**5e. Free Energy and Equilibrium (Equilibrium Constant Lab)**
+- Use ΔG° = −RT ln K and ΔG = ΔG° + RT ln Q to predict K and which way a mixture runs.
+- Tell thermodynamic favorability from speed (kinetic control).
+
+**5f. Galvanic and Electrolytic Cells (Electrolysis Lab)**
+- Calculate E°cell and connect it to ΔG° (ΔG° = −nFE°) and K.
 - Use Faraday's constant for electrolysis and plating problems.
 
 #### 6. Alchemist Mire: Equilibrium, Acids and Bases (Weak Acid Titration Lab)
@@ -430,8 +456,8 @@ Each land has a simulator with sliders or buttons for the variables in its key e
 | 1 | | **Atom builder**: protons, neutrons, electrons → element, mass number, charge, shells, real or unstable isotope | **Light and energy**: wavelength → ν = c/λ, E = hν in J, eV and kJ/mol, color of the light | Three simulators. **Mass spectrometer** (1a): element, atoms or two-atom molecules, and the isotope mix → peaks and average atomic mass. **Photoelectron spectrum** (1b): H to Ca → PES peaks on a log energy scale and the configuration. **Effective nuclear charge** (1c): H to Ar → Zeff by Slater's rules, covalent radius and first ionization energy plotted across the rows |
 | 2 | | **Find it on the table**: atomic number → period, group, family, shells, outer electrons | **Shape builder (VSEPR)**: bonded atoms and lone pairs → shape, angle, polarity | Three simulators. **Formal charge** (2a): CO₂, SCN⁻, OCN⁻, N₂O or N₃⁻ and three structures → lone pairs, formal charges and the best structure. **Shapes and hybrids** (2b): up to 6 domains → electron and molecular geometry, angles, hybridization. **Lattice energy** (2c): cation and anion → ion sizes, distance and real lattice energies |
 | 3 | **Ice, water, steam**: cold to hot | **Heat up the particles**: temperature → particles locked in a lattice, sliding as a liquid, flying as a gas | **Gas in a piston**: V, T and n → P = nRT/V and the average speed of N₂ molecules | Six simulators. **Boiling points** (3a): two molecules → boiling points and their forces, and why one boils higher. **Real gases** (3b): gas, P and T → van der Waals PV/nRT against pressure and real against ideal volume. **Beer's law** (3c): ε, b and c → A = εbc and %T. **Precipitates** (3d): two solutions and volume → the solid, net ionic equation, spectators and limiting ion. **Limiting reactant** (3e). **Metals in solutions** (3f): metal and solution → plating or bubbles, the balanced redox equation and the activity series |
-| 4 | | **Balance the charges**: metal and nonmetal ions → the formula and name of the ionic compound | **Limiting reactant**: moles of H₂ and O₂ → which runs out, product and leftovers in mol and g | **Rate laws**: order, k and [A]₀ → half-life, and [A], ln[A] or 1/[A] against time to find the straight plot |
-| 5 | | **Balance the equation**: coefficients → atom counts on each side | Two simulators. **Coffee-cup calorimeter** (5a): reaction (neutralization, magnesium in acid, or baking soda in acid), amount that reacts and mass of water → q, ΔT, final temperature, exothermic or endothermic, with an energy diagram. **Collisions and reaction rate** (5b): temperature, concentration, activation energy and catalyst → A and B particles colliding and reacting, the energy hill with Ea, [A] falling over time, rate = k[A][B], the fraction of collisions with enough energy (e^(−Ea/RT)) and how many times faster or slower than the starting conditions | **Free energy**: a reaction (limestone breaking down by default, ammonia, or N₂O₄) or your own ΔH, ΔS and T → ΔG = ΔH − TΔS and K = e^(−ΔG/RT) |
+| 4 | | **Balance the charges**: metal and nonmetal ions → the formula and name of the ionic compound | **Limiting reactant**: moles of H₂ and O₂ → which runs out, product and leftovers in mol and g | Three simulators. **Rate laws** (4a): order, k and [A]₀ → half-life, and [A], ln[A] or 1/[A] against time to find the straight plot. **Two-step mechanism** (4b): both hills, the intermediate and ΔH → the energy diagram, the slow step and its rate law. **Arrhenius and catalysts** (4c): T, Ea and a catalyst → the share of collisions over the hill, k, and the ln k against 1/T plot |
+| 5 | | **Balance the equation**: coefficients → atom counts on each side | Two simulators. **Coffee-cup calorimeter** (5a): reaction (neutralization, magnesium in acid, or baking soda in acid), amount that reacts and mass of water → q, ΔT, final temperature, exothermic or endothermic, with an energy diagram. **Collisions and reaction rate** (5b): temperature, concentration, activation energy and catalyst → A and B particles colliding and reacting, the energy hill with Ea, [A] falling over time, rate = k[A][B], the fraction of collisions with enough energy (e^(−Ea/RT)) and how many times faster or slower than the starting conditions | Six simulators. **Coffee-cup calorimeter** (5a). **Bond energies and Hess's law** (5b): reaction, method, direction and multiplier → bonds broken and made, or formation enthalpies, and ΔH. **Heating curve of water** (5c): heat added → particles melting and boiling and the temperature. **Free energy** (5d): a reaction or your own ΔH, ΔS and T → ΔG = ΔH − TΔS and K. **Free energy and K** (5e): ΔG°, T and log Q → the free energy of the mixture rolling to equilibrium and ΔG against log Q. **Galvanic cell** (5f) |
 | 6 | **Mix the colors**: two potion colors → the new color | **pH and cabbage juice**: pH → acid, neutral or base, how many times more acidic, an everyday example and the cabbage juice color | **pH, [H⁺] and indicators**: pH → [H⁺], pOH, [OH⁻], Kw and indicator colors | **Weak acid titration**: acid, pKa and base added → pH from the full charge balance, buffer region, half-equivalence and equivalence |
 | 7 | | **Grams to moles**: substance and mass → molar mass, moles and number of particles | **Galvanic cell** (7a): anode and cathode metals and both ion concentrations → voltmeter reading, electrons moving through the wire, ions leaving the anode and reaching the cathode, the half-reactions, E°cell, the Nernst voltage and ΔG. **Half-life** (7b): isotope and time → amount left, (½)ⁿ and the nuclear equation | Eight simulators. **Name a molecule** (7a): chain length, main group and position → skeletal formula, IUPAC name and formula. **Spin a bond** (7b): rotation → Newman projection and the energy curve for butane or ethane. **Substitution or elimination** (7c): substrate, reagent, solvent and temperature → the SN1, SN2, E1 and E2 mix and rate law. **Make an ester** (7d): alcohol ratio and water removed → equilibrium yield (K ≈ 4). **Polymer shapes** (7e): shape and copolymer type. **Step-growth chains** (7f): p and balance r → Xₙ, Mₙ and Đ. **Free radical or RAFT** (7g): conversion and [M]₀/[CTA]₀ → Mₙ against conversion and Đ. **Molar mass distribution** (7h): Mₙ and Đ → the distribution, Mw and Tg by Flory–Fox |
 
@@ -443,12 +469,13 @@ Learning objectives the simulators support:
 - See why heat, concentration and a catalyst speed up a reaction, by watching collisions and the energy hill (Starforge Reaches).
 - Read a titration curve, a concentration-time curve and integrated rate-law plots, and find pKa and reaction order from them (Starforge Reaches, Deep Vale).
 - Explain periodic trends with effective nuclear charge, and predict shape and hybridization from electron domains (Deep Vale).
+- Read a two-step energy diagram, find Ea from an Arrhenius plot, estimate ΔH from bond energies, and link ΔG° to K (Deep Vale).
 - Read mass spectra and photoelectron spectra, choose Lewis structures by formal charge, and explain real-gas behavior, precipitation and metal activity (Deep Vale).
 - Predict organic reaction pathways and polymer chain lengths, and connect molar mass to properties (Deep Vale).
 
 ### Topic library (Starforge Reaches and Deep Vale)
 
-The two realms have a **topic library** that lists all its topics in order (nine in the Starforge Reaches, where thermochemistry and kinetics, and electrochemistry and nuclear chemistry, are separate lessons, and twenty-three in the Deep Vale so far, where AP units 1 to 4 have three lessons each and the Celestial Library teaches eight separate organic and polymer lessons), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
+The two realms have a **topic library** that lists all its topics in order (nine in the Starforge Reaches, where thermochemistry and kinetics, and electrochemistry and nuclear chemistry, are separate lessons, and thirty-two in the Deep Vale so far, where AP units 1 to 6 and 9 have three lessons each and the Celestial Library teaches eight separate organic and polymer lessons), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
 
 - **Lesson**: its lesson scroll.
 - **Simulator**: its simulator.

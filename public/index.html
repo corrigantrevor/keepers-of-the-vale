@@ -2059,8 +2059,8 @@ const QUICK={
  col:{village:['Three lessons here: moles and mass spectra, electron configurations, and periodic trends.','Start with my Mass Spec Lab.'],
   woods:['Three lessons here: Lewis structures, shapes, and what holds solids together.','Start with my Formal Charge Lab.'],
   lake:['Six lessons here: forces, gases and solutions, then three on reactions.','Start with my Boiling Point Lab.'],
-  caves:['Rate laws come from experiments, not from the balanced equation. The slowest step sets the rate.','Find orders and half-lives in my Kinetics Lab.'],
-  ember:['ΔG = ΔH − TΔS decides whether a reaction runs by itself, and ΔG° = −nFE° ties it to a cell’s voltage.','Work it out in my Thermo and Electrolysis Lab.'],
+  caves:['Three lessons here: rate laws, mechanisms, and catalysts.','Start with my Rate Law Lab.'],
+  ember:['Six lessons here: three on heat, then three on free energy and electricity.','Start with my Calorimetry Lab.'],
   marsh:['Weak acids only partly ionize. Halfway to the equivalence point, pH equals pKa.','Read the curve in my Weak Acid Titration Lab.'],
   sky:['Eight lessons here: four on organic chemistry, then four on polymers.','Start with my Naming Lab.']}};
 function quickFor(z){const src=SRC();return (QUICK[src]&&QUICK[src][z])||(QUICK.gs[z])}
@@ -2767,43 +2767,143 @@ lake:{title:'Forces, Gases and Reactions',topic:'col_soln',chal:'Lake Labs',
     Q('In Zn + Cu²⁺ → Zn²⁺ + Cu, what is oxidized?','Zn',['Cu²⁺','Zn²⁺','Cu'],'Zinc goes from 0 to +2: it loses two electrons.'),
     Q('A copper wire goes into silver nitrate solution. What happens?','Silver crystals grow and the solution turns blue',['Nothing happens','Copper crystals grow','Bubbles of hydrogen form'],'Copper is more active than silver: Cu + 2Ag⁺ → Cu²⁺ + 2Ag.'),
     Q('Balance: Al + Cu²⁺ → Al³⁺ + Cu. How many Cu²⁺ react with 2 Al?','3',['2','1','6'],'2 Al lose 6 electrons, and 3 Cu²⁺ gain 6 electrons.')])]}]},
-caves:{title:'Kinetics',topic:'col_kin',chal:'Kinetics Lab',
- lesson:['Down in the crystal caves we measure speed. Kinetics asks how fast a reaction goes, and through what steps.',
- 'A rate law, like rate = k[A]²[B], comes only from experiment. The order for each reactant tells you how the rate responds when you change that concentration.',
- 'Integrated rate laws show the order with a straight line: [A] against time for zero order, ln[A] against time for first order, and 1/[A] against time for second order.',
- 'First-order reactions have a constant half-life: t½ = 0.693/k. Radioactive decay is first order.',
- 'A mechanism is a series of elementary steps. The slowest step controls the overall rate, and its rate law comes straight from its own reactants. An intermediate is made in one step and used up in a later one.',
- 'Arrhenius: k = A e^(−Ea/RT). Higher temperature or a lower activation energy makes k larger. A catalyst gives a new path with a lower Ea.',
- 'Plot real data in my Kinetics Lab.'],
- recap:['Rate laws come from experiment. Orders are 0, 1 or 2 in most AP problems.','Straight line: [A] vs t zero order, ln[A] vs t first order, 1/[A] vs t second order.','First order: t½ = 0.693/k, independent of concentration.','The slow step of a mechanism sets the rate law. Intermediates are made, then used up.','Arrhenius: k = A e^(−Ea/RT). Catalysts lower Ea.'],
- lab:()=>[WG.kin({title:'Kinetics lab: you follow the decay of reactant A over time.',unit:'min',t:[0,15,30,45,60,90],c:[.8,.566,.4,.283,.2,.1],order:1,ok:'ln[A] against time is a straight line, so the reaction is first order. The slope equals −k.'}),
-  MC('Read the kinetics data.',[
-   Q('What is the half-life?','30 min',['15 min','45 min','60 min'],'[A] falls from 0.800 to 0.400 M in 30 min, and from 0.400 to 0.200 M in the next 30 min. A constant half-life means first order.'),
-   Q('What is the rate constant k?','0.0231 per min',['0.0333 per min','30.0 per min','0.693 per min'],'k = 0.693 ÷ t½ = 0.693 ÷ 30 min = 0.0231 per min.'),
-   Q('What will [A] be at 120 min?','0.0500 M',['0.0250 M','0.100 M','0 M'],'120 min is 4 half-lives: 0.800 ÷ 16 = 0.0500 M.')]),
-  MC('Mechanism: NO₂ + CO → NO + CO₂.<small>Step 1 (slow): NO₂ + NO₂ → NO₃ + NO. Step 2 (fast): NO₃ + CO → NO₂ + CO₂.</small>',[
-   Q('What rate law does this mechanism predict?','rate = k[NO₂]²',['rate = k[NO₂][CO]','rate = k[CO]','rate = k[NO₃][CO]'],'The slow first step sets the rate, and it has two NO₂ molecules colliding.'),
-   Q('In this mechanism, NO₃ is:','An intermediate',['A catalyst','A product','The activated complex'],'It is made in step 1 and used up in step 2.')])]},
-ember:{title:'Thermodynamics and Electrochemistry',topic:'col_thermo',chal:'Thermo and Electrolysis Lab',
- lesson:['Back at the great forge! Now the deep question: why do reactions happen at all?',
- 'Enthalpy, ΔH, is heat at constant pressure. Find it with calorimetry, Hess’s law, bond energies, or enthalpies of formation: products minus reactants.',
- 'Entropy, S, measures how spread out energy and matter are. Gases have more than liquids, and liquids more than solids.',
- 'Gibbs free energy decides: ΔG = ΔH − TΔS. A negative ΔG means thermodynamically favorable. ΔG° = −RT ln K links it to equilibrium.',
- 'Electrochemistry joins in: ΔG° = −nFE°. A galvanic cell has a positive E° and runs downhill. An electrolytic cell is pushed uphill by a power supply.',
- 'Faraday: one mole of electrons carries 96,485 coulombs. Current times time gives charge, charge gives moles of electrons, and the half-reaction gives moles of metal.',
- 'To the Thermo and Electrolysis Lab, Keeper!'],
- recap:['ΔH° = sum of ΔHf° of products − sum of ΔHf° of reactants.','ΔS is positive when gas moles increase or a solid melts or dissolves.','ΔG = ΔH − TΔS. ΔG° = −RT ln K = −nFE°.','Negative ΔH and positive ΔS: favorable at all temperatures. Opposite signs: the temperature decides.','Charge = current × time. One mole of electrons = 96,485 C.'],
- lab:()=>[WG.calor({t:'Calorimetry: drop a 50.0 g block of an unknown metal, heated to 100.0 °C, into 100.0 g of water at 22.00 °C.',s:'Tap the button and watch the water temperature.',T0:22,Tf:25.43,drift:.01,ylo:20,yhi:28,go:'Drop the metal'}),
-  MC('Find the specific heat of the metal.<small>Water: c = 4.18 J/(g·°C). The final temperature was 25.43 °C.</small>',[
-   Q('How much heat did the water gain?','1.43 kJ',['14.3 kJ','0.143 kJ','3.13 kJ'],'q = (100.0)(4.18)(25.43 − 22.00) = 1434 J = 1.43 kJ.'),
-   Q('What is the specific heat of the metal?','0.385 J/(g·°C)',['4.18 J/(g·°C)','0.192 J/(g·°C)','0.770 J/(g·°C)'],'The metal lost the same heat: c = 1434 ÷ (50.0 × 74.57) = 0.385 J/(g·°C).'),
-   Q('Which metal is it?','Copper, 0.385',['Aluminum, 0.897','Iron, 0.449','Lead, 0.129'],'0.385 J/(g·°C) matches copper.')]),
-  MC('Free energy: CaCO₃(s) → CaO(s) + CO₂(g).<small>ΔH° = +178 kJ and ΔS° = +161 J/K.</small>',[
-   Q('What is ΔG° at 298 K?','+130 kJ',['−130 kJ','+226 kJ','+178 kJ'],'ΔG° = 178 − (298)(0.161) = +130 kJ. Remember to turn J/K into kJ/K.'),
-   Q('Above what temperature does the reaction become favorable?','1106 K',['298 K','1.11 K','906 K'],'ΔG = 0 when T = ΔH ÷ ΔS = 178 ÷ 0.161 = 1106 K. Lime kilns run hotter than that.')]),
-  MC('Electrolysis: plating copper from Cu²⁺(aq).<small>A current of 2.00 A runs for 965 s.</small>',[
-   Q('How much copper is plated (63.55 g/mol)?','0.636 g',['1.27 g','0.318 g','63.6 g'],'Charge = 2.00 × 965 = 1930 C = 0.0200 mol of electrons. Cu²⁺ needs 2 each, so 0.0100 mol Cu = 0.636 g.'),
-   Q('A galvanic cell has E° = +0.10 V. Its equilibrium constant K is:','Greater than 1',['Less than 1','Exactly 1','Zero'],'A positive E° gives a negative ΔG°, and ΔG° = −RT ln K, so ln K is positive.')])]},
+caves:{title:'Kinetics',topic:'col_kin',chal:'Kinetics Labs',
+ // Three lessons (AP unit 5): rate laws, mechanisms, catalysts and Arrhenius.
+ lesson:['Down in the crystal caves we measure speed. Three lessons here: rate laws, mechanisms, and catalysts.'],
+ recap:[],
+ parts:[
+ {id:'rate',title:'Rate Laws',chal:'Rate Law Lab',
+  quick:['Rate laws come from experiment. The straight-line plot tells you the order.','Plot real data in my Rate Law Lab.'],
+  next:'Fast work! Next lesson: the steps inside a reaction.',
+  lesson:['Down in the crystal caves we measure speed. Three lessons here, and first: rate laws.',
+  'A rate law, like rate = k[A]²[B], comes only from experiment. The order for each reactant tells you how the rate responds when you change that concentration.',
+  'Integrated rate laws show the order with a straight line: [A] against time for zero order, ln[A] against time for first order, and 1/[A] against time for second order.',
+  'First-order reactions have a constant half-life: t½ = 0.693/k. Radioactive decay is first order.',
+  'Plot real data in my Rate Law Lab.'],
+  recap:['Rate laws come from experiment. Orders are 0, 1 or 2 in most AP problems.','Initial rates: double a concentration. Rate ×1 is zero order, ×2 is first, ×4 is second.','Straight line: [A] vs t zero order, ln[A] vs t first order, 1/[A] vs t second order.','First order: t½ = 0.693/k, the same at every concentration.','The units of k depend on the overall order.'],
+  lab:()=>[WG.kin({title:'Rate law lab: you follow the decay of reactant A over time.',unit:'min',t:[0,15,30,45,60,90],c:[.8,.566,.4,.283,.2,.1],order:1,ok:'ln[A] against time is a straight line, so the reaction is first order. The slope equals −k.'}),
+   MC('Read the kinetics data.',[
+    Q('What is the half-life?','30 min',['15 min','45 min','60 min'],'[A] falls from 0.800 to 0.400 M in 30 min, and from 0.400 to 0.200 M in the next 30 min. A constant half-life means first order.'),
+    Q('What is the rate constant k?','0.0231 per min',['0.0333 per min','30.0 per min','0.693 per min'],'k = 0.693 ÷ t½ = 0.693 ÷ 30 min = 0.0231 per min.'),
+    Q('Doubling [B] makes the initial rate four times faster. What is the order in B?','Second',['First','Zero','Fourth'],'2 raised to the order equals 4, so the order is 2.')])]},
+ {id:'mech',title:'Reaction Mechanisms',chal:'Mechanism Lab',
+  quick:['The slowest step sets the rate law. An intermediate is made in one step and used up in a later one.','Find the slow step in my Mechanism Lab.'],
+  next:'Step by step! Last lesson here: speeding reactions up.',
+  lesson:['Second lesson: the steps inside a reaction.',
+  'A mechanism is a series of elementary steps. For one step, the rate law comes straight from its own reactants.',
+  'The slowest step controls the overall rate. An intermediate is made in one step and used up in a later one. A catalyst is used first and given back at the end.',
+  'On an energy diagram, each step is a hill, and the intermediate sits in the valley between them.',
+  'Find the slow step in my Mechanism Lab.'],
+  recap:['Elementary steps: the rate law comes from the step’s own reactants.','The slow step sets the rate law.','Intermediate: made, then used up. Catalyst: used, then given back.','The steps must add up to the overall equation.','Each hill on an energy diagram is a transition state; each valley between hills is an intermediate.'],
+  lab:()=>[MC('Mechanism: NO₂ + CO → NO + CO₂.<small>Step 1 (slow): NO₂ + NO₂ → NO₃ + NO. Step 2 (fast): NO₃ + CO → NO₂ + CO₂.</small>',[
+    Q('What rate law does this mechanism predict?','rate = k[NO₂]²',['rate = k[NO₂][CO]','rate = k[CO]','rate = k[NO₃][CO]'],'The slow first step sets the rate, and it has two NO₂ molecules colliding.'),
+    Q('In this mechanism, NO₃ is:','An intermediate',['A catalyst','A product','The activated complex'],'It is made in step 1 and used up in step 2.'),
+    Q('Why does CO not appear in the rate law?','It only reacts after the slow step',['It is a catalyst','It is a solid','Its order is negative'],'Speeding up a fast step after the slow one does not change the overall rate.'),
+    Q('An energy diagram for a two-step reaction has how many hills?','2',['1','3','0'],'Each elementary step has its own transition state, so two steps make two hills.')])]},
+ {id:'arrh',title:'Catalysts and Arrhenius',chal:'Catalyst Lab',
+  quick:['k = A e^(−Ea/RT). Heat or a catalyst gives more collisions enough energy to react.','Heat things up in my Catalyst Lab.'],
+  lesson:['Third lesson: making reactions faster.',
+  'Molecules must collide with enough energy, the activation energy Ea, and in the right orientation.',
+  'Arrhenius: k = A e^(−Ea/RT). Raising the temperature gives a bigger share of molecules enough energy, so k grows quickly.',
+  'A catalyst gives a new path with a lower Ea. It speeds both directions and is not used up.',
+  'Heat things up in my Catalyst Lab.'],
+  recap:['Reacting collisions need enough energy and the right orientation.','Arrhenius: k = A e^(−Ea/RT).','A plot of ln k against 1/T is a straight line with slope −Ea/R.','A catalyst lowers Ea for both directions and is not used up.','A catalyst does not change ΔH or K.'],
+  lab:()=>[MC('Catalyst lab.',[
+    Q('Why does a small rise in temperature speed a reaction so much?','Many more collisions now have at least Ea',['The molecules get heavier','Ea gets smaller','The reaction becomes exothermic'],'The share of molecules above Ea grows exponentially with temperature.'),
+    Q('A plot of ln k against 1/T has slope −6000 K. What is Ea? (R = 8.314 J/(mol·K))','49.9 kJ/mol',['6.00 kJ/mol','722 kJ/mol','0.722 kJ/mol'],'Slope = −Ea/R, so Ea = 6000 × 8.314 = 49,900 J/mol.'),
+    Q('What does a catalyst change?','The activation energy',['ΔH of the reaction','The equilibrium constant','The products formed'],'It opens a lower-energy path. The start and end energies, and K, stay the same.'),
+    Q('An enzyme is:','A biological catalyst',['A reactant used up in the body','An intermediate','A product of digestion'],'Enzymes speed reactions in cells and are given back unchanged.')])]}]},
+ember:{title:'Thermodynamics and Electrochemistry',topic:'col_thermo',chal:'Thermo Labs',
+ // Six lessons (AP units 6 and 9): enthalpy and calorimetry, Hess's law and bond energies, phase changes,
+ // then entropy and free energy, free energy and K, galvanic and electrolytic cells.
+ lesson:['Back at the great forge! Six lessons here: three on heat, then three on free energy and electricity.'],
+ recap:[],
+ parts:[
+ {id:'calor',title:'Enthalpy and Calorimetry',chal:'Calorimetry Lab',
+  quick:['q = mcΔT. The heat the water gains is the heat the reaction or metal loses.','Find a mystery metal in my Calorimetry Lab.'],
+  next:'Warm work! Next lesson: adding reactions up.',
+  lesson:['Back at the great forge! Six lessons here, and first: heat.',
+  'Enthalpy, ΔH, is heat at constant pressure. Negative ΔH is exothermic and releases heat. Positive ΔH is endothermic and takes it in.',
+  'In a calorimeter, q = mcΔT. The heat the water gains equals the heat the reaction or hot metal loses.',
+  'Find a mystery metal in my Calorimetry Lab.'],
+  recap:['ΔH < 0: exothermic. ΔH > 0: endothermic.','q = mcΔT. Water: c = 4.18 J/(g·°C).','Heat lost by one part = heat gained by the other.','ΔH per mole = q ÷ moles that reacted, with the sign flipped from the water’s q.','Heat flows from hot to cold until the temperatures match.'],
+  lab:()=>[WG.calor({t:'Calorimetry: drop a 50.0 g block of an unknown metal, heated to 100.0 °C, into 100.0 g of water at 22.00 °C.',s:'Tap the button and watch the water temperature.',T0:22,Tf:25.43,drift:.01,ylo:20,yhi:28,go:'Drop the metal'}),
+   MC('Find the specific heat of the metal.<small>Water: c = 4.18 J/(g·°C). The final temperature was 25.43 °C.</small>',[
+    Q('How much heat did the water gain?','1.43 kJ',['14.3 kJ','0.143 kJ','3.13 kJ'],'q = (100.0)(4.18)(25.43 − 22.00) = 1434 J = 1.43 kJ.'),
+    Q('What is the specific heat of the metal?','0.385 J/(g·°C)',['4.18 J/(g·°C)','0.192 J/(g·°C)','0.770 J/(g·°C)'],'The metal lost the same heat: c = 1434 ÷ (50.0 × 74.57) = 0.385 J/(g·°C).'),
+    Q('Which metal is it?','Copper, 0.385',['Aluminum, 0.897','Iron, 0.449','Lead, 0.129'],'0.385 J/(g·°C) matches copper.')])]},
+ {id:'hess',title:'Hess’s Law and Bond Energies',chal:'Bond Energy Lab',
+  quick:['Bonds broken take energy, bonds made release it. Formation enthalpies: products minus reactants.','Break and make bonds in my Bond Energy Lab.'],
+  next:'Well added! Next lesson: melting and boiling.',
+  lesson:['Second lesson: three more ways to find ΔH.',
+  'Hess’s law: if reactions add up to your reaction, their ΔH values add up too. Flip a reaction and flip the sign. Double it and double ΔH.',
+  'Bond energies: ΔH ≈ bonds broken minus bonds made. Breaking bonds always takes energy.',
+  'Enthalpies of formation: ΔH° = products minus reactants. Elements in their standard state are zero.',
+  'Break and make bonds in my Bond Energy Lab.'],
+  recap:['Hess: add reactions, add their ΔH. Flip one, flip its sign.','Bond energies: ΔH ≈ energy of bonds broken − energy of bonds formed.','Formation: ΔH° = sum of ΔHf° products − sum of ΔHf° reactants.','ΔHf° of an element in its standard state is 0.','Bond energy answers are estimates, because they are averages.'],
+  lab:()=>[MC('Bond energy lab: H₂ + Cl₂ → 2HCl.<small>Bond energies: H–H 436, Cl–Cl 242, H–Cl 431 kJ/mol.</small>',[
+    Q('How much energy do the broken bonds take?','678 kJ',['862 kJ','436 kJ','242 kJ'],'One H–H and one Cl–Cl: 436 + 242 = 678 kJ.'),
+    Q('What is ΔH?','−184 kJ',['+184 kJ','−862 kJ','+678 kJ'],'Two H–Cl bonds release 862 kJ. ΔH = 678 − 862 = −184 kJ.')]),
+   MC('Hess’s law and formation.',[
+    Q('C + O₂ → CO₂ has ΔH = −394 kJ. What is ΔH for CO₂ → C + O₂?','+394 kJ',['−394 kJ','0 kJ','−788 kJ'],'Flip the reaction, flip the sign.'),
+    Q('Find ΔH° for CH₄ + 2O₂ → CO₂ + 2H₂O(l).<small>ΔHf°: CH₄ −75, CO₂ −394, H₂O(l) −286 kJ/mol</small>','−891 kJ',['−605 kJ','+891 kJ','−755 kJ'],'Products: −394 + 2(−286) = −966. Reactants: −75. ΔH° = −966 − (−75) = −891 kJ.')])]},
+ {id:'phase',title:'Phase Changes',chal:'Heating Curve Lab',
+  quick:['While ice melts or water boils, the heat breaks particles free, so the temperature stays flat.','Heat some ice in my Heating Curve Lab.'],
+  next:'Steamy! Next lesson: why reactions happen at all.',
+  lesson:['Third lesson: melting and boiling.',
+  'On a heating curve, slopes are one phase warming up: q = mcΔT. Flat parts are phase changes: q = n × ΔH.',
+  'Melting and boiling take energy to pull particles apart, so the temperature stays flat until the change is done.',
+  'Water’s ΔH of vaporization is much larger than its ΔH of fusion, because boiling pulls the molecules all the way apart.',
+  'Heat some ice in my Heating Curve Lab.'],
+  recap:['Slopes: one phase warming, q = mcΔT.','Flat parts: a phase change, q = n × ΔH.','Water: ΔH fus = 6.01 kJ/mol, ΔH vap = 40.7 kJ/mol.','Melting and boiling are endothermic. Freezing and condensing are exothermic.','Stronger forces between molecules: larger ΔH of vaporization.'],
+  lab:()=>[MC('Heating curve lab: 36.0 g of ice (2.00 mol) at 0 °C.',[
+    Q('How much heat melts it all?','12.0 kJ',['6.01 kJ','81.4 kJ','150 kJ'],'q = n × ΔH fus = 2.00 × 6.01 = 12.0 kJ.'),
+    Q('How much heat warms the water from 0 to 100 °C?','15.0 kJ',['36.0 kJ','4.18 kJ','150 kJ'],'q = mcΔT = 36.0 × 4.18 × 100 = 15,000 J.'),
+    Q('How much heat boils all of it at 100 °C?','81.4 kJ',['40.7 kJ','12.0 kJ','15.0 kJ'],'q = 2.00 × 40.7 = 81.4 kJ, the biggest step by far.'),
+    Q('Why does the temperature stay at 100 °C while water boils?','The heat goes into pulling molecules apart',['The thermometer breaks','Heat stops flowing in','Steam is colder than water'],'The energy breaks the forces between molecules instead of speeding them up.')])]},
+ {id:'gibbs',title:'Entropy and Free Energy',chal:'Free Energy Lab',
+  quick:['ΔG = ΔH − TΔS. Negative ΔG means the reaction is thermodynamically favorable.','Find the crossover in my Free Energy Lab.'],
+  next:'Favorable work! Next lesson: free energy and equilibrium.',
+  lesson:['Fourth lesson: why reactions happen at all.',
+  'Entropy, S, measures how spread out energy and matter are. Gases have more than liquids, and liquids more than solids.',
+  'Gibbs free energy decides: ΔG = ΔH − TΔS. A negative ΔG means thermodynamically favorable.',
+  'When ΔH and ΔS have the same sign, temperature decides. The crossover is at T = ΔH ÷ ΔS.',
+  'Find the crossover in my Free Energy Lab.'],
+  recap:['Entropy: gas > liquid > solid. More moles of gas means more entropy.','ΔG = ΔH − TΔS. Watch the units: ΔS is usually in J/K.','ΔH − and ΔS +: favorable at all temperatures.','ΔH + and ΔS −: never favorable.','Same signs: the crossover is T = ΔH ÷ ΔS.'],
+  lab:()=>[MC('Free energy: CaCO₃(s) → CaO(s) + CO₂(g).<small>ΔH° = +178 kJ and ΔS° = +161 J/K.</small>',[
+    Q('What is the sign of ΔS°?','Positive',['Negative','Zero','It cannot be told'],'A solid makes a gas, so matter spreads out.'),
+    Q('What is ΔG° at 298 K?','+130 kJ',['−130 kJ','+226 kJ','+178 kJ'],'ΔG° = 178 − (298)(0.161) = +130 kJ. Remember to turn J/K into kJ/K.'),
+    Q('Above what temperature does the reaction become favorable?','1106 K',['298 K','1.11 K','906 K'],'ΔG = 0 when T = ΔH ÷ ΔS = 178 ÷ 0.161 = 1106 K. Lime kilns run hotter than that.'),
+    Q('Water freezing has ΔH < 0 and ΔS < 0. When is it favorable?','At low temperatures',['At all temperatures','At high temperatures','Never'],'With both signs negative, the −TΔS term only stays small enough at low T: below 0 °C.')])]},
+ {id:'gk',title:'Free Energy and Equilibrium',chal:'Equilibrium Constant Lab',
+  quick:['ΔG° = −RT ln K. Negative ΔG° means K is bigger than 1.','Link them in my Equilibrium Constant Lab.'],
+  next:'Balanced! Last lesson here: cells and electricity.',
+  lesson:['Fifth lesson: how free energy sets the equilibrium constant.',
+  'ΔG° = −RT ln K. A negative ΔG° gives K greater than 1, so products are favored at equilibrium.',
+  'Away from equilibrium, ΔG = ΔG° + RT ln Q. The reaction runs whichever way makes ΔG fall, until ΔG reaches zero and Q equals K.',
+  'A reaction that is thermodynamically favored can still be slow, if its activation energy is high. That is kinetic control.',
+  'Link them in my Equilibrium Constant Lab.'],
+  recap:['ΔG° = −RT ln K.','ΔG° < 0: K > 1, products favored. ΔG° > 0: K < 1.','ΔG = ΔG° + RT ln Q. At equilibrium, ΔG = 0 and Q = K.','Every 5.7 kJ/mol of ΔG° changes K tenfold at 298 K.','Favored is not the same as fast: diamond turning to graphite is favored but very slow.'],
+  lab:()=>[MC('Free energy and K.',[
+    Q('A reaction has ΔG° = −11.4 kJ/mol at 298 K. About what is K?','100',['0.01','1','11.4'],'ln K = 11,400 ÷ (8.314 × 298) = 4.6, so K ≈ e⁴·⁶ ≈ 100.'),
+    Q('K = 1 means ΔG° is:','0',['Negative','Positive','Infinite'],'ln 1 = 0, so ΔG° = 0.'),
+    Q('Q is smaller than K. Which way does the reaction run?','Forward, making products',['Backward, making reactants','It is at equilibrium','It stops'],'ΔG = RT ln(Q/K) is negative, so the forward reaction is favored.'),
+    Q('Diamond turning into graphite has a negative ΔG°. Why do diamonds last?','The activation energy is very high',['ΔH is positive','K is less than 1','Diamond is a liquid'],'It is thermodynamically favored but kinetically far too slow to notice.')])]},
+ {id:'cell',title:'Galvanic and Electrolytic Cells',chal:'Electrolysis Lab',
+  quick:['ΔG° = −nFE°. Galvanic cells run downhill; electrolytic cells are pushed uphill.','Plate some copper in my Electrolysis Lab.'],
+  lesson:['Last lesson here: chemistry and electricity.',
+  'A galvanic cell has a positive E° and runs by itself. Oxidation happens at the anode, reduction at the cathode, and electrons flow through the wire from anode to cathode.',
+  'ΔG° = −nFE° links the voltage to free energy. The Nernst equation shows the voltage falling as the cell runs and Q grows.',
+  'An electrolytic cell is pushed uphill by a power supply. Current times time gives charge, and 96,485 coulombs is one mole of electrons.',
+  'Plate some copper in my Electrolysis Lab.'],
+  recap:['E°cell = E°cathode − E°anode. Positive: galvanic, runs by itself.','Anode: oxidation. Cathode: reduction. Electrons flow anode to cathode.','ΔG° = −nFE°. A positive E° means a negative ΔG° and K > 1.','Nernst: E = E° − (0.0592/n) log Q at 25 °C.','Charge = current × time. One mole of electrons = 96,485 C.'],
+  lab:()=>[MC('Electrolysis: plating copper from Cu²⁺(aq).<small>A current of 2.00 A runs for 965 s.</small>',[
+    Q('How much copper is plated (63.55 g/mol)?','0.636 g',['1.27 g','0.318 g','63.6 g'],'Charge = 2.00 × 965 = 1930 C = 0.0200 mol of electrons. Cu²⁺ needs 2 each, so 0.0100 mol Cu = 0.636 g.'),
+    Q('At which electrode does the copper plate out?','The cathode',['The anode','The salt bridge','Both electrodes'],'Copper ions gain electrons there: reduction.')]),
+   MC('Galvanic cells.',[
+    Q('Zn/Cu cell: E°(Cu²⁺/Cu) = +0.34 V and E°(Zn²⁺/Zn) = −0.76 V. What is E°cell?','+1.10 V',['−1.10 V','+0.42 V','−0.42 V'],'E°cell = 0.34 − (−0.76) = 1.10 V.'),
+    Q('What is ΔG° for that cell (n = 2)?','−212 kJ',['+212 kJ','−106 kJ','−2.12 kJ'],'ΔG° = −2 × 96,485 × 1.10 = −212,000 J.'),
+    Q('A galvanic cell has E° = +0.10 V. Its equilibrium constant K is:','Greater than 1',['Less than 1','Exactly 1','Zero'],'A positive E° gives a negative ΔG°, and ΔG° = −RT ln K, so ln K is positive.')])]}]},
 marsh:{title:'Equilibrium, Acids and Bases',topic:'col_eq',chal:'Weak Acid Titration Lab',
  lesson:['Welcome back to the marsh. Equilibrium and acids are the heart of the AP exam, so we go slow and deep.',
  'Compare Q, the reaction quotient, with K. If Q is smaller than K, the reaction runs forward. If Q is larger, it runs in reverse.',
@@ -3789,17 +3889,56 @@ const BOARDS={
   caves:[
    BS('Three plots','The straight plot tells you the order.',
     btab([['zero','[A] vs t'],['first','ln[A] vs t'],['second','1/[A] vs t']],['Order','Straight-line plot']),bt('Whichever plot comes out straight tells you the order.')),
+   BS('Watch me read initial rates','Double it and watch the rate.',
+    btab([['×1','zero'],['×2','first'],['×4','second']],['Rate when [A] doubles','Order in A']),by('rate = k[A]ᵐ[B]ⁿ')),
    BS('Watch me find a half-life','First-order half-life is zero point six nine three over k.',
-    be('t½ = 0.693 ÷ k'),bq('First order, k = 0.0231 min⁻¹'),by('t½ = 0.693 ÷ 0.0231 = 30.0 min'),bt('After 90 min, three half-lives, 1/8 is left.')),
+    be('t½ = 0.693 ÷ k'),bq('First order, k = 0.0231 min⁻¹'),by('t½ = 0.693 ÷ 0.0231 = 30.0 min'),bt('After 90 min, three half-lives, 1/8 is left.'))],
+  'caves#1':[
    BS('Mechanisms','The slow step sets the rate law.',
-    be('Step 1 (slow): NO₂ + NO₂ → NO₃ + NO'),be('Step 2 (fast): NO₃ + CO → NO₂ + CO₂'),by('rate = k[NO₂]²'),bt('NO₃ is made and then used up: an intermediate.'))],
+    be('Step 1 (slow): NO₂ + NO₂ → NO₃ + NO'),be('Step 2 (fast): NO₃ + CO → NO₂ + CO₂'),by('rate = k[NO₂]²'),bt('NO₃ is made and then used up: an intermediate.')),
+   BS('Two hills','Each step gets its own hill.',
+    bt('The tallest hill from the start is the slow step.'),bt('The valley between the hills is the intermediate.'))],
+  'caves#2':[
+   BS('Arrhenius','Heat makes k grow fast.',
+    be('k = A e^(−Ea/RT)'),bt('A higher T or a lower Ea gives a bigger k.')),
+   BS('Watch me find Ea','The slope gives the activation energy.',
+    bt('Plot ln k against 1/T. It comes out straight.'),be('slope = −Ea ÷ R'),bq('slope = −6000 K'),by('Ea = 6000 × 8.314 = 49.9 kJ/mol')),
+   BS('Catalysts','A catalyst digs a lower pass through the mountain.',
+    bt('It lowers Ea for the forward and reverse reactions.'),bt('ΔH and K stay the same.'))],
   ember:[
+   BS('Heat in, heat out','Negative delta H gives heat away.',
+    btab([['ΔH &lt; 0','exothermic','gets warm'],['ΔH &gt; 0','endothermic','gets cold']],['Sign','Name','Surroundings'])),
+   BS('Watch me do calorimetry','Heat lost equals heat gained.',
+    be('q = mcΔT'),bq('Water: 100.0 g warms 22.00 → 25.43 °C'),bt('q = 100.0 × 4.18 × 3.43 = 1434 J'),by('The metal lost 1434 J'))],
+  'ember#1':[
+   BS('Hess’s law','Add the reactions, add their delta H.',
+    bt('Flip a reaction: flip the sign of ΔH.'),bt('Double a reaction: double ΔH.')),
+   BS('Watch me use bond energies','Break, then make.',
+    be('H₂ + Cl₂ → 2HCl'),bt('Broken: 436 + 242 = 678 kJ'),bt('Made: 2 × 431 = 862 kJ'),by('ΔH = 678 − 862 = −184 kJ')),
+   BS('Formation enthalpies','Products minus reactants.',
+    be('ΔH° = ΣΔHf°(products) − ΣΔHf°(reactants)'),bt('Elements in their standard state count as zero.'))],
+  'ember#2':[
+   BS('A heating curve','Flat parts are phase changes.',
+    btab([['slope','one phase warming','q = mcΔT'],['flat','melting or boiling','q = nΔH']],['Part','What happens','Heat'])),
+   BS('Watch me melt ice','Two moles of ice.',
+    bq('36.0 g ice = 2.00 mol'),be('q = 2.00 × 6.01 kJ/mol'),by('q = 12.0 kJ, and the temperature stays at 0 °C'))],
+  'ember#3':[
    BS('Free energy','Negative delta G means it runs by itself.',
     be('ΔG = ΔH − TΔS'),bt('ΔG &lt; 0: the reaction runs by itself (it is thermodynamically favored).')),
+   BS('Four cases','The signs decide.',
+    btab([['−','+','always'],['+','−','never'],['−','−','low T'],['+','+','high T']],['ΔH','ΔS','Favorable'])),
    BS('Watch me find the crossover','Above that temperature, limestone breaks down.',
-    bq('CaCO₃ → CaO + CO₂ &nbsp; ΔH = +178.3 kJ, ΔS = +160.6 J/K'),be('ΔG = 0 when T = ΔH ÷ ΔS'),be('T = 178,300 ÷ 160.6 ≈ 1110 K'),by('Above about 1110 K, ΔG turns negative.')),
+    bq('CaCO₃ → CaO + CO₂ &nbsp; ΔH = +178 kJ, ΔS = +161 J/K'),be('ΔG = 0 when T = ΔH ÷ ΔS'),be('T = 178,000 ÷ 161 ≈ 1106 K'),by('Above about 1106 K, ΔG turns negative.'))],
+  'ember#4':[
+   BS('Free energy and K','Negative delta G nought means K is bigger than one.',
+    be('ΔG° = −RT ln K'),btab([['negative','greater than 1'],['zero','1'],['positive','less than 1']],['ΔG°','K'])),
+   BS('Off balance','Q tells you which way it runs.',
+    be('ΔG = ΔG° + RT ln Q'),bt('Q &lt; K: ΔG is negative, so it runs forward.'),by('At equilibrium, ΔG = 0 and Q = K'))],
+  'ember#5':[
    BS('Free energy and voltage','A positive voltage means a negative delta G.',
-    be('ΔG° = −nFE°'),bq('Zn/Cu cell: n = 2, E° = 1.10 V'),be('ΔG° = −2 × 96,485 × 1.10 = −212 kJ'))],
+    be('ΔG° = −nFE°'),bq('Zn/Cu cell: n = 2, E° = 1.10 V'),be('ΔG° = −2 × 96,485 × 1.10 = −212 kJ')),
+   BS('Watch me plate copper','Current times time gives charge.',
+    bq('2.00 A for 965 s'),bt('q = 1930 C = 0.0200 mol e⁻'),bt('Cu²⁺ + 2e⁻ → Cu, so 0.0100 mol Cu'),by('0.0100 × 63.55 = 0.636 g'))],
   marsh:[
    BS('A weak acid','Weak acids only partly ionize.',
     be('HA ⇌ H⁺ + A⁻'),bq('0.10 M acetic acid, Ka = 1.8 × 10⁻⁵'),be('x² ÷ 0.10 = 1.8 × 10⁻⁵'),by('x = 1.3 × 10⁻³ M, so pH = 2.87')),
@@ -3918,7 +4057,7 @@ const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
  hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'galv','sky#1':'decay'},
- col:{village:'massspec','village#1':'pes','village#2':'zeff',woods:'fcharge','woods#1':'vsepr6','woods#2':'lattice',lake:'imf','lake#1':'realgas','lake#2':'beer','lake#3':'netionic','lake#4':'limit','lake#5':'redox',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
+ col:{village:'massspec','village#1':'pes','village#2':'zeff',woods:'fcharge','woods#1':'vsepr6','woods#2':'lattice',lake:'imf','lake#1':'realgas','lake#2':'beer','lake#3':'netionic','lake#4':'limit','lake#5':'redox',caves:'kinetics','caves#1':'mech','caves#2':'arrh',ember:'calor','ember#1':'bonden','ember#2':'heatcurve','ember#3':'gibbs','ember#4':'gk','ember#5':'galv',marsh:'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
 // A land with two lessons keeps the second lesson's simulator under 'land#1'.
 function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
 
@@ -4092,6 +4231,28 @@ function rdxCalc(V){const m=V.m,i=V.i,zm=GALV[m][1],zi=i==='H'?1:GALV[i][1],ion=
  if(rdxE(i)<=rdxE(m))return {go:false,why:`${m} is less active than ${i==='H'?'hydrogen':i}, so it cannot give its electrons to ${ion}.`};
  const ze=i==='H'?2:zi,g=(a,b)=>b?g(b,a%b):a,n=zm*ze/g(zm,ze),km=n/zm,ki=i==='H'?n:n/zi,kp=i==='H'?n/2:n/zi,c=k=>k>1?k:'';
  return {go:true,n,eq:`${c(km)}${m}(s) + ${c(ki)}${ion}(aq) → ${c(km)}${GALV[m][5]}(aq) + ${c(kp)}${i==='H'?'H₂(g)':i+'(s)'}`}}
+// ---- Deep Vale units 5, 6 and 9 helpers ----
+// Average bond energies (kJ/mol) and standard enthalpies of formation (kJ/mol, gases unless marked).
+const BE={'C–H':413,'O=O':495,'C=O':799,'O–H':463,'H–H':436,'Cl–Cl':242,'H–Cl':431,'N≡N':945,'N–H':391,'C=C':614,'C–C':348};
+const BEN_R={
+ ch4:{n:'CH₄ + 2O₂ → CO₂ + 2H₂O(g)',br:[['C–H',4],['O=O',2]],mk:[['C=O',2],['O–H',4]],re:[['CH₄',1,-74.8],['O₂',2,0]],pr:[['CO₂',1,-393.5],['H₂O(g)',2,-241.8]]},
+ hcl:{n:'H₂ + Cl₂ → 2HCl',br:[['H–H',1],['Cl–Cl',1]],mk:[['H–Cl',2]],re:[['H₂',1,0],['Cl₂',1,0]],pr:[['HCl',2,-92.3]]},
+ nh3:{n:'N₂ + 3H₂ → 2NH₃',br:[['N≡N',1],['H–H',3]],mk:[['N–H',6]],re:[['N₂',1,0],['H₂',3,0]],pr:[['NH₃',2,-45.9]]},
+ eth:{n:'C₂H₄ + H₂ → C₂H₆',br:[['C=C',1],['H–H',1]],mk:[['C–C',1],['C–H',2]],re:[['C₂H₄',1,52.4],['H₂',1,0]],pr:[['C₂H₆',1,-84.0]]}};
+// Returns the energy of the bonds broken and made, both estimates of ΔH, and the sums of the formation enthalpies.
+function benCalc(r){const R=BEN_R[r],sum=l=>l.reduce((s,[b,n])=>s+BE[b]*n,0),hf=l=>l.reduce((s,[,n,h])=>s+n*h,0);
+ const br=sum(R.br),mk=sum(R.mk),hr=hf(R.re),hp=hf(R.pr);return {br,mk,bond:br-mk,hr,hp,form:hp-hr}}
+// Energy profile through a list of [x, energy] points, eased between each pair so peaks and valleys are smooth.
+function profY(pts,x){for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1];if(x<=x1||i===pts.length-2){const t=clamp((x-x0)/(x1-x0),0,1),s=(1-Math.cos(Math.PI*t))/2;return y0+(y1-y0)*s}}return pts[pts.length-1][1]}
+// Two-step mechanism for NO₂ + CO: the step whose transition state sits highest is the slow one.
+function mechCalc(V){const ts1=V.e1,int=V.i,ts2=Math.max(int+V.e2,V.h+5,int+5);return {ts1,int,ts2,slow:ts1>=ts2?1:2}}
+// Arrhenius: A = 1e10 per second for every setting, so only Ea and T change k.
+const ARR_A=1e10,RGAS=8.314;
+function arrEa(V){return V.cat?Math.max(5,V.E-30):V.E}
+function arrK(Ea,T){return ARR_A*Math.exp(-Ea*1000/(RGAS*T))}
+// Free energy of a mixture A ⇌ B as it reacts (per mole), and where it bottoms out.
+function gkK(V){return Math.exp(-V.g*1000/(RGAS*V.T))}
+function gkG(V,x){x=clamp(x,1e-6,1-1e-6);return x*V.g+RGAS*V.T/1000*(x*Math.log(x)+(1-x)*Math.log(1-x))}
 const SIMS={
  // ===== Little Keeper =====
  pstate:{title:'Ice, water, steam',who:'tull',pre:true,
@@ -4477,6 +4638,83 @@ const SIMS={
    L.forEach((e,j)=>{const y=ly+j*lh,on=e===V.m||e===V.i;dot(c,lx+8,y,4,on?YEL:CH2);ctext(c,(e==='H'?'H₂ / H⁺':e)+'  '+(rdxE(e)>=0?'+':'')+s_fx(rdxE(e),2)+' V',lx+18,y+4,{sz:10,col:on?YEL:CH2})})},
   out(V){const k=rdxCalc(V);if(!k.go)return `<b>No reaction.</b> ${k.why}`;
    return `<b>${k.eq}</b><br>${V.m} is oxidized (0 → +${GALV[V.m][1]}), losing electrons. ${V.i==='H'?'H⁺ is reduced to hydrogen gas.':GALV[V.i][5]+' is reduced to '+V.i+' metal, which coats the strip.'}<br>${k.n} electrons move for each pass of the equation. The more active metal always gives up its electrons.`}},
+ mech:{title:'Two-step mechanism',ctl:[{k:'e1',l:'Step 1 hill, Ea₁ (kJ/mol)',min:20,max:200,st:1,v:120,f:v=>v+' kJ/mol'},{k:'i',l:'Intermediate energy (kJ/mol)',min:-60,max:80,st:1,v:40,f:v=>(v>0?'+':'')+v+' kJ/mol'},
+   {k:'e2',l:'Step 2 hill, Ea₂ from the intermediate (kJ/mol)',min:10,max:200,st:1,v:40,f:v=>v+' kJ/mol'},{k:'h',l:'Overall ΔH (kJ/mol)',min:-260,max:-20,st:1,v:-226,f:v=>v+' kJ/mol'}],
+  draw(c,W,H,V){const m=mechCalc(V),pts=[[.04,0],[.28,m.ts1],[.5,m.int],[.72,m.ts2],[.96,V.h]];
+   const lo=Math.min(0,m.int,V.h)-25,hi=Math.max(m.ts1,m.ts2)+30,X=30,Y=12,w=W-38,h=H-40,sx=x=>X+x*w,sy=e=>Y+h-(e-lo)/(hi-lo)*h;
+   c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+h);c.lineTo(X+w,Y+h);c.stroke();
+   ctext(c,'energy',X+4,Y+10,{sz:10,col:CH2});
+   const seg=(a,b,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(let i=0;i<=60;i++){const x=a+(b-a)*i/60,px=sx(x),py=sy(profY(pts,x));i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()};
+   seg(.04,.96,CH,2);if(m.slow===1)seg(.04,.5,RED,3);else seg(.5,.96,RED,3);
+   const pk=m.slow===1?[.28,m.ts1]:[.72,m.ts2];ctext(c,'slow step',sx(pk[0]),sy(pk[1])-8,{al:'center',sz:11,col:RED});
+   const arr=(x,e0,e1,lab,al)=>{c.strokeStyle=YEL;c.lineWidth=1.5;c.beginPath();c.moveTo(sx(x),sy(e0));c.lineTo(sx(x),sy(e1)+2);c.stroke();
+    c.setLineDash([2,3]);c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(sx(x-.03),sy(e0));c.lineTo(sx(x+.03),sy(e0));c.stroke();c.setLineDash([]);
+    ctext(c,lab,sx(x)+(al==='right'?-4:4),(sy(e0)+sy(e1))/2+4,{al,sz:11,col:YEL})};
+   arr(.16,0,m.ts1,'Ea₁','right');arr(.6,m.int,m.ts2,'Ea₂','right');
+   ctext(c,'ΔH = '+(V.h<0?'−'+(-V.h):V.h),sx(.96),sy(V.h)-6,{al:'right',sz:10,col:CH2});
+   ctext(c,'reactants',sx(.02),Y+h+13,{sz:10,col:CH2});ctext(c,'intermediate',sx(.5),Y+h+13,{al:'center',sz:10,col:CH2});ctext(c,'products',sx(.98),Y+h+13,{al:'right',sz:10,col:CH2})},
+  out(V){const m=mechCalc(V),gap=Math.abs(m.ts1-m.ts2);
+   return `Step 1: NO₂ + NO₂ → NO₃ + NO &nbsp; Step 2: NO₃ + CO → NO₂ + CO₂<br>The highest hill is step ${m.slow} (${Math.round(Math.max(m.ts1,m.ts2))} kJ/mol above the start), so <b>step ${m.slow} is slow</b>.<br>`+
+    (m.slow===1?'Rate law: <b>rate = k[NO₂]²</b>. CO only reacts after the slow step, so it is not in the rate law.':'Rate law: <b>rate = k[NO₂]²[CO] ÷ [NO]</b>. Step 1 goes back and forth fast, and the slow step needs its NO₃.')+
+    `<br>NO₃ is the intermediate: it sits in the valley between the hills.${gap<8?' The two hills are almost the same height, so both steps matter.':''}`}},
+ arrh:{title:'Arrhenius and catalysts',ctl:[{k:'T',l:'Temperature T (K)',min:250,max:600,st:5,v:300,f:v=>v+' K'},{k:'E',l:'Activation energy Ea (kJ/mol)',min:20,max:120,st:1,v:60,f:v=>v+' kJ/mol'},{k:'cat',l:'Catalyst',opts:[[0,'None'],[1,'Added']],v:0}],
+  draw(c,W,H,V){const Ea=arrEa(V),pw=W*.48,X=8,Y=12,w=pw-14,h=H-38;
+   // left: how collision energies spread out, with the hill shrunk tenfold so the tail shows
+   const fd=(E,T)=>{const rt=RGAS*T/1000;return E<=0?0:2*Math.sqrt(E/Math.PI)*Math.pow(1/rt,1.5)*Math.exp(-E/rt)};
+   const ev=V.E/10,ec=Ea/10,x1=Math.max(16,ev*1.5),y1=Math.max(fd(RGAS*V.T/2000,V.T),fd(RGAS*.15,250))*1.12,o={x0:0,x1,y0:0,y1};
+   const sx=x=>X+x/x1*w,sy=y=>Y+h-y/y1*h;
+   c.fillStyle='rgba(255,210,74,.35)';c.beginPath();c.moveTo(sx(ec),sy(0));for(let i=0;i<=60;i++){const e=ec+(x1-ec)*i/60;c.lineTo(sx(e),sy(fd(e,V.T)))}c.lineTo(sx(x1),sy(0));c.closePath();c.fill();
+   if(V.T!==300)chart(c,X,Y,w,h,{...o,fn:e=>fd(e,300),col:CH2});
+   chart(c,X,Y,w,h,{...o,fn:e=>fd(e,V.T),col:'#ffb86b',xl:'collision energy',vl:V.cat?[[ev,CH2],[ec,GRN]]:[[ev,YEL]]});
+   ctext(c,V.cat?'Ea with catalyst':'Ea',sx(ec)+4,Y+12,{sz:10,col:V.cat?GRN:YEL});if(V.T!==300)ctext(c,'grey: 300 K',X+w-3,Y+24,{al:'right',sz:10,col:CH2});
+   // right: ln k against 1000/T, a straight line with slope −Ea/R
+   const X2=pw+14,w2=W-X2-8,la=Math.log(ARR_A),lk=(E,x)=>la-E*x/RGAS,yl=lk(V.E,4),yh=lk(Ea,1.667),p=(yh-yl)*.08;const o2={x0:1.667,x1:4,y0:yl-p,y1:yh+p};
+   if(V.cat)chart(c,X2,Y,w2,h,{...o2,fn:x=>lk(V.E,x),col:CH2});
+   chart(c,X2,Y,w2,h,{...o2,fn:x=>lk(Ea,x),mx:1000/V.T,col:V.cat?GRN:'#c6a0ff',xl:'1000 ÷ T',yl:'ln k'});
+   ctext(c,'slope −Ea/R',X2+w2-3,Y+h-6,{al:'right',sz:10,col:CH2})},
+  out(V){const Ea=arrEa(V),k=arrK(Ea,V.T),f=Math.exp(-Ea*1000/(RGAS*V.T)),up=arrK(Ea,V.T+10)/k,cr=arrK(Ea,V.T)/arrK(V.E,V.T);
+   return `k = A·e<sup>−Ea/RT</sup> = <b>${sci(k,3)} s⁻¹</b> &nbsp; (A = 10¹⁰ s⁻¹)<br>Share of collisions with at least Ea: e<sup>−Ea/RT</sup> = ${sci(f,2)}<br>Warming by 10 K makes k ×${s_fx(up,2)} bigger.${V.cat?`<br>The catalyst lowers Ea from ${V.E} to ${Ea} kJ/mol: <b>×${sci(cr,2)}</b> faster. ΔH and K stay the same.`:''}<br>Arrhenius plot slope = −Ea ÷ R = <b>${Math.round(-Ea*1000/RGAS)} K</b><br><span class="nb">The left picture shrinks the hill tenfold so you can see the tail. The numbers are the real ones.</span>`}},
+ bonden:{title:'Bond energies and Hess’s law',ctl:[{k:'r',l:'Reaction',opts:Object.keys(BEN_R).map(k=>[k,BEN_R[k].n]),v:'hcl'},{k:'m',l:'Method',opts:[['b','Bond energies'],['f','Formation enthalpies']],v:'b'},
+   {k:'d',l:'Direction',opts:[[1,'Forward'],[-1,'Flipped']],v:1},{k:'n',l:'Multiply the reaction by',min:.5,max:4,st:.5,v:1,f:v=>'× '+s_fx(v,1)}],
+  draw(c,W,H,V){const R=benCalc(V.r),d=+V.d,n=V.n,X=34,Y=14,w=W-44,h=H-42;
+   if(V.m==='b'){const br=(d>0?R.br:R.mk)*n,mk=(d>0?R.mk:R.br)*n,top=br,lo=Math.min(0,br-mk),hi=top,sy=e=>Y+h-(e-lo)/(hi-lo||1)*h,x0=X,x1=X+w*.33,x2=X+w*.66,x3=X+w;
+    c.lineWidth=3;c.strokeStyle=CH;[[x0,0],[x1,br],[x2,br-mk]].forEach(([x,e],i)=>{c.beginPath();c.moveTo(x+6,sy(e));c.lineTo(x+(i===1?x2-x1:x1-x0)-6,sy(e));c.stroke()});
+    const ar=(x,e0,e1,col,lab)=>{c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x,sy(e0));c.lineTo(x,sy(e1));c.stroke();const up=e1>e0;c.beginPath();c.moveTo(x-5,sy(e1)+(up?7:-7));c.lineTo(x,sy(e1));c.lineTo(x+5,sy(e1)+(up?7:-7));c.stroke();ctext(c,lab,x+6,(sy(e0)+sy(e1))/2+4,{sz:11,col})};
+    ar(x1-2,0,br,RED,'broken +'+Math.round(br));ar(x2-2,br,br-mk,GRN,'made −'+Math.round(mk));
+    c.setLineDash([3,3]);c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(X,sy(0));c.lineTo(x3,sy(0));c.stroke();c.setLineDash([]);
+    ctext(c,'ΔH = '+Math.round(br-mk)+' kJ',x3-2,sy(br-mk)-8,{al:'right',sz:12,col:YEL});
+    ctext(c,'reactants',x0+4,Y+h+14,{sz:10,col:CH2});ctext(c,'loose atoms',(x1+x2)/2,Y+h+14,{al:'center',sz:10,col:CH2});ctext(c,'products',x3-2,Y+h+14,{al:'right',sz:10,col:CH2})}
+   else{const hr=(d>0?R.hr:R.hp)*n,hp=(d>0?R.hp:R.hr)*n,sp0=Math.max(0,hr,hp)-Math.min(0,hr,hp)||1,lo=Math.min(0,hr,hp)-sp0*.16,hi=Math.max(0,hr,hp)+sp0*.12,sy=e=>Y+h-(e-lo)/(hi-lo)*h,xa=X+w*.1,xb=X+w*.6;
+    c.setLineDash([3,3]);c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(X,sy(0));c.lineTo(X+w,sy(0));c.stroke();c.setLineDash([]);ctext(c,'elements: 0',X+2,sy(0)-4,{sz:10,col:CH2});
+    c.lineWidth=3;c.strokeStyle=BLU;c.beginPath();c.moveTo(xa,sy(hr));c.lineTo(xa+w*.28,sy(hr));c.stroke();c.strokeStyle='#ffb86b';c.beginPath();c.moveTo(xb,sy(hp));c.lineTo(xb+w*.28,sy(hp));c.stroke();
+    ctext(c,'reactants '+s_fx(hr,1),xa,sy(hr)+15,{sz:11,col:BLU});ctext(c,'products '+s_fx(hp,1),xb,sy(hp)+15,{sz:11,col:'#ffb86b'});
+    c.strokeStyle=YEL;c.lineWidth=2;const xm=xa+w*.38;c.beginPath();c.moveTo(xm,sy(hr));c.lineTo(xm,sy(hp));c.stroke();ctext(c,'ΔH = '+s_fx(hp-hr,1),xm+6,(sy(hr)+sy(hp))/2+4,{sz:12,col:YEL})}},
+  out(V){const R=benCalc(V.r),d=+V.d,n=V.n,B=BEN_R[V.r],sh=l=>l.map(([b,k])=>(k*n===1?'':s_fx(k*n,1)+' ')+b).join(' + '),sp=l=>l.map(([s,k,h])=>(k*n===1?'':s_fx(k*n,1))+s+' ('+h+')').join(' + ');
+   const eq=d>0?B.n:B.n.split(' → ').reverse().join(' → '),pre=n===1?'':'× '+s_fx(n,1)+': ';
+   if(V.m==='b'){const br=d>0?B.br:B.mk,mk=d>0?B.mk:B.br,H=(d>0?R.bond:-R.bond)*n;
+    return `${pre}${eq}<br>Broken: ${sh(br)} = +${Math.round((d>0?R.br:R.mk)*n)} kJ &nbsp; Made: ${sh(mk)} = −${Math.round((d>0?R.mk:R.br)*n)} kJ<br>ΔH ≈ broken − made = <b>${Math.round(H)} kJ</b> &nbsp; (formation enthalpies give ${s_fx(d*R.form*n,1)} kJ; bond energies are averages)`}
+   const re=d>0?B.re:B.pr,pr=d>0?B.pr:B.re,H=d*R.form*n;
+   return `${pre}${eq}<br>ΣΔHf° products: ${sp(pr)} &nbsp; ΣΔHf° reactants: ${sp(re)}<br>ΔH° = products − reactants = <b>${s_fx(H,1)} kJ</b>${d<0?' (flipped, so the sign flips)':''}${n!==1?' (multiplied, so ΔH is multiplied too)':''}`}},
+ heatcurve:{title:'Heating curve of water',ctl:[{k:'q',l:'Heat added to 18.0 g of ice at −20 °C (kJ)',min:0,max:60,st:.5,v:0,f:v=>s_fx(v,1)+' kJ'}],
+  K:(()=>{const m=18.02,a=m*2.09*20/1000,b=6.01,c=m*4.18*100/1000,d=40.7;return {m,a,b,c,d}})(),
+  at(q){const {m,a,b,c,d}=SIMS.heatcurve.K;if(q<a)return [ -20+q*1000/(m*2.09),0,0,'q = mcΔT (ice, c = 2.09 J/g·°C)'];if(q<a+b)return [0,0,(q-a)/b,'q = n × ΔH fus (6.01 kJ/mol)'];
+   if(q<a+b+c)return [(q-a-b)*1000/(m*4.18),1,0,'q = mcΔT (water, c = 4.18 J/g·°C)'];if(q<a+b+c+d)return [100,1,(q-a-b-c)/d,'q = n × ΔH vap (40.7 kJ/mol)'];return [100+(q-a-b-c-d)*1000/(m*2.01),2,0,'q = mcΔT (steam, c = 2.01 J/g·°C)']},
+  draw(c,W,H,V,st,dt){partsInit(st,24);const [T,p,f]=SIMS.heatcurve.at(V.q);const pw=W*.42;partsDraw(c,6,6,pw,H-12,st,dt,p,f,clamp((T+20)/260,0,1));
+   chart(c,pw+22,10,W-pw-30,H-34,{x0:0,x1:60,y0:-30,y1:250,fn:q=>SIMS.heatcurve.at(q)[0],mx:V.q,xl:'heat added (kJ)',yl:'T (°C)',col:'#ff9f6b',vl:[]})},
+  out(V){const [T,p,f,eq]=SIMS.heatcurve.at(V.q);const name=f?(p===0?`Melting: ${Math.round(f*100)}% melted`:`Boiling: ${Math.round(f*100)}% boiled`):['Solid ice','Liquid water','Steam'][p];
+   return `<b>${name}</b>, T = ${s_fx(T,1)} °C<br>Now using ${eq}<br>While it melts or boils, the heat goes into breaking particles free, so T stays flat.`}},
+ gk:{title:'Free energy and K',ctl:[{k:'g',l:'ΔG° (kJ/mol)',min:-30,max:30,st:.1,v:-5.7,f:v=>s_fx(v,1)+' kJ/mol'},{k:'T',l:'Temperature T (K)',min:250,max:600,st:5,v:300,f:v=>v+' K'},{k:'q',l:'Where the mixture starts: log Q',min:-4,max:4,st:.1,v:-2,f:v=>s_fx(v,1)}],
+  draw(c,W,H,V){const K=gkK(V),xe=K/(1+K),Q=Math.pow(10,V.q),xq=Q/(1+Q),pw=W*.5,Y=12,h=H-38;
+   // left: the free energy of the mixture as A turns into B; the bottom is equilibrium
+   let lo=Infinity,hi=-Infinity;for(let i=1;i<100;i++){const g=gkG(V,i/100);lo=Math.min(lo,g);hi=Math.max(hi,g)}hi=Math.max(hi,0,V.g);const pd=(hi-lo)*.1;
+   chart(c,8,Y,pw-16,h,{x0:0,x1:1,y0:lo-pd,y1:hi+pd,fn:x=>gkG(V,x),mx:xq,n:100,xl:'all A → all B',yl:'G',col:'#c6a0ff',vl:[[xe,GRN]]});
+   ctext(c,Math.abs(xq-xe)<.01?'at the bottom':xq<xe?'rolls right →':'← rolls left',8+xq*(pw-16),Y+h-6,{al:xq<.5?'left':'right',sz:10,col:YEL});
+   // right: ΔG against log Q, crossing zero where Q = K
+   const lK=Math.log10(K),f=x=>V.g+RGAS*V.T/1000*Math.LN10*x,ys=[f(-4),f(4)];
+   chart(c,pw+20,Y,W-pw-28,h,{x0:-4,x1:4,y0:Math.min(...ys)-2,y1:Math.max(...ys)+2,fn:f,mx:V.q,zero:true,xl:'log Q',yl:'ΔG (kJ)',col:'#7fd3ff',vl:[[lK,GRN]]});
+   ctext(c,'Q = K',pw+20+(clamp(lK,-4,4)+4)/8*(W-pw-28)+3,Y+h-6,{sz:10,col:GRN})},
+  out(V){const K=gkK(V),G=V.g+RGAS*V.T/1000*Math.LN10*V.q,Q=Math.pow(10,V.q);
+   return `K = e<sup>−ΔG°/RT</sup> = <b>${sci(K,3)}</b> ${V.g<0?'(more than 1: products favored)':V.g>0?'(less than 1: reactants favored)':'(exactly 1)'}<br>ΔG = ΔG° + RT ln Q = ${s_fx(V.g,1)} + ${s_fx(RGAS*V.T/1000*Math.LN10*V.q,1)} = <b>${s_fx(G,1)} kJ/mol</b><br>${Math.abs(G)<.3?'ΔG ≈ 0: the mixture is at equilibrium, Q = K.':G<0?'ΔG is negative, so the reaction runs forward until Q grows to K.':'ΔG is positive, so the reaction runs backward until Q shrinks to K.'}`}},
  mwd:{title:'Molar mass distribution',ctl:[{k:'mn',l:'Mₙ (kg/mol)',min:10,max:200,st:5,v:50,f:v=>v},{k:'d',l:'Dispersity Đ',min:1.05,max:3,st:.05,v:1.5,f:v=>s_fx(v,2)}],
   draw(c,W,H,V){const k=1/(V.d-1),Mn=V.mn*1000,lf=lm=>{const M=Math.pow(10,lm);return (k+1)*Math.log(M)-k*M/Mn},pk=lf(Math.log10(Mn*V.d));
    chart(c,30,12,W-44,H-46,{x0:3,x1:6.5,y0:0,y1:1.1,fn:lm=>Math.exp(lf(lm)-pk),n:200,vl:[[Math.log10(Mn),BLU],[Math.log10(Mn*V.d),RED]],xl:'log M: bigger chains to the right',yl:'amount of polymer'});

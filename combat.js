@@ -293,8 +293,8 @@ const QUICK={
  col:{village:['Three lessons here: moles and mass spectra, electron configurations, and periodic trends.','Start with my Mass Spec Lab.'],
   woods:['Three lessons here: Lewis structures, shapes, and what holds solids together.','Start with my Formal Charge Lab.'],
   lake:['Six lessons here: forces, gases and solutions, then three on reactions.','Start with my Boiling Point Lab.'],
-  caves:['Rate laws come from experiments, not from the balanced equation. The slowest step sets the rate.','Find orders and half-lives in my Kinetics Lab.'],
-  ember:['ΔG = ΔH − TΔS decides whether a reaction runs by itself, and ΔG° = −nFE° ties it to a cell’s voltage.','Work it out in my Thermo and Electrolysis Lab.'],
+  caves:['Three lessons here: rate laws, mechanisms, and catalysts.','Start with my Rate Law Lab.'],
+  ember:['Six lessons here: three on heat, then three on free energy and electricity.','Start with my Calorimetry Lab.'],
   marsh:['Weak acids only partly ionize. Halfway to the equivalence point, pH equals pKa.','Read the curve in my Weak Acid Titration Lab.'],
   sky:['Eight lessons here: four on organic chemistry, then four on polymers.','Start with my Naming Lab.']}};
 function quickFor(z){const src=SRC();return (QUICK[src]&&QUICK[src][z])||(QUICK.gs[z])}

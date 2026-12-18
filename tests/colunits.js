@@ -6,7 +6,9 @@ R(`useLevel('col')`);R('newGame()');
 const PLAN={
  village:[['Moles and Mass Spectra','massspec'],['Electron Configuration and PES','pes'],['Periodic Trends','zeff']],
  woods:[['Lewis Structures and Formal Charge','fcharge'],['VSEPR and Hybridization','vsepr6'],['Types of Solids','lattice']],
- lake:[['Forces Between Molecules','imf'],['Ideal and Real Gases','realgas'],['Solutions and Beer’s Law','beer'],['Net Ionic Equations','netionic'],['Stoichiometry and Titration','limit'],['Redox Basics','redox']]};
+ lake:[['Forces Between Molecules','imf'],['Ideal and Real Gases','realgas'],['Solutions and Beer’s Law','beer'],['Net Ionic Equations','netionic'],['Stoichiometry and Titration','limit'],['Redox Basics','redox']],
+ caves:[['Rate Laws','kinetics'],['Reaction Mechanisms','mech'],['Catalysts and Arrhenius','arrh']],
+ ember:[['Enthalpy and Calorimetry','calor'],['Hess’s Law and Bond Energies','bonden'],['Phase Changes','heatcurve'],['Entropy and Free Energy','gibbs'],['Free Energy and Equilibrium','gk'],['Galvanic and Electrolytic Cells','galv']]};
 for(const z in PLAN){const ps=R(`partsOf('${z}')`)||[];ok(ps.length===PLAN[z].length,`${z} has ${PLAN[z].length} lessons`);
  PLAN[z].forEach(([t,sim],q)=>{ok(ps[q]&&ps[q].title===t,`${z} lesson ${q+1}: ${t}`);ok(R(`simFor('${z}',${q})`)===sim,`${z} lesson ${q+1} simulator ${sim}`);
   ok(R(`openBoard('${z}',{part:${q}})`)!==false&&vis('#board'),`${z} lesson ${q+1} scroll opens`);R('closeBoard()');
@@ -28,5 +30,13 @@ ok(R("niCalc({c:'pb',a:'cl',v:10}).lim")==='Cl⁻'&&Math.abs(R("niCalc({c:'pb',a
 ok(R("rdxCalc({m:'Cu',i:'Ag'}).eq")==='Cu(s) + 2Ag⁺(aq) → Cu²⁺(aq) + 2Ag(s)','copper in silver nitrate');
 ok(R("rdxCalc({m:'Mg',i:'H'}).eq")==='Mg(s) + 2H⁺(aq) → Mg²⁺(aq) + H₂(g)','magnesium in acid');
 ok(!R("rdxCalc({m:'Cu',i:'H'}).go")&&!R("rdxCalc({m:'Ag',i:'Zn'}).go"),'less active metals do nothing');
+ok(R("benCalc('hcl').bond")===-184&&Math.abs(R("benCalc('hcl').form")+184.6)<.01,'H₂ + Cl₂: −184 kJ from bonds, −184.6 from formation');
+ok(R("benCalc('ch4').bond")===-808&&Math.abs(R("benCalc('ch4').form")+802.3)<.01,'methane: −808 from bonds, −802.3 from formation');
+ok(R("benCalc('nh3').bond")===-93&&R("benCalc('eth').bond")===-124,'ammonia and ethene bond estimates');
+ok(R("mechCalc({e1:120,i:40,e2:40,h:-226}).slow")===1&&R("mechCalc({e1:60,i:20,e2:90,h:-226}).slow")===2,'the highest hill is the slow step');
+ok(Math.abs(R("Math.log(arrK(60,310)/arrK(60,300))")-60000/8.314*(1/300-1/310))<1e-9&&R("arrEa({E:60,cat:1})")===30,'Arrhenius k and the catalyst');
+ok(Math.abs(R("gkK({g:-11.4,T:298})")-99.3)<1,'ΔG° = −11.4 kJ/mol gives K ≈ 100');
+ok(Math.abs(R("(()=>{const V={g:-5.7,T:300};let b=0,bg=1e9;for(let i=1;i<1000;i++){const g=gkG(V,i/1000);if(g<bg){bg=g;b=i/1000}}const K=gkK(V);return b-K/(1+K)})()"))<.002,'the free energy curve bottoms out at K');
+ok(Math.abs(R("SIMS.heatcurve.at(20)[0]")-0)<1e-9||R("SIMS.heatcurve.at(5)[0]")===0,'ice sits at 0 °C while melting');
 ok(errs.length===0,`no console errors (${errs.length}) ${errs.slice(0,2).join(' | ')}`);
 console.log(`col units 1-4: ${fails} failures`);process.exit(fails?1:0);
