@@ -7,7 +7,7 @@ const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
  hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'galv','sky#1':'decay'},
- col:{village:'massspec','village#1':'pes','village#2':'zeff',woods:'fcharge','woods#1':'vsepr6','woods#2':'lattice',lake:'imf','lake#1':'realgas','lake#2':'beer','lake#3':'netionic','lake#4':'limit','lake#5':'redox',caves:'kinetics','caves#1':'mech','caves#2':'arrh',ember:'calor','ember#1':'bonden','ember#2':'heatcurve','ember#3':'gibbs','ember#4':'gk','ember#5':'galv',marsh:'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
+ col:{village:'massspec','village#1':'pes','village#2':'zeff',woods:'fcharge','woods#1':'vsepr6','woods#2':'lattice',lake:'imf','lake#1':'realgas','lake#2':'beer','lake#3':'netionic','lake#4':'limit','lake#5':'redox',caves:'kinetics','caves#1':'mech','caves#2':'arrh',ember:'calor','ember#1':'bonden','ember#2':'heatcurve','ember#3':'gibbs','ember#4':'gk','ember#5':'galv',marsh:'kq','marsh#1':'lechat','marsh#2':'ksp','marsh#3':'weakacid','marsh#4':'buffer','marsh#5':'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
 // A land with two lessons keeps the second lesson's simulator under 'land#1'.
 function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
 
@@ -203,6 +203,34 @@ function arrK(Ea,T){return ARR_A*Math.exp(-Ea*1000/(RGAS*T))}
 // Free energy of a mixture A ⇌ B as it reacts (per mole), and where it bottoms out.
 function gkK(V){return Math.exp(-V.g*1000/(RGAS*V.T))}
 function gkG(V,x){x=clamp(x,1e-6,1-1e-6);return x*V.g+RGAS*V.T/1000*(x*Math.log(x)+(1-x)*Math.log(1-x))}
+// ---- Deep Vale units 7 and 8 helpers ----
+// Bisection on a function that changes sign once between lo and hi.
+function bisect(f,lo,hi,n){let flo=f(lo);for(let i=0;i<(n||200);i++){const m=(lo+hi)/2,fm=f(m);if((fm<0)===(flo<0)){lo=m;flo=fm}else hi=m}return (lo+hi)/2}
+// N₂O₄ ⇌ 2NO₂ from a M of N₂O₄ and b M of NO₂: x is N₂O₄ used up (negative means some NO₂ joined back).
+function kqCalc(V){const K=Math.pow(10,V.lk),a=V.a,b=V.b,Q=a>0?b*b/a:Infinity;if(a+b/2<=0)return {K,Q:NaN,x:0,ea:0,eb:0};
+ const x=bisect(x=>(b+2*x)*(b+2*x)-K*(a-x),-b/2,a);return {K,Q,x,ea:a-x,eb:b+2*x}}
+// Haber process at equilibrium, then one change. Kc at 700 K is set so 1.00 M N₂ and 1.00 M H₂ sit with NH₃ at √K.
+const LC_K0=.5,LC_T0=700,LC_DH=-92;
+const LC_CH={n2:'Add N₂',h2:'Add H₂',nh3:'Add NH₃',rnh3:'Remove NH₃',sq:'Squeeze (smaller volume)',ex:'Expand (bigger volume)',hot:'Heat it up',cold:'Cool it down',cat:'Add a catalyst',ar:'Add argon'};
+function lcCalc(V){const a=V.amt;let n=1,h=1,m=Math.sqrt(LC_K0),T=LC_T0;
+ if(V.ch==='n2')n+=a;else if(V.ch==='h2')h+=a;else if(V.ch==='nh3')m+=a;else if(V.ch==='rnh3')m=Math.max(0,m-a*m);
+ else if(V.ch==='sq'){const f=1+a;n*=f;h*=f;m*=f}else if(V.ch==='ex'){const f=1/(1+a);n*=f;h*=f;m*=f}
+ else if(V.ch==='hot')T+=100*a;else if(V.ch==='cold')T-=100*a;
+ const K=LC_K0*Math.exp(-LC_DH*1000/RGAS*(1/T-1/LC_T0)),Q=m*m/(n*h*h*h);
+ const x=bisect(x=>(m+2*x)*(m+2*x)-K*(n-x)*Math.pow(h-3*x,3),-m/2,Math.min(n,h/3));
+ return {K,Q,T,s:[n,h,m],e:[n-x,h-3*x,m+2*x],x}}
+// Salts: formula MₘXₙ, Ksp at 25 °C, the salt that adds the common anion.
+const KSP={AgCl:['AgCl',1,1,1.8e-10,'Ag⁺','Cl⁻','NaCl'],BaSO4:['BaSO₄',1,1,1.1e-10,'Ba²⁺','SO₄²⁻','Na₂SO₄'],PbI2:['PbI₂',1,2,9.8e-9,'Pb²⁺','I⁻','NaI'],CaF2:['CaF₂',1,2,3.5e-11,'Ca²⁺','F⁻','NaF'],Ag2CrO4:['Ag₂CrO₄',2,1,1.1e-12,'Ag⁺','CrO₄²⁻','Na₂CrO₄']};
+function kspS(k,c){const [,m,n,K]=KSP[k];return Math.exp(bisect(ls=>{const s=Math.exp(ls);return m*Math.log(m*s)+n*Math.log(n*s+c)-Math.log(K)},-60,2))}
+// Acids for the pH and buffer labs: name, pKa (null for strong).
+const WACID={hcl:['HCl (strong)',null],hf:['HF',3.17],acetic:['Acetic acid',4.74],hocl:['HOCl',7.54],nh4:['NH₄⁺',9.25]};
+// [H⁺] of an acid at total concentration C from the full charge balance, water included.
+function waH(pKa,C){const Kw=1e-14;if(pKa==null)return C/2+Math.sqrt(C*C/4+Kw);const Ka=Math.pow(10,-pKa);
+ return Math.pow(10,-bisect(p=>{const H=Math.pow(10,-p);return H-C*Ka/(Ka+H)-Kw/H},0,14))}
+// Buffer in 100 mL: HA and A⁻ (as its sodium salt) in mmol, plus strong acid (add < 0) or strong base (add > 0) in mmol.
+function bufPH(pKa,ha,a,add){const V=.1,Ka=Math.pow(10,-pKa),Kw=1e-14,Ct=(ha+a)/1000/V,Na=(a+Math.max(0,add))/1000/V,Cl=Math.max(0,-add)/1000/V;
+ return bisect(p=>{const H=Math.pow(10,-p);return H+Na-Kw/H-Cl-Ct*Ka/(Ka+H)},0,14)}
+function waterPH(add){const V=.1,c=Math.abs(add)/1000/V,h=c/2+Math.sqrt(c*c/4+1e-14);return add<0?-Math.log10(h):add>0?14+Math.log10(h):7}
 const SIMS={
  // ===== Little Keeper =====
  pstate:{title:'Ice, water, steam',who:'tull',pre:true,
@@ -665,6 +693,58 @@ const SIMS={
    ctext(c,'Q = K',pw+20+(clamp(lK,-4,4)+4)/8*(W-pw-28)+3,Y+h-6,{sz:10,col:GRN})},
   out(V){const K=gkK(V),G=V.g+RGAS*V.T/1000*Math.LN10*V.q,Q=Math.pow(10,V.q);
    return `K = e<sup>−ΔG°/RT</sup> = <b>${sci(K,3)}</b> ${V.g<0?'(more than 1: products favored)':V.g>0?'(less than 1: reactants favored)':'(exactly 1)'}<br>ΔG = ΔG° + RT ln Q = ${s_fx(V.g,1)} + ${s_fx(RGAS*V.T/1000*Math.LN10*V.q,1)} = <b>${s_fx(G,1)} kJ/mol</b><br>${Math.abs(G)<.3?'ΔG ≈ 0: the mixture is at equilibrium, Q = K.':G<0?'ΔG is negative, so the reaction runs forward until Q grows to K.':'ΔG is positive, so the reaction runs backward until Q shrinks to K.'}`}},
+ kq:{title:'K and Q',ctl:[{k:'a',l:'Starting [N₂O₄] (M)',min:0,max:1,st:.05,v:.5,f:v=>s_fx(v,2)+' M'},{k:'b',l:'Starting [NO₂] (M)',min:0,max:.5,st:.01,v:.1,f:v=>s_fx(v,2)+' M'},{k:'lk',l:'K (set by the temperature)',min:-3,max:1,st:.1,v:-2.3,f:v=>sci(Math.pow(10,v),2)}],
+  draw(c,W,H,V){const r=kqCalc(V),cv=(c0,ce,t)=>t<1?c0:ce+(c0-ce)*Math.exp(-(t-1)),top=Math.max(V.a,V.b,r.ea,r.eb,.05)*1.15,h1=H-72,o={x0:0,x1:8,y0:0,y1:top};
+   chart(c,34,8,W-44,h1,{...o,fn:t=>cv(V.a,r.ea,t),col:BLU,vl:[[1,CH2]]});chart(c,34,8,W-44,h1,{...o,fn:t=>cv(V.b,r.eb,t),col:'#ffb86b',xl:'time',yl:'M'});
+   ctext(c,'N₂O₄',W-14,8+Math.max(14,h1-r.ea/top*h1)-4,{al:'right',sz:11,col:BLU});ctext(c,'NO₂',W-14,8+Math.max(26,h1-r.eb/top*h1)-4,{al:'right',sz:11,col:'#ffb86b'});
+   // a log line comparing Q with K
+   const y=H-22,x0=34,x1=W-10,lg=v=>x0+(clamp(Math.log10(v),-4,2)+4)/6*(x1-x0);c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();
+   [-4,-2,0,2].forEach(e=>{const x=x0+(e+4)/6*(x1-x0);c.beginPath();c.moveTo(x,y-3);c.lineTo(x,y+3);c.stroke();ctext(c,'10'+supN(e),x,y+14,{al:'center',sz:9,col:CH2})});
+   const xk=lg(r.K);c.fillStyle=GRN;c.fillRect(xk-1.5,y-12,3,24);ctext(c,'K',xk,y-15,{al:'center',sz:11,col:GRN});
+   if(isFinite(r.Q)&&r.Q>0){const xq=lg(r.Q);dot(c,xq,y,5,YEL,'#3a2a00');ctext(c,'Q',xq,y-9,{al:'center',sz:11,col:YEL});if(Math.abs(xq-xk)>16){c.strokeStyle=YEL;c.beginPath();const d=Math.sign(xk-xq);c.moveTo(xq+d*8,y+8);c.lineTo(xk-d*6,y+8);c.lineTo(xk-d*11,y+4);c.stroke()}}
+   else ctext(c,'Q = 0',x0+2,y-8,{sz:11,col:YEL})},
+  out(V){const r=kqCalc(V),dir=!(r.Q>0)?'Q = 0, so it runs forward.':r.Q===Infinity?'No N₂O₄, so Q is infinite and it runs backward.':Math.abs(Math.log10(r.Q/r.K))<.02?'Q = K: already at equilibrium.':r.Q<r.K?'Q &lt; K, so it <b>runs forward</b> and makes NO₂.':'Q &gt; K, so it <b>runs backward</b> and makes N₂O₄.';
+   const q=isFinite(r.Q)?sci(r.Q,2):'∞',x=r.x,sg=x>=0?'−':'+',sg2=x>=0?'+':'−';
+   return `Q = [NO₂]² ÷ [N₂O₄] = ${q} &nbsp; K = ${sci(r.K,2)}<br>${dir}<br>ICE: N₂O₄ ${s_fx(V.a,2)} ${sg} ${s_fx(Math.abs(x),3)} = <b>${s_fx(r.ea,3)} M</b>, NO₂ ${s_fx(V.b,2)} ${sg2} 2(${s_fx(Math.abs(x),3)}) = <b>${s_fx(r.eb,3)} M</b>`}},
+ lechat:{title:'Le Chatelier and the Haber process',ctl:[{k:'ch',l:'Change',opts:Object.keys(LC_CH).map(k=>[k,LC_CH[k]]),v:'n2'},{k:'amt',l:'How big a change',min:.1,max:1,st:.1,v:.5,f:v=>v<=.3?'small':v<=.6?'medium':'large'}],
+  draw(c,W,H,V){const r=lcCalc(V),e0=[1,1,Math.sqrt(LC_K0)],cv=(i,t)=>t<2?e0[i]:r.e[i]+(r.s[i]-r.e[i])*Math.exp(-(t-2)*1.2),top=Math.max(...r.s,...r.e,...e0)*1.15,cols=[BLU,CH,YEL],o={x0:0,x1:8,y0:0,y1:top};
+   [0,1,2].forEach(i=>chart(c,34,22,W-44,H-48,{...o,fn:t=>cv(i,t),n:160,col:cols[i],vl:i?[]:[[2,CH2]],...(i===2?{xl:'time',yl:'M'}:{})}));
+   ['N₂','H₂','NH₃'].forEach((n,i)=>ctext(c,n,40+i*38,14,{sz:11,col:cols[i]}));ctext(c,LC_CH[V.ch],W-10,14,{al:'right',sz:11,col:CH2})},
+  out(V){const r=lcCalc(V),sh=Math.abs(r.x)<1e-4?'<b>No shift.</b>':r.x>0?'<b>Shifts right</b>, toward NH₃.':'<b>Shifts left</b>, toward N₂ and H₂.';
+   const why={n2:'Extra reactant makes Q &lt; K.',h2:'Extra reactant makes Q &lt; K.',nh3:'Extra product makes Q &gt; K.',rnh3:'Less product makes Q &lt; K.',sq:'Squeezing raises every concentration, and the left side has 4 moles of gas to the right side’s 2, so Q &lt; K.',ex:'Expanding favors the side with more gas moles: Q &gt; K.',hot:'The forward reaction is exothermic, so heating lowers K.',cold:'The forward reaction is exothermic, so cooling raises K.',cat:'A catalyst speeds both ways equally.',ar:'Argon at fixed volume changes no concentration.'}[V.ch];
+   return `N₂ + 3H₂ ⇌ 2NH₃ &nbsp; ΔH = −92 kJ<br>${why} Q = ${sci(r.Q,2)}, K = ${sci(r.K,2)}${r.T!==LC_T0?` at ${r.T} K`:''}<br>${sh} New [NH₃] = ${s_fx(r.e[2],3)} M (it was ${s_fx(Math.sqrt(LC_K0),3)} M)`}},
+ ksp:{title:'Solubility and Ksp',ctl:[{k:'s',l:'Salt',opts:Object.keys(KSP).map(k=>[k,KSP[k][0]]),v:'AgCl'},{k:'c',l:'Common ion added (M)',min:0,max:.1,st:.005,v:0,f:v=>s_fx(v,3)+' M'}],
+  draw(c,W,H,V){const pw=W*.5,k=V.s,X=34,Y=10,w=pw-42,h=H-36;
+   chart(c,X,Y,w,h,{x0:0,x1:.1,y0:-10,y1:-2,fn:cc=>Math.log10(kspS(k,cc)),mx:V.c,col:'#7fd3ff',xl:'common ion (M)',yl:'log s'});
+   const X2=pw+8,w2=W-X2-8,ks=Object.keys(KSP),rh=(H-24)/ks.length,bx=X2+52,bw=w2-56,ln=s=>clamp((Math.log10(s)+10)/8,0,1);
+   ctext(c,'s in pure water (log scale)',X2+w2,H-6,{al:'right',sz:9,col:CH2});
+   ks.forEach((q,i)=>{const y=6+i*rh,s=kspS(q,0),on=q===k;ctext(c,KSP[q][0],X2,y+rh/2+4,{sz:11,col:on?YEL:CH2});c.fillStyle=on?YEL:'rgba(243,240,228,.35)';c.fillRect(bx,y+rh*.25,bw*ln(s),rh*.4);
+    if(on&&V.c>0){c.fillStyle=BLU;c.fillRect(bx,y+rh*.68,bw*ln(kspS(q,V.c)),rh*.18)}})},
+  out(V){const [n,m,x,K,ca,an,salt]=KSP[V.s],s=kspS(V.s,0),sc=kspS(V.s,V.c),ex=m===1&&x===1?'Ksp = s²':m===1?'Ksp = s(2s)² = 4s³':'Ksp = (2s)²s = 4s³';
+   return `${n}(s) ⇌ ${m>1?m:''}${ca} + ${x>1?x:''}${an} &nbsp; Ksp = ${sci(K,2)}<br>${ex}, so s = <b>${sci(s,2)} M</b> in pure water.${V.c>0?`<br>With ${s_fx(V.c,3)} M ${an} from ${salt}: s = <b>${sci(sc,2)} M</b>, ${s_fx(s/sc,0)} times less.`:'<br>Add some '+salt+' to see the common ion effect.'}`}},
+ weakacid:{title:'Strong and weak acids',ctl:[{k:'ac',l:'Acid',opts:Object.keys(WACID).map(k=>[k,WACID[k][0]]),v:'acetic'},{k:'lc',l:'Concentration',min:-3,max:0,st:.1,v:-1,f:v=>sci(Math.pow(10,v),2)+' M'}],
+  draw(c,W,H,V){const pk=WACID[V.ac][1],C=Math.pow(10,V.lc),Hh=waH(pk,C),al=pk==null?1:1/(1+Hh*Math.pow(10,pk)),pw=W*.42,N=20,ni=al>.005?Math.max(1,Math.round(al*N)):0;
+   for(let i=0;i<N;i++){const cx=14+(i%5)*(pw-20)/5+(pw-20)/10,cy=22+Math.floor(i/5)*((H-40)/4)+(H-40)/8,io=i<ni;
+    if(io){dot(c,cx-7,cy,7,BLU,'#0b3550');dot(c,cx+9,cy-6,4,YEL,'#3a2a00')}else{dot(c,cx-3,cy,7,BLU,'#0b3550');dot(c,cx+6,cy,4,YEL,'#3a2a00')}}
+   const pc=al*100;ctext(c,`${pc>=99.5?'100':pc>=10?pc.toFixed(0):pc>=1?pc.toFixed(1):pc.toFixed(2)}% split apart`,pw/2,H-6,{al:'center',sz:10,col:CH2});
+   chart(c,pw+24,10,W-pw-32,H-36,{x0:-3,x1:0,y0:0,y1:7,fn:x=>-Math.log10(waH(pk,Math.pow(10,x))),mx:V.lc,col:'#ffd24a',xl:'log C',yl:'pH'});
+   if(pk!=null)chart(c,pw+24,10,W-pw-32,H-36,{x0:-3,x1:0,y0:0,y1:7,fn:x=>-Math.log10(waH(null,Math.pow(10,x))),col:CH2})},
+  out(V){const pk=WACID[V.ac][1],C=Math.pow(10,V.lc),Hh=waH(pk,C),pH=-Math.log10(Hh);
+   if(pk==null)return `HCl is strong: it ionizes completely, so [H⁺] = C = ${sci(C,2)} M<br>pH = <b>${s_fx(pH,2)}</b><br>Ten times more dilute: one pH unit higher.`;
+   const Ka=Math.pow(10,-pk),ap=Math.sqrt(Ka*C),pct=Hh/C*100;
+   return `Ka = ${sci(Ka,2)} &nbsp; [H⁺] = <b>${sci(Hh,2)} M</b>, pH = <b>${s_fx(pH,2)}</b><br>Shortcut √(Ka × C) = ${sci(ap,2)} M: ${pct<5?'good, x is under 5% of C.':'off, x is over 5% of C, so solve the quadratic.'}<br>${s_fx(pct,pct<1?2:1)}% ionized. Kb of the conjugate base = ${sci(1e-14/Ka,2)}. (Grey line: a strong acid.)`}},
+ buffer:{title:'Buffers',ctl:[{k:'pk',l:'Buffer pair',opts:[[4.74,'Acetic acid / acetate'],[7.21,'H₂PO₄⁻ / HPO₄²⁻'],[9.25,'NH₄⁺ / NH₃']],v:4.74},{k:'ha',l:'Weak acid HA (mmol in 100 mL)',min:0,max:10,st:.5,v:5,f:v=>s_fx(v,1)+' mmol'},
+   {k:'a',l:'Conjugate base A⁻ (mmol)',min:0,max:10,st:.5,v:5,f:v=>s_fx(v,1)+' mmol'},{k:'add',l:'Add strong acid (−) or strong base (+)',min:-10,max:10,st:.5,v:0,f:v=>v<0?s_fx(-v,1)+' mmol HCl':v>0?s_fx(v,1)+' mmol NaOH':'nothing'}],
+  draw(c,W,H,V){const pk=+V.pk,pw=W*.66;
+   chart(c,34,10,pw-42,H-36,{x0:-10,x1:10,y0:0,y1:14,fn:x=>waterPH(x),col:CH2});
+   chart(c,34,10,pw-42,H-36,{x0:-10,x1:10,y0:0,y1:14,fn:x=>bufPH(pk,V.ha,V.a,x),mx:V.add,col:GRN,xl:'acid ← added → base (mmol)',yl:'pH'});
+   ctext(c,'grey: plain water',pw-12,H-30,{al:'right',sz:10,col:CH2});
+   const ha=Math.max(0,V.ha-V.add),a=Math.max(0,V.a+V.add),X=pw+6,bw=(W-X-14)/2,hh=H-50,mx=20;
+   [[ha,'HA',BLU],[a,'A⁻','#ffb86b']].forEach(([v,l,col],i)=>{const x=X+i*(bw+6),bh=v/mx*hh;c.fillStyle=col;c.fillRect(x,10+hh-bh,bw,bh);ctext(c,l,x+bw/2,H-26,{al:'center',sz:11,col});ctext(c,s_fx(v,1),x+bw/2,6+hh-bh,{al:'center',sz:10})});
+   ctext(c,'mmol now',X+bw+3,H-10,{al:'center',sz:9,col:CH2})},
+  out(V){const pk=+V.pk,pH=bufPH(pk,V.ha,V.a,V.add),w=waterPH(V.add),ha=V.ha-V.add,a=V.a+V.add,ok=ha>0&&a>0;
+   const hh=ok?`Henderson-Hasselbalch: ${s_fx(pk,2)} + log(${s_fx(a,1)} ÷ ${s_fx(ha,1)}) = ${s_fx(pk+Math.log10(a/ha),2)}`:(ha<=0?'All the HA is used up, so the buffer is broken: extra base sets the pH.':'All the A⁻ is used up, so the buffer is broken: extra acid sets the pH.');
+   return `pH = <b>${s_fx(pH,2)}</b> &nbsp; (plain water with the same addition: ${s_fx(w,2)})<br>${hh}<br>${V.add<0?'Added H⁺ turned some A⁻ into HA.':V.add>0?'Added OH⁻ turned some HA into A⁻.':'Slide the last control to add acid or base.'}`}},
  mwd:{title:'Molar mass distribution',ctl:[{k:'mn',l:'Mₙ (kg/mol)',min:10,max:200,st:5,v:50,f:v=>v},{k:'d',l:'Dispersity Đ',min:1.05,max:3,st:.05,v:1.5,f:v=>s_fx(v,2)}],
   draw(c,W,H,V){const k=1/(V.d-1),Mn=V.mn*1000,lf=lm=>{const M=Math.pow(10,lm);return (k+1)*Math.log(M)-k*M/Mn},pk=lf(Math.log10(Mn*V.d));
    chart(c,30,12,W-44,H-46,{x0:3,x1:6.5,y0:0,y1:1.1,fn:lm=>Math.exp(lf(lm)-pk),n:200,vl:[[Math.log10(Mn),BLU],[Math.log10(Mn*V.d),RED]],xl:'log M: bigger chains to the right',yl:'amount of polymer'});

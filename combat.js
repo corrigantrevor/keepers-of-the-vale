@@ -295,6 +295,6 @@ const QUICK={
   lake:['Six lessons here: forces, gases and solutions, then three on reactions.','Start with my Boiling Point Lab.'],
   caves:['Three lessons here: rate laws, mechanisms, and catalysts.','Start with my Rate Law Lab.'],
   ember:['Six lessons here: three on heat, then three on free energy and electricity.','Start with my Calorimetry Lab.'],
-  marsh:['Weak acids only partly ionize. Halfway to the equivalence point, pH equals pKa.','Read the curve in my Weak Acid Titration Lab.'],
+  marsh:['Six lessons here: three on equilibrium, then three on acids and bases.','Start with my Equilibrium Lab.'],
   sky:['Eight lessons here: four on organic chemistry, then four on polymers.','Start with my Naming Lab.']}};
 function quickFor(z){const src=SRC();return (QUICK[src]&&QUICK[src][z])||(QUICK.gs[z])}

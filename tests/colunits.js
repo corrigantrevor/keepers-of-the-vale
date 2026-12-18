@@ -8,7 +8,8 @@ const PLAN={
  woods:[['Lewis Structures and Formal Charge','fcharge'],['VSEPR and Hybridization','vsepr6'],['Types of Solids','lattice']],
  lake:[['Forces Between Molecules','imf'],['Ideal and Real Gases','realgas'],['Solutions and Beer’s Law','beer'],['Net Ionic Equations','netionic'],['Stoichiometry and Titration','limit'],['Redox Basics','redox']],
  caves:[['Rate Laws','kinetics'],['Reaction Mechanisms','mech'],['Catalysts and Arrhenius','arrh']],
- ember:[['Enthalpy and Calorimetry','calor'],['Hess’s Law and Bond Energies','bonden'],['Phase Changes','heatcurve'],['Entropy and Free Energy','gibbs'],['Free Energy and Equilibrium','gk'],['Galvanic and Electrolytic Cells','galv']]};
+ ember:[['Enthalpy and Calorimetry','calor'],['Hess’s Law and Bond Energies','bonden'],['Phase Changes','heatcurve'],['Entropy and Free Energy','gibbs'],['Free Energy and Equilibrium','gk'],['Galvanic and Electrolytic Cells','galv']],
+ marsh:[['K and Q','kq'],['Le Chatelier’s Principle','lechat'],['Solubility and Ksp','ksp'],['pH of Strong and Weak Acids','weakacid'],['Buffers','buffer'],['Titration Curves','titr']]};
 for(const z in PLAN){const ps=R(`partsOf('${z}')`)||[];ok(ps.length===PLAN[z].length,`${z} has ${PLAN[z].length} lessons`);
  PLAN[z].forEach(([t,sim],q)=>{ok(ps[q]&&ps[q].title===t,`${z} lesson ${q+1}: ${t}`);ok(R(`simFor('${z}',${q})`)===sim,`${z} lesson ${q+1} simulator ${sim}`);
   ok(R(`openBoard('${z}',{part:${q}})`)!==false&&vis('#board'),`${z} lesson ${q+1} scroll opens`);R('closeBoard()');
@@ -38,5 +39,10 @@ ok(Math.abs(R("Math.log(arrK(60,310)/arrK(60,300))")-60000/8.314*(1/300-1/310))<
 ok(Math.abs(R("gkK({g:-11.4,T:298})")-99.3)<1,'ΔG° = −11.4 kJ/mol gives K ≈ 100');
 ok(Math.abs(R("(()=>{const V={g:-5.7,T:300};let b=0,bg=1e9;for(let i=1;i<1000;i++){const g=gkG(V,i/1000);if(g<bg){bg=g;b=i/1000}}const K=gkK(V);return b-K/(1+K)})()"))<.002,'the free energy curve bottoms out at K');
 ok(Math.abs(R("SIMS.heatcurve.at(20)[0]")-0)<1e-9||R("SIMS.heatcurve.at(5)[0]")===0,'ice sits at 0 °C while melting');
+ok(R("kqCalc({a:.5,b:.1,lk:Math.log10(.005)}).x")<0&&Math.abs(R("(()=>{const r=kqCalc({a:1,b:0,lk:Math.log10(.005)});return r.eb*r.eb/r.ea})()")-.005)<1e-6,'N₂O₄ runs backward from Q > K, and the ICE answer gives K back');
+ok(R("lcCalc({ch:'n2',amt:.5}).x")>0&&R("lcCalc({ch:'nh3',amt:.5}).x")<0&&R("lcCalc({ch:'sq',amt:.5}).x")>0&&R("lcCalc({ch:'hot',amt:.5}).x")<0&&Math.abs(R("lcCalc({ch:'cat',amt:.5}).x"))<1e-6,'Le Chatelier shifts');
+ok(Math.abs(R("kspS('AgCl',0)")-1.342e-5)<1e-7&&Math.abs(R("kspS('PbI2',0)")-1.348e-3)<1e-5&&Math.abs(R("kspS('AgCl',.1)")-1.8e-9)<1e-11,'Ksp solubilities and the common ion');
+ok(Math.abs(-Math.log10(R("waH(4.74,.1)"))-2.88)<.01&&Math.abs(-Math.log10(R("waH(null,.01)"))-2)<1e-6,'weak and strong acid pH');
+ok(Math.abs(R("bufPH(4.74,5,5,0)")-4.74)<.01&&Math.abs(R("bufPH(4.74,5,5,-1)")-4.56)<.01&&R("bufPH(4.74,5,5,8)")>11,'buffer pH, with acid added and past its capacity');
 ok(errs.length===0,`no console errors (${errs.length}) ${errs.slice(0,2).join(' | ')}`);
 console.log(`col units 1-4: ${fails} failures`);process.exit(fails?1:0);

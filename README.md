@@ -243,8 +243,8 @@ The Deep Vale follows the College Board's AP Chemistry course framework. The tab
 | 4. Chemical reactions | Tidewell Abyss, lessons 3d to 3f |
 | 5. Kinetics | Quartz Labyrinth, three lessons |
 | 6. Thermochemistry | Solar Furnace, lessons 5a to 5c |
-| 7. Equilibrium | Alchemist Mire |
-| 8. Acids and bases | Alchemist Mire |
+| 7. Equilibrium | Alchemist Mire, lessons 6a to 6c |
+| 8. Acids and bases | Alchemist Mire, lessons 6d to 6f |
 | 9. Applications of thermodynamics (entropy, free energy, electrochemistry) | Solar Furnace, lessons 5d to 5f |
 | Beyond AP: intro organic chemistry (naming, isomers, mechanisms, key reactions) and polymer chemistry (structure, step growth, chain growth and RAFT, molar mass and properties) | Celestial Library, eight lessons |
 
@@ -349,14 +349,33 @@ Three lessons on heat (AP unit 6), then three on free energy and electrochemistr
 - Calculate E°cell and connect it to ΔG° (ΔG° = −nFE°) and K.
 - Use Faraday's constant for electrolysis and plating problems.
 
-#### 6. Alchemist Mire: Equilibrium, Acids and Bases (Weak Acid Titration Lab)
+#### 6. Alchemist Mire: Equilibrium, Acids and Bases (six lessons)
 
-The player titrates acetic acid with NaOH and reads the whole curve.
-- Use ICE tables, Q versus K, and Kp and Kc.
-- Calculate the pH of weak acids, at the half-equivalence point (pH = pKa) and at equivalence; choose an indicator.
-- Use the Henderson-Hasselbalch equation for buffers and choose a buffer for a target pH.
+Three lessons on equilibrium (AP unit 7), then three on acids and bases (AP unit 8).
+
+**6a. K and Q (Equilibrium Lab)**
+- Write K expressions (Kc and Kp) and compare Q with K to predict which way a mixture runs.
+- Solve for equilibrium amounts with an ICE table.
+
+**6b. Le Chatelier's Principle (Le Chatelier Lab)**
+- Predict the shift when a reactant or product is added or removed, the volume changes, or the temperature changes, using the Haber process.
+- Explain why only temperature changes K, and why a catalyst or an inert gas at fixed volume causes no shift.
+
+**6c. Solubility and Ksp (Solubility Lab)**
+- Calculate molar solubility from Ksp for 1:1, 1:2 and 2:1 salts, and compare solubilities.
+- Explain and calculate the common ion effect.
+
+**6d. pH of Strong and Weak Acids (pH Lab)**
+- Calculate the pH of strong and weak acids, check the 5% shortcut, and find percent ionization.
 - Relate Ka, Kb and Kw, and rank acid strength from structure.
-- Calculate molar solubility from Ksp and explain the common ion effect.
+
+**6e. Buffers (Buffer Lab)**
+- Use the Henderson-Hasselbalch equation, and choose a buffer for a target pH.
+- Show how a buffer absorbs added acid or base, and what happens past its capacity.
+
+**6f. Titration Curves (Weak Acid Titration Lab)**
+- The player titrates acetic acid with NaOH and reads the whole curve.
+- Find the pH at the start, at half-equivalence (pH = pKa) and at equivalence, and choose an indicator.
 
 #### 7. Celestial Library: Organic and Polymer Chemistry (eight lessons)
 
@@ -458,7 +477,7 @@ Each land has a simulator with sliders or buttons for the variables in its key e
 | 3 | **Ice, water, steam**: cold to hot | **Heat up the particles**: temperature → particles locked in a lattice, sliding as a liquid, flying as a gas | **Gas in a piston**: V, T and n → P = nRT/V and the average speed of N₂ molecules | Six simulators. **Boiling points** (3a): two molecules → boiling points and their forces, and why one boils higher. **Real gases** (3b): gas, P and T → van der Waals PV/nRT against pressure and real against ideal volume. **Beer's law** (3c): ε, b and c → A = εbc and %T. **Precipitates** (3d): two solutions and volume → the solid, net ionic equation, spectators and limiting ion. **Limiting reactant** (3e). **Metals in solutions** (3f): metal and solution → plating or bubbles, the balanced redox equation and the activity series |
 | 4 | | **Balance the charges**: metal and nonmetal ions → the formula and name of the ionic compound | **Limiting reactant**: moles of H₂ and O₂ → which runs out, product and leftovers in mol and g | Three simulators. **Rate laws** (4a): order, k and [A]₀ → half-life, and [A], ln[A] or 1/[A] against time to find the straight plot. **Two-step mechanism** (4b): both hills, the intermediate and ΔH → the energy diagram, the slow step and its rate law. **Arrhenius and catalysts** (4c): T, Ea and a catalyst → the share of collisions over the hill, k, and the ln k against 1/T plot |
 | 5 | | **Balance the equation**: coefficients → atom counts on each side | Two simulators. **Coffee-cup calorimeter** (5a): reaction (neutralization, magnesium in acid, or baking soda in acid), amount that reacts and mass of water → q, ΔT, final temperature, exothermic or endothermic, with an energy diagram. **Collisions and reaction rate** (5b): temperature, concentration, activation energy and catalyst → A and B particles colliding and reacting, the energy hill with Ea, [A] falling over time, rate = k[A][B], the fraction of collisions with enough energy (e^(−Ea/RT)) and how many times faster or slower than the starting conditions | Six simulators. **Coffee-cup calorimeter** (5a). **Bond energies and Hess's law** (5b): reaction, method, direction and multiplier → bonds broken and made, or formation enthalpies, and ΔH. **Heating curve of water** (5c): heat added → particles melting and boiling and the temperature. **Free energy** (5d): a reaction or your own ΔH, ΔS and T → ΔG = ΔH − TΔS and K. **Free energy and K** (5e): ΔG°, T and log Q → the free energy of the mixture rolling to equilibrium and ΔG against log Q. **Galvanic cell** (5f) |
-| 6 | **Mix the colors**: two potion colors → the new color | **pH and cabbage juice**: pH → acid, neutral or base, how many times more acidic, an everyday example and the cabbage juice color | **pH, [H⁺] and indicators**: pH → [H⁺], pOH, [OH⁻], Kw and indicator colors | **Weak acid titration**: acid, pKa and base added → pH from the full charge balance, buffer region, half-equivalence and equivalence |
+| 6 | **Mix the colors**: two potion colors → the new color | **pH and cabbage juice**: pH → acid, neutral or base, how many times more acidic, an everyday example and the cabbage juice color | **pH, [H⁺] and indicators**: pH → [H⁺], pOH, [OH⁻], Kw and indicator colors | Six simulators. **K and Q** (6a): starting N₂O₄ and NO₂ and K → Q, which way it runs, the ICE answer and both concentrations over time. **Le Chatelier and the Haber process** (6b): a change (add or remove a gas, squeeze, heat, cool, a catalyst or argon) and how big → the shift, the new Q and K, and the curves settling. **Solubility and Ksp** (6c): salt and common ion added → molar solubility and how the salts compare. **Strong and weak acids** (6d): acid and concentration → [H⁺], pH, percent ionized and the 5% check, with a strong acid for comparison. **Buffers** (6e): acid or base added → pH with and without the buffer, and the HA and A⁻ left. **Weak acid titration** (6f): acid, pKa and base added → pH from the full charge balance, buffer region, half-equivalence and equivalence |
 | 7 | | **Grams to moles**: substance and mass → molar mass, moles and number of particles | **Galvanic cell** (7a): anode and cathode metals and both ion concentrations → voltmeter reading, electrons moving through the wire, ions leaving the anode and reaching the cathode, the half-reactions, E°cell, the Nernst voltage and ΔG. **Half-life** (7b): isotope and time → amount left, (½)ⁿ and the nuclear equation | Eight simulators. **Name a molecule** (7a): chain length, main group and position → skeletal formula, IUPAC name and formula. **Spin a bond** (7b): rotation → Newman projection and the energy curve for butane or ethane. **Substitution or elimination** (7c): substrate, reagent, solvent and temperature → the SN1, SN2, E1 and E2 mix and rate law. **Make an ester** (7d): alcohol ratio and water removed → equilibrium yield (K ≈ 4). **Polymer shapes** (7e): shape and copolymer type. **Step-growth chains** (7f): p and balance r → Xₙ, Mₙ and Đ. **Free radical or RAFT** (7g): conversion and [M]₀/[CTA]₀ → Mₙ against conversion and Đ. **Molar mass distribution** (7h): Mₙ and Đ → the distribution, Mw and Tg by Flory–Fox |
 
 Learning objectives the simulators support:
@@ -470,12 +489,13 @@ Learning objectives the simulators support:
 - Read a titration curve, a concentration-time curve and integrated rate-law plots, and find pKa and reaction order from them (Starforge Reaches, Deep Vale).
 - Explain periodic trends with effective nuclear charge, and predict shape and hybridization from electron domains (Deep Vale).
 - Read a two-step energy diagram, find Ea from an Arrhenius plot, estimate ΔH from bond energies, and link ΔG° to K (Deep Vale).
+- Compare Q with K, predict Le Chatelier shifts, find molar solubility from Ksp, and calculate weak acid and buffer pH (Deep Vale).
 - Read mass spectra and photoelectron spectra, choose Lewis structures by formal charge, and explain real-gas behavior, precipitation and metal activity (Deep Vale).
 - Predict organic reaction pathways and polymer chain lengths, and connect molar mass to properties (Deep Vale).
 
 ### Topic library (Starforge Reaches and Deep Vale)
 
-The two realms have a **topic library** that lists all its topics in order (nine in the Starforge Reaches, where thermochemistry and kinetics, and electrochemistry and nuclear chemistry, are separate lessons, and thirty-two in the Deep Vale so far, where AP units 1 to 6 and 9 have three lessons each and the Celestial Library teaches eight separate organic and polymer lessons), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
+The two realms have a **topic library** that lists all its topics in order (nine in the Starforge Reaches, where thermochemistry and kinetics, and electrochemistry and nuclear chemistry, are separate lessons, and thirty-five in the Deep Vale, where every AP unit has three lessons and the Celestial Library teaches eight separate organic and polymer lessons), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
 
 - **Lesson**: its lesson scroll.
 - **Simulator**: its simulator.

@@ -267,12 +267,37 @@ const BOARDS={
    BS('Watch me plate copper','Current times time gives charge.',
     bq('2.00 A for 965 s'),bt('q = 1930 C = 0.0200 mol e⁻'),bt('Cu²⁺ + 2e⁻ → Cu, so 0.0100 mol Cu'),by('0.0100 × 63.55 = 0.636 g'))],
   marsh:[
+   BS('Q against K','Compare them to see which way it runs.',
+    btab([['Q &lt; K','forward, makes products'],['Q = K','at equilibrium'],['Q &gt; K','backward, makes reactants']],['Compare','It runs'])),
+   BS('Watch me find Q','Same form as K, but right now.',
+    be('N₂O₄ ⇌ 2NO₂ &nbsp; K = 0.0050'),bq('0.50 M N₂O₄ and 0.10 M NO₂'),bt('Q = 0.10² ÷ 0.50 = 0.020'),by('Q &gt; K, so it runs backward')),
+   BS('Changing the reaction','K changes with the equation.',
+    btab([['flip it','1 ÷ K'],['double it','K²'],['add two reactions','K₁ × K₂']],['Do this','New K']))],
+  'marsh#1':[
+   BS('Le Chatelier','Push on it and it pushes back.',
+    btab([['add reactant','toward products'],['remove product','toward products'],['smaller volume','fewer gas moles'],['catalyst','no shift']],['Change','Shift'])),
+   BS('Temperature is special','Heat changes K itself.',
+    be('N₂ + 3H₂ ⇌ 2NH₃ + heat'),bt('Exothermic: heat is like a product.'),by('Warmer: shifts left and K falls'))],
+  'marsh#2':[
+   BS('Ksp','The solid stays out of the expression.',
+    be('PbI₂(s) ⇌ Pb²⁺ + 2I⁻'),be('Ksp = [Pb²⁺][I⁻]² = s(2s)² = 4s³')),
+   BS('Watch me add a common ion','Less dissolves.',
+    bq('AgCl in 0.10 M NaCl, Ksp = 1.8 × 10⁻¹⁰'),bt('s × 0.10 = 1.8 × 10⁻¹⁰'),by('s = 1.8 × 10⁻⁹ M, down from 1.3 × 10⁻⁵ M'))],
+  'marsh#3':[
+   BS('Strong or weak','Strong acids go all the way.',
+    btab([['HCl, HNO₃, H₂SO₄','all the way','[H⁺] = C'],['acetic, HF, NH₄⁺','a little','use Ka']],['Acid','Ionizes','pH from'])),
    BS('A weak acid','Weak acids only partly ionize.',
-    be('HA ⇌ H⁺ + A⁻'),bq('0.10 M acetic acid, Ka = 1.8 × 10⁻⁵'),be('x² ÷ 0.10 = 1.8 × 10⁻⁵'),by('x = 1.3 × 10⁻³ M, so pH = 2.87')),
-   BS('Watch me read the curve','Halfway there, p H equals p K a.',
-    bt('Halfway to the equivalence point, [HA] = [A⁻].'),be('pH = pKa + log([A⁻] ÷ [HA])'),by('pH = pKa = 4.74'),bt('At equivalence only A⁻ is left, so the pH is above 7. Phenolphthalein is a good indicator.')),
+    be('HA ⇌ H⁺ + A⁻'),bq('0.10 M acetic acid, Ka = 1.8 × 10⁻⁵'),be('x² ÷ 0.10 = 1.8 × 10⁻⁵'),by('x = 1.3 × 10⁻³ M, so pH = 2.87'))],
+  'marsh#4':[
    BS('Buffers','Pick a p K a near the p H you want.',
-    bt('A buffer is a weak acid and its conjugate base. It soaks up added acid or base.'),bt('Choose an acid whose pKa is close to the pH you want.'))],
+    be('pH = pKa + log([A⁻] ÷ [HA])'),bt('A buffer is a weak acid and its conjugate base. It soaks up added acid or base.')),
+   BS('Watch me add acid to a buffer','The base soaks it up.',
+    bq('5.0 mmol HA and 5.0 mmol A⁻, add 1.0 mmol HCl'),bt('A⁻ + H⁺ → HA: now 4.0 mmol A⁻ and 6.0 mmol HA'),by('pH = 4.74 + log(4.0 ÷ 6.0) = 4.56'))],
+  'marsh#5':[
+   BS('Watch me read the curve','Halfway there, p H equals p K a.',
+    bt('Halfway to the equivalence point, [HA] = [A⁻].'),be('pH = pKa + log([A⁻] ÷ [HA])'),by('pH = pKa = 4.74')),
+   BS('The equivalence point','For a weak acid, it is above seven.',
+    bt('At equivalence only A⁻ is left, so the pH is above 7.'),bt('Phenolphthalein changes near pH 9, so it is a good indicator.'))],
   sky:[
    BS('Counting carbons','Meth, eth, prop, but: one, two, three, four.',
     btab([['meth','1','pent','5'],['eth','2','hex','6'],['prop','3','hept','7'],['but','4','oct','8']],['Prefix','C','Prefix','C']),bt('Every corner and line end of a skeletal formula is one carbon.')),
