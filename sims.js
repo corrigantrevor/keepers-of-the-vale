@@ -6,9 +6,10 @@
 const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
- hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'heatcurve',marsh:'phlog',sky:'decay'},
+ hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'decay'},
  col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'polymer'}};
-function simFor(z){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return m[z]||null}
+// A land with two lessons keeps the second lesson's simulator under 'land#1'.
+function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
 
 const SUPC='⁰¹²³⁴⁵⁶⁷⁸⁹',SUBC='₀₁₂₃₄₅₆₇₈₉';
 const supN=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>SUPC[d]);
@@ -82,7 +83,9 @@ const ISOT={c14:['Carbon-14',5730,'years','¹⁴₆C → ¹⁴₇N + ⁰₋₁e'
 function slater(Z){const sh=shellsOf(Z).slice(0,3);if(Z>18)return null;const n=sh.length,same=sh[n-1]-1,inner=n>=2?sh[n-2]:0,deep=n>=3?sh[0]:0;
  return Z-(same*(n===1?.30:.35)+inner*(n===1?0:.85)+deep*1)}
 const s_PTZ=Z=>(typeof PT!=='undefined'?PT[Z-1]:null);
-const GIBBS={ice:['Ice melting',6.01,22.0,300],lime:['Limestone breaking down',178.3,160.6,1200],nh3:['Making ammonia',-92.2,-198.7,298]};
+// [name, equation, ΔH (kJ per mol of the first reactant, from standard enthalpies of formation), makes a gas]
+const CALR={neut:['Acid + base: HCl + NaOH','H⁺ + OH⁻ → H₂O',-55.8,0],mg:['Magnesium + hydrochloric acid','Mg + 2HCl → MgCl₂ + H₂',-462.6,1],soda:['Baking soda + hydrochloric acid','NaHCO₃ + HCl → NaCl + H₂O + CO₂',31.4,1]};
+const GIBBS={lime:['Limestone breaking down',178.3,160.6,1200],nh3:['Making ammonia',-92.2,-198.7,298],n2o4:['N₂O₄ splitting into 2 NO₂',57.2,175.8,298]};
 const ACIDS={acetic:['acetic acid',4.74],formic:['formic acid',3.75],benzoic:['benzoic acid',4.20],ammonium:['ammonium ion',9.25]};
 function titrPH(pKa,Vb){const Ca=.1,Va=25,Cb=.1,Ka=Math.pow(10,-pKa),Kw=1e-14,Vt=Va+Vb,Ct=Ca*Va/Vt,Na=Cb*Vb/Vt;
  let lo=-15,hi=1;for(let i=0;i<80;i++){const m=(lo+hi)/2,h=Math.pow(10,m);const f=h+Na-Ka*Ct/(Ka+h)-Kw/h;if(f>0)hi=m;else lo=m}return -(lo+hi)/2}
@@ -181,14 +184,70 @@ const SIMS={
    grid([[w,'#e85a4f',1,'#f4f4f4'],[lh,'#f4f4f4',1],[lo,'#e85a4f',1]],W*.56);c.strokeStyle=CH2;c.beginPath();c.moveTo(W/2,8);c.lineTo(W/2,H-8);c.stroke();ctext(c,'each molecule = 0.5 mol',W/2,H-6,{al:'center',sz:9,col:CH2})},
   out(V){const {w,lh,lo}=SIMS.limit.calc(V);const lim=V.h===0||V.o===0?'Nothing reacts without both.':lh===0&&lo===0?'Both run out together: exactly the right ratio.':lh===0?'<b>H₂ is limiting</b>; O₂ is in excess.':'<b>O₂ is limiting</b>; H₂ is in excess.';
    return `2H₂ + O₂ → 2H₂O<br>${lim}<br>Makes <b>${s_fx(w,1)} mol H₂O</b> = ${s_fx(w*18.02,1)} g. Left over: ${s_fx(lh,1)} mol H₂, ${s_fx(lo,2)} mol O₂.`}},
- heatcurve:{title:'Heating curve of water',ctl:[{k:'q',l:'Heat added to 18.0 g of ice at −20 °C (kJ)',min:0,max:60,st:.1,v:0,f:v=>s_fx(v,1)+' kJ'}],
-  K:(()=>{const m=18.02,a=m*2.09*20/1000,b=6.01,c=m*4.18*100/1000,d=40.7;return {m,a,b,c,d}})(),
-  at(q){const {m,a,b,c,d}=SIMS.heatcurve.K;if(q<a)return [ -20+q*1000/(m*2.09),0,0,'q = mcΔT (ice, c = 2.09 J/g·°C)'];if(q<a+b)return [0,0,(q-a)/b,'q = n × ΔH fus (6.01 kJ/mol)'];
-   if(q<a+b+c)return [(q-a-b)*1000/(m*4.18),1,0,'q = mcΔT (water, c = 4.18 J/g·°C)'];if(q<a+b+c+d)return [100,1,(q-a-b-c)/d,'q = n × ΔH vap (40.7 kJ/mol)'];return [100+(q-a-b-c-d)*1000/(m*2.01),2,0,'q = mcΔT (steam, c = 2.01 J/g·°C)']},
-  draw(c,W,H,V,st,dt){partsInit(st,24);const [T,p,f]=SIMS.heatcurve.at(V.q);const pw=W*.42;partsDraw(c,6,6,pw,H-12,st,dt,p,f,clamp((T+20)/260,0,1));
-   chart(c,pw+22,10,W-pw-30,H-34,{x0:0,x1:60,y0:-30,y1:250,fn:q=>SIMS.heatcurve.at(q)[0],mx:V.q,xl:'heat added (kJ)',yl:'T (°C)',col:'#ff9f6b',vl:[]})},
-  out(V){const [T,p,f,eq]=SIMS.heatcurve.at(V.q);const name=f?(p===0?`Melting: ${Math.round(f*100)}% melted`:`Boiling: ${Math.round(f*100)}% boiled`):['Solid ice','Liquid water','Steam'][p];
-   return `<b>${name}</b>, T = ${s_fx(T,1)} °C<br>Now using ${eq}<br>While it melts or boils, the heat goes into breaking particles free, so T stays flat.`}},
+ // Thermochemistry: a coffee-cup calorimeter with real reactions. The heat the reaction gives off (or takes in) warms (or cools) the water.
+ calor:{title:'Coffee-cup calorimeter',ctl:[{k:'r',l:'Reaction',opts:Object.keys(CALR).map(k=>[k,CALR[k][0]]),v:'neut'},{k:'n',l:'Amount that reacts (mmol)',min:5,max:50,st:1,v:50,f:v=>v+' mmol'},{k:'m',l:'Water in the cup (g)',min:50,max:200,st:5,v:100,f:v=>v+' g'}],
+  calc(V){const R=CALR[V.r]||CALR.neut,dH=R[2],qr=V.n/1000*dH,qw=-qr,dT=qw*1000/(V.m*4.18);return {R,dH,qr,qw,dT,Tf:22+dT}},
+  draw(c,W,H,V,st,dt){const k=SIMS.calor.calc(V);st.t=(st.t||0)+dt;const goal=clamp(k.Tf,0,100);st.T=st.T==null?22:lerp(st.T,goal,Math.min(1,dt*2.2));
+   const cw=Math.min(W*.28,150),cx=12,cy=H*.24,ch=H*.68,lv=.35+.5*(V.m-50)/150,ly=cy+ch*(1-lv);
+   c.fillStyle='#9aa3ad';c.fillRect(cx-4,cy-10,cw+8,8);
+   const edge=y=>cw*.08*(y-cy)/ch;
+   c.fillStyle=mixHex('#6fb6ff','#ff8a6b',clamp((st.T-12)/30,0,1));c.beginPath();c.moveTo(cx+edge(ly),ly);c.lineTo(cx+cw-edge(ly),ly);c.lineTo(cx+cw*.92,cy+ch);c.lineTo(cx+cw*.08,cy+ch);c.closePath();c.fill();
+   if(k.R[3])for(let i=0;i<10;i++){const f=((st.t*.45+i*.137)%1),y=cy+ch-f*(cy+ch-ly-4),x=cx+cw*(.2+.6*((i*.618)%1))+Math.sin(st.t*3+i)*3;dot(c,x,y,2+(i%3),'rgba(255,255,255,.7)')}
+   c.strokeStyle=CH;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+cw*.08,cy+ch);c.lineTo(cx+cw*.92,cy+ch);c.lineTo(cx+cw,cy);c.stroke();
+   const tx=cx+cw+14,t0=10,t1=H-26,ty=T=>t1-(clamp(T,0,100)/100)*(t1-t0);
+   c.fillStyle='#f3f0e4';c.fillRect(tx-4,t0,8,t1-t0);dot(c,tx,t1+7,8,RED);c.fillStyle=RED;c.fillRect(tx-2,ty(st.T),4,t1-ty(st.T)+4);
+   c.strokeStyle=YEL;c.setLineDash([3,3]);c.beginPath();c.moveTo(tx-9,ty(22));c.lineTo(tx+9,ty(22));c.stroke();c.setLineDash([]);
+   ctext(c,s_fx(st.T,1)+' °C',tx+12,Math.max(18,ty(st.T)+4),{sz:12});ctext(c,'start 22 °C',tx+12,ty(22)+16,{sz:9,col:CH2});
+   const X=Math.max(tx+70,W*.5),w=W-X-8;if(w<90)return;
+   const exo=k.dH<0,yR=exo?H*.38:H*.7,yP=exo?H*.7:H*.38;
+   ctext(c,'Energy diagram',X,14,{sz:11,col:CH2});c.lineWidth=3;c.strokeStyle=CH;
+   c.beginPath();c.moveTo(X,yR);c.lineTo(X+w*.38,yR);c.stroke();c.beginPath();c.moveTo(X+w*.62,yP);c.lineTo(X+w,yP);c.stroke();
+   ctext(c,'reactants',X+w*.19,yR-6,{al:'center',sz:11});ctext(c,'products',X+w*.81,yP-6,{al:'center',sz:11});
+   const ax=X+w*.5;c.strokeStyle=exo?RED:BLU;c.lineWidth=2;c.beginPath();c.moveTo(ax,yR);c.lineTo(ax,yP);c.stroke();
+   c.beginPath();c.moveTo(ax-5,yP+(exo?-7:7));c.lineTo(ax,yP);c.lineTo(ax+5,yP+(exo?-7:7));c.stroke();
+   ctext(c,`ΔH = ${k.dH>0?'+':'−'}${Math.abs(k.dH)} kJ/mol`,ax,H-10,{al:'center',sz:11,col:exo?RED:BLU});
+   ctext(c,exo?'heat flows out to the water':'heat flows in from the water',ax,H-24,{al:'center',sz:10,col:CH2})},
+  out(V){const k=SIMS.calor.calc(V),sg=x=>(x>0?'+':'')+String(x).replace('-','−');
+   return `${k.R[1]} &nbsp; ΔH = ${sg(k.dH)} kJ/mol<br>q of reaction = n × ΔH = ${s_fx(V.n/1000,3)} mol × ${sg(k.dH)} = <b>${sg(+s_fx(k.qr,2))} kJ</b><br>The water gets the opposite: ΔT = q ÷ (m c) = ${sg(Math.round(k.qw*1000))} J ÷ (${V.m} × 4.18) = <b>${sg(+s_fx(k.dT,1))} °C</b>, so ${s_fx(Math.min(k.Tf,100),1)} °C<br>${k.dH<0?'Exothermic: the water warms up.':'Endothermic: the water cools down.'}${k.Tf>=100?' <b>The water would boil.</b> Use more water or less reactant.':''}`}},
+ // Kinetics: A and B fly around and react only when a collision clears the activation energy.
+ collide:{title:'Collisions and reaction rate',ctl:[{k:'T',l:'Temperature T (K)',min:250,max:500,st:10,v:300,f:v=>v+' K'},{k:'c',l:'Starting [A] = [B] (M)',min:.5,max:2,st:.25,v:1,f:v=>s_fx(v,2)+' M'},{k:'E',l:'Activation energy Ea (kJ/mol)',min:20,max:100,st:5,v:50,f:v=>v+' kJ/mol'},{k:'cat',l:'Catalyst',opts:[[0,'None'],[1,'Added']],v:0}],
+  set(V,k){if(SM)SM.st.reset=1},
+  Ea(V){return V.cat?V.E*.6:V.E},                                  // this catalyst's path has a hill 40% lower
+  f(V){return Math.exp(-SIMS.collide.Ea(V)*1000/(8.314*V.T))},     // share of collisions with enough energy
+  pvis(V){return Math.exp(-SIMS.collide.Ea(V)*1000/(8.314*V.T)/10)},// the same, with the hill shrunk so the picture shows reactions
+  draw(c,W,H,V,st,dt){const sp=SIMS.collide,bx=8,by=8,bw=Math.max(120,W*.5),bh=H-16,r=6,N=Math.round(V.c*10);
+   if(!st.P||st.reset||(st.end&&st.t-st.end>2.5)){st.reset=0;st.end=0;st.t=0;st.hist=[[0,V.c]];st.fl=[];st.ns=0;
+    const sd=()=>Math.sqrt(-2*Math.log(Math.random()+1e-9))*.7;   // speeds spread like a real gas
+    st.P=[];for(let i=0;i<2*N;i++){const a=Math.random()*6.283,v=sd();st.P.push({k:i<N?'A':'B',x:bx+r+Math.random()*(bw-2*r),y:by+r+Math.random()*(bh-2*r),vx:Math.cos(a)*v,vy:Math.sin(a)*v})}}
+   st.t+=dt;const base=46*Math.sqrt(V.T/300),pv=sp.pvis(V);
+   for(const q of st.P){q.x+=q.vx*base*dt;q.y+=q.vy*base*dt;if(q.x<bx+r){q.x=bx+r;q.vx=Math.abs(q.vx)}if(q.x>bx+bw-r){q.x=bx+bw-r;q.vx=-Math.abs(q.vx)}if(q.y<by+r){q.y=by+r;q.vy=Math.abs(q.vy)}if(q.y>by+bh-r){q.y=by+bh-r;q.vy=-Math.abs(q.vy)}}
+   const gone=new Set();
+   for(let i=0;i<st.P.length;i++)for(let j=i+1;j<st.P.length;j++){const a=st.P[i],b=st.P[j];if(gone.has(a)||gone.has(b))continue;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>4*r*r||d2===0)continue;
+    const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel<=0)continue;
+    if(a.k!==b.k&&a.k!=='C'&&b.k!=='C'&&Math.random()<pv){gone.add(a);gone.add(b);st.P.push({k:'C',x:(a.x+b.x)/2,y:(a.y+b.y)/2,vx:(a.vx+b.vx)/2,vy:(a.vy+b.vy)/2});st.fl.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:0});continue}
+    a.vx-=rel*nx;a.vy-=rel*ny;b.vx+=rel*nx;b.vy+=rel*ny;const o=(2*r-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o}
+   if(gone.size)st.P=st.P.filter(q=>!gone.has(q));
+   const nA=st.P.filter(q=>q.k==='A').length;
+   if(st.t-st.ns>=.25){st.ns=st.t;st.hist.push([st.t,nA/10]);if(st.hist.length>400)st.hist.shift()}
+   if(!nA&&!st.end)st.end=st.t;if(st.t>90&&!st.end)st.end=st.t;
+   c.strokeStyle=CH2;c.lineWidth=1.5;c.strokeRect(bx,by,bw,bh);
+   for(const f of st.fl){f.t+=dt;dot(c,f.x,f.y,r+f.t*30,`rgba(255,210,74,${Math.max(0,.8-f.t*1.6)})`)}st.fl=st.fl.filter(f=>f.t<.5);
+   for(const q of st.P){if(q.k==='C'){dot(c,q.x-3,q.y,r-.5,'#7fd3ff','#0b3550');dot(c,q.x+3,q.y,r-.5,'#ffab6b','#5a2a00')}else dot(c,q.x,q.y,r,q.k==='A'?'#7fd3ff':'#ffab6b',q.k==='A'?'#0b3550':'#5a2a00')}
+   ctext(c,'A',bx+6,by+14,{sz:11,col:'#7fd3ff'});ctext(c,'+ B',bx+16,by+14,{sz:11,col:'#ffab6b'});ctext(c,'→ AB',bx+38,by+14,{sz:11,col:CH});
+   const X=bx+bw+14,w=W-X-8;if(w<90)return;const h1=(H-20)*.46;
+   // energy hill, with the catalyst's lower path dashed
+   const yR=8+h1*.78,yP=8+h1*.95,top=26,pk=e=>yR-(e/100)*(yR-top);   // reactants, products and the top of the hill
+   const hy=(x,e)=>{const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);return yR+(yP-yR)*sm((x-.42)/.36)-(yR-pk(e))*Math.exp(-Math.pow((x-.45)/.13,2))};
+   const hill=(e,dash,col)=>{c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=2;c.beginPath();for(let i=0;i<=48;i++){const x=i/48,px=X+x*w,py=hy(x,e);i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();c.setLineDash([])};
+   hill(V.E,[],CH);if(V.cat)hill(sp.Ea(V),[4,3],GRN);
+   c.strokeStyle=YEL;c.lineWidth=1.5;const ax=X+w*.2;c.beginPath();c.moveTo(ax,yR);c.lineTo(ax,pk(V.E)+2);c.stroke();c.setLineDash([2,3]);c.beginPath();c.moveTo(ax,pk(V.E));c.lineTo(X+w*.45,pk(V.E));c.stroke();c.setLineDash([]);
+   ctext(c,'Ea',ax-4,(yR+pk(V.E))/2+4,{al:'right',sz:11,col:YEL});ctext(c,'A + B',X+2,yR+13,{sz:10,col:CH2});ctext(c,'AB',X+w-2,yP-5,{al:'right',sz:10,col:CH2});
+   ctext(c,`Ea = ${V.E}${V.cat?' → '+s_fx(sp.Ea(V),0):''} kJ/mol`,X+w-2,14,{al:'right',sz:11,col:V.cat?GRN:CH});
+   const Y2=by+h1+12,h2=H-Y2-14,mx=Math.max(30,Math.ceil(st.t/10)*10);
+   chart(c,X,Y2,w,h2,{x0:0,x1:mx,y0:0,y1:Math.max(.7,V.c*1.3),fn:t=>{let lo=st.hist[0];for(const p of st.hist){if(p[0]>t)break;lo=p}return t<=st.t?lo[1]:NaN},n:Math.min(200,Math.round(w)),col:'#7fd3ff',xl:'time (s)',yl:'[A] (M)'});
+   ctext(c,`[A] = ${s_fx(nA/10,1)} M`,X+w-4,Y2+12,{al:'right',sz:11})},
+  out(V){const sp=SIMS.collide,Ea=sp.Ea(V),f=sp.f(V),f0=Math.exp(-50000/(8.314*300)),ratio=f/f0*V.c*V.c,up10=Math.exp(Ea*1000/8.314*(1/V.T-1/(V.T+10)));
+   return `rate = k[A][B], &nbsp; k = A·e<sup>−Ea/RT</sup><br>Collisions with enough energy: e<sup>−Ea/RT</sup> = <b>${sci(f,2)}</b>${V.cat?` (the catalyst lowers Ea from ${V.E} to ${s_fx(Ea,0)} kJ/mol)`:''}<br>Starting rate compared with 300 K, 1.00 M, Ea = 50 kJ/mol and no catalyst: <b>×${sci(ratio,2)}</b><br>Warming by 10 K makes it ×${s_fx(up10,1)} faster.<br><span class="nb">The picture shrinks the hill so you can watch reactions happen. The numbers are the real ones.</span>`}},
  phlog:{title:'pH, [H⁺] and indicators',ctl:[{k:'p',l:'pH',min:0,max:14,st:.1,v:3,f:v=>s_fx(v,1)}],
   draw(c,W,H,V){const tube=(x,col,lab)=>{c.fillStyle=col;c.fillRect(x,H*.35,26,H*.5);c.strokeStyle=CH;c.lineWidth=2;c.strokeRect(x,H*.12,26,H*.73);ctext(c,lab,x+13,H-4,{al:'center',sz:9,col:CH2})};
    tube(W*.06,s_ramp(UNIV,V.p),'universal');const pp=V.p<8.2?'rgba(255,255,255,.18)':V.p<10?'#f7a1d0':'#e0399a';tube(W*.22,pp,'phenol.');
@@ -223,7 +282,7 @@ const SIMS={
    chart(c,34,10,W-44,H-34,{x0:0,x1:100,y0:lo-(hi-lo)*.08,y1:hi+(hi-lo)*.08,fn:f,xl:'time (s)',yl:{A:'[A] (M)',ln:'ln[A]',inv:'1/[A] (1/M)'}[V.y],col:'#ffb86b'})},
   out(V){const o=+V.o,half=o===0?V.a/(2*V.k):o===1?Math.LN2/V.k:1/(V.k*V.a);const lin={0:'A',1:'ln',2:'inv'}[o]===V.y;const u=['M/s','s⁻¹','M⁻¹s⁻¹'][o];
    return `rate = k[A]${o===1?'':o===2?'²':'⁰'} &nbsp; k = ${s_fx(V.k,3)} ${u}<br>Half-life t½ = <b>${s_fx(half,1)} s</b> ${o===0?'([A]₀ ÷ 2k, shrinks as [A] drops)':o===1?'(0.693 ÷ k, always the same)':'(1 ÷ k[A]₀, grows as [A] drops)'}<br>${lin?'<b>This plot is a straight line</b>, which shows the order.':'This plot curves. Try another plot to find the straight one.'}`}},
- gibbs:{title:'Free energy',ctl:[{k:'pre',l:'Reaction',opts:[...Object.keys(GIBBS).map(k=>[k,GIBBS[k][0]]),['own','Your own']],v:'ice'},{k:'H',l:'ΔH (kJ)',min:-200,max:200,st:.1,v:6.01,f:v=>s_fx(v,1)+' kJ'},{k:'S',l:'ΔS (J/K)',min:-300,max:300,st:.1,v:22,f:v=>s_fx(v,1)+' J/K'},{k:'T',l:'Temperature T (K)',min:100,max:2000,st:1,v:300,f:v=>v+' K'}],
+ gibbs:{title:'Free energy',ctl:[{k:'pre',l:'Reaction',opts:[...Object.keys(GIBBS).map(k=>[k,GIBBS[k][0]]),['own','Your own']],v:'lime'},{k:'H',l:'ΔH (kJ)',min:-200,max:200,st:.1,v:178.3,f:v=>s_fx(v,1)+' kJ'},{k:'S',l:'ΔS (J/K)',min:-300,max:300,st:.1,v:160.6,f:v=>s_fx(v,1)+' J/K'},{k:'T',l:'Temperature T (K)',min:100,max:2000,st:1,v:1200,f:v=>v+' K'}],
   set(V,k){if(k==='pre'&&GIBBS[V.pre]){const g=GIBBS[V.pre];V.H=g[1];V.S=g[2];V.T=g[3]}else if(k==='H'||k==='S')V.pre='own'},
   draw(c,W,H,V){const f=T=>V.H-T*V.S/1000;const ys=[f(0),f(2000),f(V.T)];const lo=Math.min(...ys,-10),hi=Math.max(...ys,10);
    chart(c,34,10,W-44,H-34,{x0:0,x1:2000,y0:lo,y1:hi,fn:f,mx:V.T,zero:true,xl:'T (K)',yl:'ΔG (kJ)',col:'#c6a0ff',vl:V.S!==0&&V.H/V.S*1000>0?[[V.H/V.S*1000,YEL]]:[]})},

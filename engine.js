@@ -210,6 +210,7 @@ function folkTalk(e){const d=ZD[e.zone].f;S.talked['f'+e.zone]=(S.talked['f'+e.z
 function teacherTalk(z){if(LEVEL==='pre')return preTeacher(z);
  const d=ZD[z],T0=d.t;const heal=S.hearts<maxH();S.hearts=maxH();save();
  const tp=(text,ch)=>who(T0.id,T0.name,text,ch);
+ if(partsOf(z))return partTeacher(z,heal,tp);
  const start={label:`Start the ${d.chal}`,fn:()=>startMini(z)};
  const sim=simFor(z),simC={label:'🔬 Try my simulator',fn:()=>openSim(sim)},scroll={label:'📜 Show me the scroll',fn:()=>openBoard(z,{start,more})};
  if(S.done[z]){
@@ -223,6 +224,24 @@ function teacherTalk(z){if(LEVEL==='pre')return preTeacher(z);
   return openBoard(z,{start,more})||say(quickFor(z).map(t=>tp(t)));
  }
  say([tp(`Ready for the ${d.chal}?`,[start,scroll,...(sim?[simC]:[]),{label:'Not yet'}])]);
+}
+// A land with two lessons: each lesson gets its own scroll first, then its own lab. The keystone comes after the last lab.
+function partTeacher(z,heal,tp){const d=ZD[z],ps=partsOf(z);
+ const simC=q=>{const sm=simFor(z,q);return sm?[{label:`🔬 ${SIMS[sm].title}`,fn:()=>openSim(sm)}]:[]};
+ const pick=fn=>ps.map((P,q)=>({label:P.title,fn:()=>fn(q)}));
+ if(S.done[z]){
+  const menu=q=>{const P=ps[q];say([tp(`${P.title}. What would you like?`,[{label:`Play the ${P.chal} again`,fn:()=>startMini(z,true,q)},...simC(q),{label:'📜 See the scroll',fn:()=>openBoard(z,{part:q})},{label:'Goodbye'}])])};
+  return say([tp(`You have mastered ${ps.map(P=>P.title).join(' and ')}, Keeper. Which lesson would you like to practice?`,[...pick(menu),{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
+ }
+ const p=partNow(z),P=ps[p],start=partStart(z,p),more=partMore(z,p);
+ if((S.talked[z]|0)<p+1){
+  S.talked[z]=p+1;save();
+  const go=()=>openBoard(z,{part:p,start,more})||say((P.quick||quickFor(z)).map(t=>tp(t)));
+  if(heal)return say([flick('A rest here filled your hearts back up.')],go);
+  return go();
+ }
+ const back=p>0?[{label:`📜 Review ${ps[p-1].title}`,fn:()=>openBoard(z,{part:p-1})}]:[];
+ say([tp(`Ready for the ${P.chal}?`,[start,{label:'📜 Show me the scroll',fn:()=>openBoard(z,{part:p,start,more})},...simC(p),...back,{label:'Not yet'}])]);
 }
 function openChest(e){
  if(S.chests[e.zone])return say([who('chest','Treasure chest',LEVEL==='pre'?'It is empty. You already looked inside.':'Empty. You already took the Fizz Tonic.')]);

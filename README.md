@@ -17,7 +17,7 @@ The title screen asks for a level first. Each level has its own save, so four ch
 | --- | --- | --- |
 | Little Keeper | Ages 4 to 6, no reading needed | Picture games with every word spoken: tiny pieces (atoms), sorting with a magnet, ice, water and steam, floating and sinking, hot and cold, mixing colors, and counting. Wrong taps cost nothing. |
 | Grade school | Ages 8 to 13 | The original game: atoms, the periodic table, states of matter, bonds, reactions, acids and bases, and the mole. |
-| The Starforge Reaches (High school) | A full-year high school or first-year college general chemistry course | Atomic structure, bonding and shape, gases, stoichiometry, thermochemistry and rates, equilibrium with acids, bases and titrations, electrochemistry, and nuclear chemistry, with a hands-on lab in every land. |
+| The Starforge Reaches (High school) | A full-year high school or first-year college general chemistry course | Atomic structure, bonding and shape, gases, stoichiometry, thermochemistry, reaction kinetics, equilibrium with acids, bases and titrations, electrochemistry, and nuclear chemistry, with a hands-on lab in every land. |
 | The Deep Vale (College) | AP Chemistry, all nine units, plus intro organic and polymer chemistry | The full AP course framework at exam depth, then functional groups, reaction types and polymer chemistry. Every land there has a lab built around real data. |
 
 The map, characters and story are the same in every level. The lessons, labs, notes and the riddles inside the fights change. Little Keeper has no monsters: its gentle picture riddles never take anything away.
@@ -189,13 +189,19 @@ The player mixes reactant molecules and finds out which one runs out.
 - Calculate theoretical and percent yield.
 - Calculate molarity and use M₁V₁ = M₂V₂ for dilutions; find empirical formulas from percent composition.
 
-#### 5. Cinder Crown: Energy and Reaction Rates (Calorimetry and Rates Lab)
+#### 5. Cinder Crown: Thermochemistry and Kinetics (Calorimetry Lab, then Reaction Rates Lab)
 
-The player runs a coffee-cup calorimeter and analyzes a table of initial rates.
+Smith Brann teaches two separate lessons here, each with its own scroll, simulator, lab and library entry. Thermochemistry asks how much heat a reaction gives off or takes in; kinetics asks how fast it goes. The Keystone comes after both labs.
+
+**Lesson 5a, Thermochemistry (Calorimetry Lab).** The player runs a coffee-cup calorimeter and uses Hess's law.
 - Use q = mcΔT, and find ΔH of neutralization from calorimetry data.
-- Tell exothermic from endothermic; use Hess's law and bond energies.
+- Tell exothermic from endothermic from the sign of ΔH and from what the thermometer does.
+- Combine reactions with Hess's law to find an unknown ΔH.
+
+**Lesson 5b, Reaction Kinetics (Reaction Rates Lab).** The player answers collision-theory questions and analyzes a table of initial rates.
+- Explain collision theory: reactions need collisions with enough energy (at least Ea) in the right direction.
+- Predict how temperature, concentration, activation energy and a catalyst change the rate, and say why.
 - Find reaction orders, the rate law and the rate constant from initial-rate data.
-- Explain collision theory, activation energy and catalysts.
 
 #### 6. Glasswater Fen: Equilibrium, Acids and Bases (Titration Lab)
 
@@ -357,7 +363,7 @@ Each land has a simulator with sliders or buttons for the variables in its key e
 | 2 | | **Find it on the table**: atomic number → period, group, family, shells, outer electrons | **Shape builder (VSEPR)**: bonded atoms and lone pairs → shape, angle, polarity | **Shapes and hybrids**: up to 6 domains → electron and molecular geometry, angles, hybridization |
 | 3 | **Ice, water, steam**: cold to hot | **Heat up the particles**: temperature → particles locked in a lattice, sliding as a liquid, flying as a gas | **Gas in a piston**: V, T and n → P = nRT/V and the average speed of N₂ molecules | **Beer's law**: ε, b and c → A = εbc and %T, with a warning above A ≈ 1.5 |
 | 4 | | **Balance the charges**: metal and nonmetal ions → the formula and name of the ionic compound | **Limiting reactant**: moles of H₂ and O₂ → which runs out, product and leftovers in mol and g | **Rate laws**: order, k and [A]₀ → half-life, and [A], ln[A] or 1/[A] against time to find the straight plot |
-| 5 | | **Balance the equation**: coefficients → atom counts on each side | **Heating curve of water**: heat added to 18.0 g of ice → temperature, phase, and q = mcΔT or q = nΔH | **Free energy**: a reaction or your own ΔH, ΔS and T → ΔG = ΔH − TΔS and K = e^(−ΔG/RT) |
+| 5 | | **Balance the equation**: coefficients → atom counts on each side | Two simulators. **Coffee-cup calorimeter** (5a): reaction (neutralization, magnesium in acid, or baking soda in acid), amount that reacts and mass of water → q, ΔT, final temperature, exothermic or endothermic, with an energy diagram. **Collisions and reaction rate** (5b): temperature, concentration, activation energy and catalyst → A and B particles colliding and reacting, the energy hill with Ea, [A] falling over time, rate = k[A][B], the fraction of collisions with enough energy (e^(−Ea/RT)) and how many times faster or slower than the starting conditions | **Free energy**: a reaction (limestone breaking down by default, ammonia, or N₂O₄) or your own ΔH, ΔS and T → ΔG = ΔH − TΔS and K = e^(−ΔG/RT) |
 | 6 | **Mix the colors**: two potion colors → the new color | **pH and cabbage juice**: pH → acid, neutral or base, how many times more acidic, an everyday example and the cabbage juice color | **pH, [H⁺] and indicators**: pH → [H⁺], pOH, [OH⁻], Kw and indicator colors | **Weak acid titration**: acid, pKa and base added → pH from the full charge balance, buffer region, half-equivalence and equivalence |
 | 7 | | **Grams to moles**: substance and mass → molar mass, moles and number of particles | **Half-life**: isotope and time → amount left, (½)ⁿ and the nuclear equation | **Step-growth chains**: extent of reaction p → Carothers Xₙ = 1/(1 − p), Mₙ and dispersity Đ = 1 + p |
 
@@ -366,12 +372,13 @@ Learning objectives the simulators support:
 - Predict how a change in one variable changes the others in a chemistry equation, then check it (all levels above Little Keeper).
 - Describe particle motion and arrangement in solids, liquids and gases, and how heating changes them (Little Keeper, Grade school, Starforge Reaches).
 - Use PV = nRT, E = hν, q = mcΔT, A = εbc and ΔG = ΔH − TΔS with real units (Starforge Reaches, Deep Vale).
-- Read a titration curve, a heating curve and integrated rate-law plots, and find pKa, phase changes and reaction order from them (Starforge Reaches, Deep Vale).
+- See why heat, concentration and a catalyst speed up a reaction, by watching collisions and the energy hill (Starforge Reaches).
+- Read a titration curve, a concentration-time curve and integrated rate-law plots, and find pKa and reaction order from them (Starforge Reaches, Deep Vale).
 - Explain periodic trends with effective nuclear charge, and predict shape and hybridization from electron domains (Deep Vale).
 
 ### Topic library (Starforge Reaches and Deep Vale)
 
-The two realms have a **topic library** that lists all seven topics in order, for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
+The two realms have a **topic library** that lists all its topics in order (eight in the Starforge Reaches, where thermochemistry and kinetics are separate, and seven in the Deep Vale), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
 
 - **Lesson**: its lesson scroll.
 - **Simulator**: its simulator.

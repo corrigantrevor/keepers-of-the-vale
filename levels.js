@@ -29,7 +29,9 @@ function tintHex(h,[dh,sm,lm]){const n=parseInt(h.slice(1),16);let r=(n>>16&255)
 function applyAct(a){
  ACT=Math.max(0,Math.min(a|0,(ACTS[LEVEL]||['gs']).length-1));const src=SRC(),Wd=WORLDS[DEPTH()]||WORLDS[0];
  for(const z of ORDER){const sz=src==='gs'?ZDG[z]:LVDATA[src].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=sz[k]??ZDG[z][k];
-  d.lesson=renm(d.lesson);d.lab=src==='gs'?null:sz.lab;d.f.lines=renm(sz.flines||ZDG[z].flines);d.sign=renm(sz.sign||ZDG[z].sign)}
+  d.lesson=renm(d.lesson);d.lab=src==='gs'?null:(sz.lab||(sz.parts?()=>sz.parts.flatMap(P=>P.lab()):null));d.parts=src!=='gs'&&sz.parts?sz.parts.map(P=>({...P,lesson:renm(P.lesson)})):null;
+  if(d.parts){d.lesson=[...d.lesson,...d.parts.flatMap(P=>P.lesson)];d.recap=d.parts.flatMap(P=>P.recap)}
+ d.f.lines=renm(sz.flines||ZDG[z].flines);d.sign=renm(sz.sign||ZDG[z].sign)}
  for(const z of [...ORDER,'heart','sea'])ZD[z].name=DEPTH()&&Wd.names?Wd.names[z]:ZN0[z];
  if(src!=='gs')Object.assign(QB,LVDATA[src].qb);
  for(const z of Object.keys(PAL))for(const k of ['g','g2','p','p2','lf','lf2','lf3'])if(PAL0[z][k])PAL[z][k]=Wd.tint?tintHex(PAL0[z][k],Wd.tint):PAL0[z][k];
@@ -51,16 +53,23 @@ function migrateRealm(o,L){if(!o||o.realm===1)return o;o.realm=1;if(!OLDACTS[L])
  o.act=0;return o}
 const REALMXP={hs:900,col:1800};   // a new realm starts with the level a Keeper who finished the realm before it would have
 function syncAct(){if(!S)return;migrateRealm(S,LEVEL);applyAct(0);S.act=ACT}
+// ---- lands with two lessons (the Starforge Reaches: thermochemistry, then kinetics)
+// Each part has its own scroll, lab, simulator and library entry. S.part[z] counts the parts whose lab is done.
+function partsOf(z){const d=ZD[z];return d&&d.parts&&d.parts.length?d.parts:null}
+function partNow(z){const ps=partsOf(z);if(!ps)return 0;return Math.min(ps.length-1,(S&&S.part&&S.part[z])|0)}
+function partInfo(z,p){const d=ZD[z],ps=partsOf(z);return ps?ps[p|0]:d}
 // ---- lab runner: a lab is a list of steps; each step draws into #lab and calls next()
 let LABAUTO=null;   // used by the automated tests to finish an interactive step
-function runLab(z,rep){
- const d=ZD[z];const steps=d.lab();let i=0;
- openModal(d.chal,`${LVNAME[LEVEL]} lab ${ORDER.indexOf(z)+1}: ${d.title}`,`<div class="task" id="tk"></div><div id="lab"></div><div id="fb" class="fb"></div><div id="mcq"></div>`,d.key);
+function runLab(z,rep,part){
+ const d=ZD[z],ps=partsOf(z),p=ps?Math.min(ps.length-1,part==null?partNow(z):part|0):0,L=ps?ps[p]:d;const steps=L.lab();let i=0;
+ openModal(L.chal,`${LVNAME[LEVEL]} lab ${ORDER.indexOf(z)+1}${ps?'ab'[p]||'':''}: ${L.title}`,`<div class="task" id="tk"></div><div id="lab"></div><div id="fb" class="fb"></div><div id="mcq"></div>`,d.key);
  const next=()=>{LABAUTO=null;fb('');$('#lab').innerHTML='';$('#mcq').innerHTML='';
   if(i<steps.length){steps[i++](next);$('#sheet').scrollTop=0;return}
+  const more=ps&&!rep&&p<ps.length-1;
   if(LEVEL==='pre'){$('#tk').textContent='You did it! Tap the trophy to get your Keystone.';$('#mcq').innerHTML='<button class="btn wide go" id="lok" aria-label="Get the Keystone">🏆</button>'}
   else{$('#tk').innerHTML=`Lab complete!<small>${d.t.name} signs your lab notebook.</small>`;
-  $('#mcq').innerHTML='<button class="btn wide" id="lok">Claim the Keystone</button>'}$('#lok').onclick=()=>finishMini(z,rep)};
+  $('#mcq').innerHTML=more?`<button class="btn wide" id="lok">On to ${ps[p+1].title}</button>`:'<button class="btn wide" id="lok">Claim the Keystone</button>'}
+  $('#lok').onclick=()=>more?partDone(z,p):finishMini(z,rep)};
  next();
 }
 const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||c).join('');
@@ -165,6 +174,12 @@ WG.calor=(c)=>next=>{$('#tk').innerHTML=c.t+'<small>'+c.s+'</small>';
   snd('good');fb(`Highest temperature: ${fx(c.Tf,2)} °C. Starting temperature: ${fx(c.T0,2)} °C.`,'good');
   $('#cgo').outerHTML='<button class="btn wide" id="cn" style="margin-top:8px">Record the data</button>';$('#cn').onclick=next};
  LABAUTO=()=>{$('#cgo').click();$('#cn').click()};};
+// The first lab of a two-lesson land is done: the teacher unrolls the next lesson's scroll.
+function partDone(z,p){closeModal();snd('win');const d=ZD[z],ps=partsOf(z);S.part=S.part||{};S.part[z]=Math.max(S.part[z]|0,p+1);S.hearts=maxH();save();updHUD();
+ const q=p+1;say([who(d.t.id,d.t.name,ps[p].next||`Well done! Next, ${ps[q].title}.`)],()=>{gainXP(25);S.talked[z]=Math.max(S.talked[z]|0,q+1);save();
+  openBoard(z,{part:q,start:partStart(z,q),more:partMore(z,q)})||startMini(z,false,q)})}
+function partStart(z,q){const P=partInfo(z,q);return {label:`Start the ${P.chal}`,fn:()=>startMini(z,false,q)}}
+function partMore(z,q){const d=ZD[z],P=partInfo(z,q);return {label:'Tell me more',fn:()=>{const pg=P.lesson.map(t=>who(d.t.id,d.t.name,t));pg[pg.length-1].choices=[partStart(z,q),{label:'Not yet'}];say(pg)}}}
 // Titration: add base from a buret, watch the pH and the indicator
 WG.titr=(o)=>next=>{let v=0,pts=[[0,null]];const Va=o.Va,Ca=o.Ca,Cb=o.Cb,veq=Math.round(Ca*Va/Cb*100);
  const pH=vh=>{const V=vh/100,a=Ca*Va,b=Cb*V,tot=Va+V;

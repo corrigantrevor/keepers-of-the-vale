@@ -110,12 +110,19 @@ const BOARDS={
    BS('Percent yield','Real reactions rarely make the full amount.',
     be('% yield = actual ÷ theoretical × 100'),bt('Theory says 4 mol of water, which is 72 g. You collect 63 g.'),be('63 ÷ 72 × 100 = 87.5%'))],
   ember:[
+   BS('Heat in, heat out','Exothermic gives heat out. Endothermic takes heat in.',
+    be('ΔH = H(products) − H(reactants)'),bt('ΔH negative: exothermic, and the beaker warms up.'),bt('ΔH positive: endothermic, and the beaker cools down.'),bt('Breaking bonds takes energy. Making bonds gives energy back.')),
    BS('Measuring heat','q equals m c delta T.',
     be('q = m c ΔT'),bt('For water, c = 4.18 J/(g·°C).'),bq('100 g of water warms from 20.0 °C to 26.5 °C.'),be('q = 100 × 4.18 × 6.5 = 2720 J'),bt('The water got warmer, so the reaction gave off heat: exothermic.')),
+   BS('Hess’s law','Add the steps, and add their delta H values.',
+    bq('Find ΔH for C + ½O₂ → CO.'),be('C + O₂ → CO₂ &nbsp; ΔH = −393.5 kJ'),be('CO₂ → CO + ½O₂ &nbsp; ΔH = +283.0 kJ'),by('Add them: ΔH = −110.5 kJ'),bt('The second step was reversed, so its sign flipped.'))],
+  'ember#1':[
+   BS('Getting over the hill','Particles must collide hard enough to get over the hill.',
+    bt('Only collisions with at least the activation energy, Ea, can react.'),bt('The particles must also hit facing the right way.'),bt('A big ΔH does not mean fast. Burning diamond gives off lots of heat, but it is very slow.')),
+   BS('Speeding it up','Heat, concentration and catalysts make it faster.',
+    bt('Hotter: faster particles, so more collisions clear Ea.'),bt('More concentrated: more collisions every second.'),bt('A catalyst: a new path with a lower hill. ΔH stays the same.')),
    BS('Watch me find an order','Double it, rate times four. Second order.',
-    btab([['0.10 M','2.0×10⁻³'],['0.20 M','8.0×10⁻³']],['[A]','rate (M/s)']),bt('Double [A] and the rate goes up 4 times.'),be('2ˣ = 4, so x = 2'),by('rate = k[A]²')),
-   BS('Getting over the hill','A catalyst lowers the hill.',
-    bt('Particles must collide hard enough to get over the activation energy hill.'),bt('Heat gives more fast collisions. A catalyst lowers the hill.'),bt('The simulator heats water from ice to steam, one kilojoule at a time.'))],
+    btab([['0.10 M','2.0×10⁻³'],['0.20 M','8.0×10⁻³']],['[A]','rate (M/s)']),bt('Double [A] and the rate goes up 4 times.'),be('2ˣ = 4, so x = 2'),by('rate = k[A]²'))],
   marsh:[
    BS('pH','p H is minus the log of the hydrogen ion concentration.',
     be('pH = −log[H⁺]'),bq('[H⁺] = 1.0 × 10⁻³ M'),by('pH = 3.00'),be('pH + pOH = 14.00')),
@@ -184,13 +191,13 @@ const BOARDS={
 // Little Keeper: the teacher's own spoken lesson, one sentence group per step, with pictures.
 const PREPIC={village:['👋🧱','⚛️🔍','🧱🧱🧱'],woods:['👋🗂️','🔩🧲✨','🌳🧦'],lake:['👋💧','❄️🧊','☀️💧','🔥☁️'],caves:['👋🌊','🦆⬆️ 🪨⬇️','💦👀'],ember:['👋🔥','☀️🔥 🧊❄️ ✋','🧊➡️💧 🍳'],marsh:['👋🧪','🔴+🟡=🟠','👀🚫👅'],sky:['👋✨','🔢👩‍🔬','⭐⭐⭐']};
 function preBoard(z){const d=ZD[z];return d.lesson.map((t,i)=>BS('',t,bp((PREPIC[z]||[])[i]||'✨')))}
-function boardFor(z){if(LEVEL==='pre')return ZD[z]&&ZD[z].lesson?preBoard(z):null;const s=SRC();return (BOARDS[s]||BOARDS.gs)[z]||null}
+function boardFor(z,p){if(LEVEL==='pre')return ZD[z]&&ZD[z].lesson?preBoard(z):null;const s=SRC(),t=BOARDS[s]||BOARDS.gs;return (p?t[z+'#'+p]:null)||t[z]||null}
 
 let BD=null;
-function openBoard(z,o){const B=boardFor(z);if(!B)return false;o=o||{};const d=ZD[z],T0=d.t,pre=LEVEL==='pre';
- BD={z,B,i:0,o,T:T0,pre};if(S&&S.v){S.seen=S.seen||{};S.seen[z]=1;if(started)save()}
+function openBoard(z,o){o=o||{};const p=partsOf(z)?Math.min(partsOf(z).length-1,o.part|0):0;const B=boardFor(z,p);if(!B)return false;const d=ZD[z],T0=d.t,pre=LEVEL==='pre',ttl=partsOf(z)?partInfo(z,p).title:d.title;
+ BD={z,B,i:0,o,T:T0,pre,p};if(S&&S.v){S.seen=S.seen||{};S.seen[z]=1;if(started)save()}
  const el=$('#board');el.hidden=false;el.setAttribute('aria-label',`${T0.name}’s lesson scroll`);
- el.innerHTML=`<div class="scroll"><div class="rod"></div><div class="sbody" id="sbody"><div class="bhead"><canvas id="bpor" width="152" height="152" aria-hidden="true"></canvas><div class="bt"><b>${T0.name}</b><small>${pre?'':d.title+' · '+d.name}</small></div><button class="bx" id="bx" aria-label="Close the scroll">✕</button></div><div class="chalk" id="chalk" tabindex="-1"></div><div class="bdots" id="bdots"></div><div class="bfoot" id="bfoot"></div></div><div class="rod rb"></div></div>`;
+ el.innerHTML=`<div class="scroll"><div class="rod"></div><div class="sbody" id="sbody"><div class="bhead"><canvas id="bpor" width="152" height="152" aria-hidden="true"></canvas><div class="bt"><b>${T0.name}</b><small>${pre?'':ttl+' · '+d.name}</small></div><button class="bx" id="bx" aria-label="Close the scroll">✕</button></div><div class="chalk" id="chalk" tabindex="-1"></div><div class="bdots" id="bdots"></div><div class="bfoot" id="bfoot"></div></div><div class="rod rb"></div></div>`;
  drawPortrait(T0.id,$('#bpor'));
  const sb=$('#sbody');sb.addEventListener('animationend',()=>sb.classList.add('open'),{once:true});
  $('#bx').onclick=()=>{snd('pick');closeBoard()};
@@ -215,7 +222,7 @@ function showStep(all){const {B,i,pre}=BD;const st=B[i],last=i===B.length-1;
  }else{
   const o=BD.o,z=BD.z;
   if(o.start)add(pre?'▶️ <small>Play</small>':o.start.label,'',()=>{closeBoard();o.start.fn()},o.start.label);
-  if(simFor(z))add(pre?'🔬 <small>Try it</small>':'🔬 Try the simulator','alt',()=>{AU.hush();openSim(simFor(z))},'Try the simulator');
+  if(simFor(z,BD.p))add(pre?'🔬 <small>Try it</small>':'🔬 Try the simulator','alt',()=>{AU.hush();openSim(simFor(z,BD.p))},'Try the simulator');
   if(o.more)add('Tell me more','alt',()=>{closeBoard();o.more.fn()});
   if(i>0)add(pre?'🔁':'↺ Again','alt',()=>{AU.hush();BD.i=0;showStep()},'Start the scroll again');
   add(pre?'✋ <small>Not yet</small>':(o.start?'Not yet':'Close'),'alt',()=>{snd('pick');closeBoard()},'Close the scroll');

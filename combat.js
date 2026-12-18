@@ -287,7 +287,7 @@ const QUICK={
   woods:['Electron pairs push each other as far apart as they can, and that push sets the shape of a molecule.','Build shapes in my VSEPR Lab and decide which molecules are polar.'],
   lake:['Gases follow PV = nRT. Squeeze a gas and its pressure rises. Heat it and it expands.','Work the pistons in my Gas Law Lab.'],
   caves:['A balanced equation is a recipe in moles. The reactant that runs out first decides how much you make.','Find the limiting reactant in my Reaction Yield Lab.'],
-  ember:['Reactions give off or take in heat, and q = mcΔT measures it. Heat and catalysts make reactions faster.','Measure both in my Calorimetry and Rates Lab.'],
+  ember:['Two lessons here: the heat a reaction gives off or takes in, and how fast a reaction goes.','Start with my Calorimetry Lab.'],
   marsh:['At equilibrium, the forward and reverse reactions run at the same speed. pH tells you how much H⁺ there is.','Find the endpoint in my Titration Lab.'],
   sky:['In a battery, electrons flow from the anode to the cathode. Unstable nuclei decay with a fixed half-life.','Build cells and track decay in my Cell and Decay Lab.']},
  col:{village:['Effective nuclear charge explains the trends. Atoms shrink across a period, and ionization energy rises.','Read real spectra in my Spectroscopy Lab, photoelectron spectra included.'],

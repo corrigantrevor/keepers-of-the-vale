@@ -34,8 +34,8 @@ function finishMini(z,replay){if(LEVEL==='pre')return preFinish(z,replay);
  say([who(d.t.id,d.t.name,`You did it! This is the ${d.kname}.`+(nm.length?` And you learned ${nm.join(' and ')}!`:'')),
   flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! Now let’s beat the Murkling at the gate to ${nextName}.`)],()=>gainXP(50));
 }
-function startMini(z,replay){AU.who=ZD[z].t.id;if(ZD[z].lab)return runLab(z,!!replay);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
-function showNotes(z){const d=ZD[z];openModal(d.title,`${d.t.name}'s notes`,`<div class="les"><ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul></div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
+function startMini(z,replay,part){AU.who=ZD[z].t.id;if(ZD[z].lab)return runLab(z,!!replay,part);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
+function showNotes(z){const d=ZD[z],ps=partsOf(z);openModal(d.title,`${d.t.name}'s notes`,`<div class="les">${ps?ps.map(P=>`<h3>${P.title}</h3><ul>${P.recap.map(r=>`<li>${r}</li>`).join('')}</ul>`).join(''):`<ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul>`}</div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
 
 // ---------- 1. Atom Forge
 function miniAtom(z,rep){

@@ -1419,6 +1419,7 @@ function folkTalk(e){const d=ZD[e.zone].f;S.talked['f'+e.zone]=(S.talked['f'+e.z
 function teacherTalk(z){if(LEVEL==='pre')return preTeacher(z);
  const d=ZD[z],T0=d.t;const heal=S.hearts<maxH();S.hearts=maxH();save();
  const tp=(text,ch)=>who(T0.id,T0.name,text,ch);
+ if(partsOf(z))return partTeacher(z,heal,tp);
  const start={label:`Start the ${d.chal}`,fn:()=>startMini(z)};
  const sim=simFor(z),simC={label:'🔬 Try my simulator',fn:()=>openSim(sim)},scroll={label:'📜 Show me the scroll',fn:()=>openBoard(z,{start,more})};
  if(S.done[z]){
@@ -1432,6 +1433,24 @@ function teacherTalk(z){if(LEVEL==='pre')return preTeacher(z);
   return openBoard(z,{start,more})||say(quickFor(z).map(t=>tp(t)));
  }
  say([tp(`Ready for the ${d.chal}?`,[start,scroll,...(sim?[simC]:[]),{label:'Not yet'}])]);
+}
+// A land with two lessons: each lesson gets its own scroll first, then its own lab. The keystone comes after the last lab.
+function partTeacher(z,heal,tp){const d=ZD[z],ps=partsOf(z);
+ const simC=q=>{const sm=simFor(z,q);return sm?[{label:`🔬 ${SIMS[sm].title}`,fn:()=>openSim(sm)}]:[]};
+ const pick=fn=>ps.map((P,q)=>({label:P.title,fn:()=>fn(q)}));
+ if(S.done[z]){
+  const menu=q=>{const P=ps[q];say([tp(`${P.title}. What would you like?`,[{label:`Play the ${P.chal} again`,fn:()=>startMini(z,true,q)},...simC(q),{label:'📜 See the scroll',fn:()=>openBoard(z,{part:q})},{label:'Goodbye'}])])};
+  return say([tp(`You have mastered ${ps.map(P=>P.title).join(' and ')}, Keeper. Which lesson would you like to practice?`,[...pick(menu),{label:'Read my notes',fn:()=>showNotes(z)},{label:'Goodbye'}])]);
+ }
+ const p=partNow(z),P=ps[p],start=partStart(z,p),more=partMore(z,p);
+ if((S.talked[z]|0)<p+1){
+  S.talked[z]=p+1;save();
+  const go=()=>openBoard(z,{part:p,start,more})||say((P.quick||quickFor(z)).map(t=>tp(t)));
+  if(heal)return say([flick('A rest here filled your hearts back up.')],go);
+  return go();
+ }
+ const back=p>0?[{label:`📜 Review ${ps[p-1].title}`,fn:()=>openBoard(z,{part:p-1})}]:[];
+ say([tp(`Ready for the ${P.chal}?`,[start,{label:'📜 Show me the scroll',fn:()=>openBoard(z,{part:p,start,more})},...simC(p),...back,{label:'Not yet'}])]);
 }
 function openChest(e){
  if(S.chests[e.zone])return say([who('chest','Treasure chest',LEVEL==='pre'?'It is empty. You already looked inside.':'Empty. You already took the Fizz Tonic.')]);
@@ -1496,8 +1515,8 @@ function finishMini(z,replay){if(LEVEL==='pre')return preFinish(z,replay);
  say([who(d.t.id,d.t.name,`You did it! This is the ${d.kname}.`+(nm.length?` And you learned ${nm.join(' and ')}!`:'')),
   flick(`Keystone ${ORDER.filter(k=>S.done[k]).length} of 7! Now let’s beat the Murkling at the gate to ${nextName}.`)],()=>gainXP(50));
 }
-function startMini(z,replay){AU.who=ZD[z].t.id;if(ZD[z].lab)return runLab(z,!!replay);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
-function showNotes(z){const d=ZD[z];openModal(d.title,`${d.t.name}'s notes`,`<div class="les"><ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul></div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
+function startMini(z,replay,part){AU.who=ZD[z].t.id;if(ZD[z].lab)return runLab(z,!!replay,part);({village:miniAtom,woods:miniTable,lake:miniStates,caves:miniBonds,ember:miniEq,marsh:miniPH,sky:miniMole})[z](z,!!replay)}
+function showNotes(z){const d=ZD[z],ps=partsOf(z);openModal(d.title,`${d.t.name}'s notes`,`<div class="les">${ps?ps.map(P=>`<h3>${P.title}</h3><ul>${P.recap.map(r=>`<li>${r}</li>`).join('')}</ul>`).join(''):`<ul>${d.recap.map(r=>`<li>${r}</li>`).join('')}</ul>`}</div><button class="btn wide" id="nok" style="margin-top:14px">Close</button>`,d.key);$('#nok').onclick=closeModal}
 
 // ---------- 1. Atom Forge
 function miniAtom(z,rep){
@@ -2034,7 +2053,7 @@ const QUICK={
   woods:['Electron pairs push each other as far apart as they can, and that push sets the shape of a molecule.','Build shapes in my VSEPR Lab and decide which molecules are polar.'],
   lake:['Gases follow PV = nRT. Squeeze a gas and its pressure rises. Heat it and it expands.','Work the pistons in my Gas Law Lab.'],
   caves:['A balanced equation is a recipe in moles. The reactant that runs out first decides how much you make.','Find the limiting reactant in my Reaction Yield Lab.'],
-  ember:['Reactions give off or take in heat, and q = mcΔT measures it. Heat and catalysts make reactions faster.','Measure both in my Calorimetry and Rates Lab.'],
+  ember:['Two lessons here: the heat a reaction gives off or takes in, and how fast a reaction goes.','Start with my Calorimetry Lab.'],
   marsh:['At equilibrium, the forward and reverse reactions run at the same speed. pH tells you how much H⁺ there is.','Find the endpoint in my Titration Lab.'],
   sky:['In a battery, electrons flow from the anode to the cathode. Unstable nuclei decay with a fixed half-life.','Build cells and track decay in my Cell and Decay Lab.']},
  col:{village:['Effective nuclear charge explains the trends. Atoms shrink across a period, and ionization energy rises.','Read real spectra in my Spectroscopy Lab, photoelectron spectra included.'],
@@ -2077,7 +2096,9 @@ function tintHex(h,[dh,sm,lm]){const n=parseInt(h.slice(1),16);let r=(n>>16&255)
 function applyAct(a){
  ACT=Math.max(0,Math.min(a|0,(ACTS[LEVEL]||['gs']).length-1));const src=SRC(),Wd=WORLDS[DEPTH()]||WORLDS[0];
  for(const z of ORDER){const sz=src==='gs'?ZDG[z]:LVDATA[src].zones[z],d=ZD[z];for(const k of ['title','topic','chal','lesson','recap'])d[k]=sz[k]??ZDG[z][k];
-  d.lesson=renm(d.lesson);d.lab=src==='gs'?null:sz.lab;d.f.lines=renm(sz.flines||ZDG[z].flines);d.sign=renm(sz.sign||ZDG[z].sign)}
+  d.lesson=renm(d.lesson);d.lab=src==='gs'?null:(sz.lab||(sz.parts?()=>sz.parts.flatMap(P=>P.lab()):null));d.parts=src!=='gs'&&sz.parts?sz.parts.map(P=>({...P,lesson:renm(P.lesson)})):null;
+  if(d.parts){d.lesson=[...d.lesson,...d.parts.flatMap(P=>P.lesson)];d.recap=d.parts.flatMap(P=>P.recap)}
+ d.f.lines=renm(sz.flines||ZDG[z].flines);d.sign=renm(sz.sign||ZDG[z].sign)}
  for(const z of [...ORDER,'heart','sea'])ZD[z].name=DEPTH()&&Wd.names?Wd.names[z]:ZN0[z];
  if(src!=='gs')Object.assign(QB,LVDATA[src].qb);
  for(const z of Object.keys(PAL))for(const k of ['g','g2','p','p2','lf','lf2','lf3'])if(PAL0[z][k])PAL[z][k]=Wd.tint?tintHex(PAL0[z][k],Wd.tint):PAL0[z][k];
@@ -2099,16 +2120,23 @@ function migrateRealm(o,L){if(!o||o.realm===1)return o;o.realm=1;if(!OLDACTS[L])
  o.act=0;return o}
 const REALMXP={hs:900,col:1800};   // a new realm starts with the level a Keeper who finished the realm before it would have
 function syncAct(){if(!S)return;migrateRealm(S,LEVEL);applyAct(0);S.act=ACT}
+// ---- lands with two lessons (the Starforge Reaches: thermochemistry, then kinetics)
+// Each part has its own scroll, lab, simulator and library entry. S.part[z] counts the parts whose lab is done.
+function partsOf(z){const d=ZD[z];return d&&d.parts&&d.parts.length?d.parts:null}
+function partNow(z){const ps=partsOf(z);if(!ps)return 0;return Math.min(ps.length-1,(S&&S.part&&S.part[z])|0)}
+function partInfo(z,p){const d=ZD[z],ps=partsOf(z);return ps?ps[p|0]:d}
 // ---- lab runner: a lab is a list of steps; each step draws into #lab and calls next()
 let LABAUTO=null;   // used by the automated tests to finish an interactive step
-function runLab(z,rep){
- const d=ZD[z];const steps=d.lab();let i=0;
- openModal(d.chal,`${LVNAME[LEVEL]} lab ${ORDER.indexOf(z)+1}: ${d.title}`,`<div class="task" id="tk"></div><div id="lab"></div><div id="fb" class="fb"></div><div id="mcq"></div>`,d.key);
+function runLab(z,rep,part){
+ const d=ZD[z],ps=partsOf(z),p=ps?Math.min(ps.length-1,part==null?partNow(z):part|0):0,L=ps?ps[p]:d;const steps=L.lab();let i=0;
+ openModal(L.chal,`${LVNAME[LEVEL]} lab ${ORDER.indexOf(z)+1}${ps?'ab'[p]||'':''}: ${L.title}`,`<div class="task" id="tk"></div><div id="lab"></div><div id="fb" class="fb"></div><div id="mcq"></div>`,d.key);
  const next=()=>{LABAUTO=null;fb('');$('#lab').innerHTML='';$('#mcq').innerHTML='';
   if(i<steps.length){steps[i++](next);$('#sheet').scrollTop=0;return}
+  const more=ps&&!rep&&p<ps.length-1;
   if(LEVEL==='pre'){$('#tk').textContent='You did it! Tap the trophy to get your Keystone.';$('#mcq').innerHTML='<button class="btn wide go" id="lok" aria-label="Get the Keystone">🏆</button>'}
   else{$('#tk').innerHTML=`Lab complete!<small>${d.t.name} signs your lab notebook.</small>`;
-  $('#mcq').innerHTML='<button class="btn wide" id="lok">Claim the Keystone</button>'}$('#lok').onclick=()=>finishMini(z,rep)};
+  $('#mcq').innerHTML=more?`<button class="btn wide" id="lok">On to ${ps[p+1].title}</button>`:'<button class="btn wide" id="lok">Claim the Keystone</button>'}
+  $('#lok').onclick=()=>more?partDone(z,p):finishMini(z,rep)};
  next();
 }
 const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||c).join('');
@@ -2213,6 +2241,12 @@ WG.calor=(c)=>next=>{$('#tk').innerHTML=c.t+'<small>'+c.s+'</small>';
   snd('good');fb(`Highest temperature: ${fx(c.Tf,2)} °C. Starting temperature: ${fx(c.T0,2)} °C.`,'good');
   $('#cgo').outerHTML='<button class="btn wide" id="cn" style="margin-top:8px">Record the data</button>';$('#cn').onclick=next};
  LABAUTO=()=>{$('#cgo').click();$('#cn').click()};};
+// The first lab of a two-lesson land is done: the teacher unrolls the next lesson's scroll.
+function partDone(z,p){closeModal();snd('win');const d=ZD[z],ps=partsOf(z);S.part=S.part||{};S.part[z]=Math.max(S.part[z]|0,p+1);S.hearts=maxH();save();updHUD();
+ const q=p+1;say([who(d.t.id,d.t.name,ps[p].next||`Well done! Next, ${ps[q].title}.`)],()=>{gainXP(25);S.talked[z]=Math.max(S.talked[z]|0,q+1);save();
+  openBoard(z,{part:q,start:partStart(z,q),more:partMore(z,q)})||startMini(z,false,q)})}
+function partStart(z,q){const P=partInfo(z,q);return {label:`Start the ${P.chal}`,fn:()=>startMini(z,false,q)}}
+function partMore(z,q){const d=ZD[z],P=partInfo(z,q);return {label:'Tell me more',fn:()=>{const pg=P.lesson.map(t=>who(d.t.id,d.t.name,t));pg[pg.length-1].choices=[partStart(z,q),{label:'Not yet'}];say(pg)}}}
 // Titration: add base from a buret, watch the pH and the indicator
 WG.titr=(o)=>next=>{let v=0,pts=[[0,null]];const Va=o.Va,Ca=o.Ca,Cb=o.Cb,veq=Math.round(Ca*Va/Cb*100);
  const pH=vh=>{const V=vh/100,a=Ca*Va,b=Cb*V,tot=Va+V;
@@ -2293,7 +2327,7 @@ WG.poly=(o)=>next=>{let chain=[],stage=0,water=0;
  draw()};
 
 // ===== High school level: a full-year general chemistry course, with a lab in each land =====
-LVDATA.hs={ending:'The Vale is in order. Atomic structure, bonding and shape, gases, stoichiometry, energy and rates, equilibrium and titrations, electrochemistry and nuclear decay. That is a full year of general chemistry, Keeper.',
+LVDATA.hs={ending:'The Vale is in order. Atomic structure, bonding and shape, gases, stoichiometry, thermochemistry, kinetics, equilibrium and titrations, electrochemistry and nuclear decay. That is a full year of general chemistry, Keeper.',
 zones:{
 village:{title:'Atomic Structure',topic:'hs_atom',kname:'Keystone of Atoms',chal:'Spectrometer Lab',
  lesson:['Welcome back, Keeper. Same atoms as before, but now we look inside them the way a chemist does.',
@@ -2359,24 +2393,48 @@ caves:{title:'Stoichiometry',topic:'hs_stoich',kname:'Keystone of Bonds',chal:'R
    Q('How many grams of NH₃ can form (17.03 g/mol)?','34.1 g',['17.0 g','37.0 g','51.1 g'],'1.00 mol N₂ makes 2.00 mol NH₃, and 2.00 × 17.03 = 34.1 g.'),
    Q('You collect 27.3 g of NH₃. What is the percent yield?','80.2%',['125%','73.8%','27.3%'],'27.3 ÷ 34.06 × 100 = 80.2%.'),
    Q('You dissolve 0.500 mol of NaCl in water to make 250. mL of solution. What is the molarity?','2.00 M',['0.125 M','0.500 M','125 M'],'M = mol ÷ L = 0.500 ÷ 0.250 = 2.00 M. Turn milliliters into liters first.')])]},
-ember:{title:'Energy and Reaction Rates',topic:'hs_energy',kname:'Keystone of Fire',chal:'Calorimetry and Rates Lab',
- lesson:['Hah, back at my forge! Every reaction trades energy with its surroundings, and every reaction runs at its own speed.',
- 'The enthalpy change, ΔH, is the heat at constant pressure. Exothermic means ΔH is negative and things warm up. Endothermic means ΔH is positive.',
- 'A calorimeter measures heat: q = m c ΔT. For water, c = 4.18 J per gram per degree.',
- 'Hess’s law: ΔH is the same whatever path you take, so you can add reactions and add their ΔH values.',
- 'Rates depend on concentration, temperature, surface area and catalysts. Particles must collide with enough energy, the activation energy, and facing the right way.',
- 'A rate law, like rate = k[A]²[B], comes from experiments, not from the balanced equation. Compare trials where only one concentration changes.',
- 'Step up to my Calorimetry and Rates Lab.'],
- recap:['Negative ΔH is exothermic. Positive ΔH is endothermic.','q = m c ΔT. For water, c = 4.18 J/(g·°C).','Hess’s law: reverse a reaction and flip the sign of ΔH. Double it and double ΔH.','A catalyst lowers the activation energy without being used up.','Rate laws come from data. If doubling [A] makes the rate 4 times faster, the order in A is 2.'],
- lab:()=>[WG.calor({t:'Coffee-cup calorimeter: mix 50.0 mL of 1.0 M HCl with 50.0 mL of 1.0 M NaOH.',s:'Both start at 22.00 °C. Tap Mix and watch the thermometer.',T0:22,Tf:28.7,drift:.05,ylo:20,yhi:30,go:'Mix'}),
+ember:{title:'Thermochemistry and Kinetics',topic:'hs_energy',kname:'Keystone of Fire',chal:'Calorimetry and Rates Labs',
+ // Two separate lessons in this land, each with its own scroll, lab, simulator and library entry:
+ // thermochemistry (how much energy a reaction trades) first, then kinetics (how fast it goes).
+ lesson:['Hah, back at my forge! Two lessons here. First, how much heat a reaction trades. Then, how fast a reaction goes.'],
+ recap:[],
+ parts:[
+ {id:'thermo',title:'Thermochemistry',chal:'Calorimetry Lab',
+  quick:['A reaction gives off or takes in heat, and a calorimeter measures it with q = mcΔT.','Measure it in my Calorimetry Lab.'],
+  next:'Fine calorimetry! Next, a new lesson: how fast reactions go.',
+  lesson:['Hah, back at my forge! First lesson: thermochemistry, the heat a reaction gives off or takes in.',
+  'The enthalpy change, ΔH, is the heat a reaction trades at constant pressure. Exothermic means ΔH is negative and the surroundings warm up. Endothermic means ΔH is positive and they cool down.',
+  'Breaking bonds takes energy, and making bonds gives energy out. ΔH is about the bonds broken minus the bonds made.',
+  'A calorimeter measures heat: q = m c ΔT. For water, c = 4.18 J per gram per degree. The heat the water gains is the heat the reaction lost.',
+  'Hess’s law: ΔH is the same whatever path you take, so you can add reactions and add their ΔH values.',
+  'Thermochemistry tells you how much energy changes hands. It says nothing about how fast. That is my next lesson.',
+  'Step up to my Calorimetry Lab.'],
+  recap:['Negative ΔH is exothermic. Positive ΔH is endothermic.','q = m c ΔT. For water, c = 4.18 J/(g·°C). The reaction’s heat is minus the water’s heat.','ΔH ≈ bonds broken − bonds made.','Hess’s law: reverse a reaction and flip the sign of ΔH. Double it and double ΔH.'],
+  lab:()=>[WG.calor({t:'Coffee-cup calorimeter: mix 50.0 mL of 1.0 M HCl with 50.0 mL of 1.0 M NaOH.',s:'Both start at 22.00 °C. Tap Mix and watch the thermometer.',T0:22,Tf:28.7,drift:.05,ylo:20,yhi:30,go:'Mix'}),
   MC('Work out the heat of neutralization.<small>The solution is 100. g with c = 4.18 J/(g·°C). The temperature rose by 6.70 °C.</small>',[
    Q('How much heat did the reaction release?','2.80 kJ',['0.280 kJ','28.0 kJ','1.40 kJ'],'q = m c ΔT = (100.)(4.18)(6.70) = 2800 J = 2.80 kJ.'),
    Q('That heat came from 0.0500 mol of water forming. What is ΔH for H⁺ + OH⁻ → H₂O?','−56.0 kJ/mol',['+56.0 kJ/mol','−2.80 kJ/mol','−140 kJ/mol'],'The solution warmed, so heat left the reaction and ΔH is negative. 2.80 kJ ÷ 0.0500 mol = 56.0 kJ/mol.')]),
+   MC('Hess’s law and the sign of ΔH.',[
+    Q('S + O₂ → SO₂ has ΔH = −296.8 kJ. 2 SO₃ → 2 SO₂ + O₂ has ΔH = +197.8 kJ. What is ΔH for S + 3/2 O₂ → SO₃?','−395.7 kJ',['−494.6 kJ','−98.9 kJ','+395.7 kJ'],'Keep the first reaction. Reverse the second and halve it: −98.9 kJ. Add them: −296.8 + (−98.9) = −395.7 kJ.'),
+    Q('A reaction cools its beaker from 22.0 °C to 18.5 °C. The reaction is:','Endothermic, ΔH > 0',['Exothermic, ΔH < 0','Neither, ΔH = 0','Exothermic, because the temperature changed'],'The water lost heat to the reaction, so the reaction took heat in.')])]},
+ {id:'kin',title:'Reaction Kinetics',chal:'Reaction Rates Lab',
+  quick:['Kinetics is how fast a reaction goes. Particles must collide hard enough to get over the activation energy hill.','Find a rate law in my Reaction Rates Lab.'],
+  lesson:['Now my second lesson: kinetics, how fast a reaction goes. A reaction can give off lots of energy and still be very slow.',
+  'Particles react only when they collide hard enough to get over an energy hill, the activation energy Ea, and facing the right way.',
+  'Raise the temperature and more collisions clear the hill, so the rate climbs fast. Raise the concentration and collisions happen more often.',
+  'A catalyst gives the reaction a path with a lower hill. It speeds the reaction up, is not used up, and does not change ΔH.',
+  'A rate law, like rate = k[A]²[B], comes from experiments, not from the balanced equation. Compare trials where only one concentration changes.',
+  'Step up to my Reaction Rates Lab.'],
+  recap:['Particles must collide with at least the activation energy, and facing the right way.','Hotter: more collisions clear Ea. More concentrated: more collisions every second.','A catalyst lowers Ea without being used up. ΔH stays the same.','Rate laws come from data. If doubling [A] makes the rate 4 times faster, the order in A is 2.'],
+  lab:()=>[MC('Collision theory: A + B → AB.',[
+    Q('You double [A]. Why does the rate go up?','A and B collide more often',['Each collision has more energy','The activation energy drops','ΔH becomes more negative'],'More particles in the same space means more collisions every second.'),
+    Q('You add a catalyst. What changes?','The activation energy is lower',['ΔH is more negative','The products are different','The catalyst gets used up'],'A catalyst opens a path with a lower hill. ΔH, the products and the catalyst all stay the same.'),
+    Q('At the same temperature, which reaction is fastest?','The one with Ea = 40 kJ/mol',['The one with Ea = 80 kJ/mol','The one with Ea = 120 kJ/mol','They all go at the same rate'],'A lower hill means a bigger share of collisions get over it.')]),
   MC('Rates lab: initial rates of A + B → products.',[
    Q('From trials 1 and 2, what is the order in A?','2',['1','0','4'],'Doubling [A] while [B] stays the same made the rate 4 times faster, and 2² = 4. So the order in A is 2.'),
    Q('From trials 1 and 3, what is the rate law?','rate = k[A]²[B]',['rate = k[A][B]','rate = k[A][B]²','rate = k[A]²[B]²'],'Doubling [B] doubled the rate, so B is first order. With A second order, rate = k[A]²[B].'),
    Q('What is the value of k?','2.0 M⁻² s⁻¹',['0.20 M⁻² s⁻¹','0.020 M⁻² s⁻¹','20 M⁻² s⁻¹'],'k = rate ÷ ([A]²[B]) = 2.0 × 10⁻³ ÷ (0.10² × 0.10) = 2.0.')],
-   `<table class="dt"><tr><th>Trial</th><th>[A] (M)</th><th>[B] (M)</th><th>Rate (M/s)</th></tr><tr><td>1</td><td>0.10</td><td>0.10</td><td>2.0 × 10⁻³</td></tr><tr><td>2</td><td>0.20</td><td>0.10</td><td>8.0 × 10⁻³</td></tr><tr><td>3</td><td>0.10</td><td>0.20</td><td>4.0 × 10⁻³</td></tr></table>`)]},
+   `<table class="dt"><tr><th>Trial</th><th>[A] (M)</th><th>[B] (M)</th><th>Rate (M/s)</th></tr><tr><td>1</td><td>0.10</td><td>0.10</td><td>2.0 × 10⁻³</td></tr><tr><td>2</td><td>0.20</td><td>0.10</td><td>8.0 × 10⁻³</td></tr><tr><td>3</td><td>0.10</td><td>0.20</td><td>4.0 × 10⁻³</td></tr></table>`)]}]},
 marsh:{title:'Equilibrium, Acids and Bases',topic:'hs_eq',kname:'Keystone of Balance',chal:'Titration Lab',
  lesson:['Hello again, Keeper. Many reactions do not finish. They run both ways until the forward and reverse rates match. That balance is equilibrium.',
  'The equilibrium constant K is products over reactants, each raised to its coefficient. A big K means mostly products.',
@@ -3045,10 +3103,10 @@ function toolTab(){const b=$('#tlb');b.scrollTop=0;({calc:calcTool,table:tableTo
 // ---------- simulators: every land's simulator you have met (all of them in the two realms, where the library lists them too)
 function simTool(b){const pre=LEVEL==='pre',all=LEVEL==='hs'||LEVEL==='col';
  const met=z=>all||(S.seen&&S.seen[z])||(S.done&&S.done[z])||(S.talked&&S.talked[z]);
- const L=ORDER.filter(z=>simFor(z));const have=L.filter(met);
- if(pre){b.innerHTML=have.length?`<div class="simlist">${have.map(z=>`<button class="btn alt pb" data-s="${z}" aria-label="${SIMS[simFor(z)].title}" style="font-size:40px;justify-content:center">${(PREPIC[z]||['🔬'])[1]||'🔬'}</button>`).join('')}</div>`:`<p class="note" style="font-size:40px;text-align:center">👋🧑‍🏫 ➡️ 🔬</p>`;}
- else b.innerHTML=`<p class="note">${all?'Every simulator in this realm. Move the sliders and watch the numbers change.':'A teacher’s simulator shows up here once you have met that teacher.'}</p><div class="simlist">${have.map(z=>{const sp=SIMS[simFor(z)];return `<button class="btn alt" data-s="${z}"><span style="font-size:24px">🔬</span><span><b>${sp.title}</b><small>${ZD[z].title} · ${ZD[z].t.name}</small></span></button>`}).join('')}</div>${have.length<L.length?`<p class="note">${L.length-have.length} more to find.</p>`:''}`;
- b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{AU.unlock();snd('pick');openSim(simFor(x.dataset.s))})}
+ const L=ORDER.flatMap(z=>(partsOf(z)||[0]).map((_,q)=>[z,q])).filter(([z,q])=>simFor(z,q)),have=L.filter(([z,q])=>met(z)&&(!q||all||(S.done&&S.done[z])||partNow(z)>=q));
+ if(pre){b.innerHTML=have.length?`<div class="simlist">${have.map(([z,q])=>`<button class="btn alt pb" data-s="${z}" data-p="${q}" aria-label="${SIMS[simFor(z,q)].title}" style="font-size:40px;justify-content:center">${(PREPIC[z]||['🔬'])[1]||'🔬'}</button>`).join('')}</div>`:`<p class="note" style="font-size:40px;text-align:center">👋🧑‍🏫 ➡️ 🔬</p>`;}
+ else b.innerHTML=`<p class="note">${all?'Every simulator in this realm. Move the sliders and watch the numbers change.':'A teacher’s simulator shows up here once you have met that teacher.'}</p><div class="simlist">${have.map(([z,q])=>{const sp=SIMS[simFor(z,q)];return `<button class="btn alt" data-s="${z}" data-p="${q}"><span style="font-size:24px">🔬</span><span><b>${sp.title}</b><small>${partInfo(z,q).title} · ${ZD[z].t.name}</small></span></button>`}).join('')}</div>${have.length<L.length?`<p class="note">${L.length-have.length} more to find.</p>`:''}`;
+ b.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{AU.unlock();snd('pick');openSim(simFor(x.dataset.s,+x.dataset.p||0))})}
 
 // ---------- calculator: a small parser, no eval
 const CONSTS=[['N<sub>A</sub>','Nₐ',6.02214076e23,'Avogadro’s number, per mole'],['R','R',8.314462618,'gas constant, J/(mol·K)'],['R<small>atm</small>','Rₐ',0.082057366,'gas constant, L·atm/(mol·K)'],
@@ -3366,12 +3424,19 @@ const BOARDS={
    BS('Percent yield','Real reactions rarely make the full amount.',
     be('% yield = actual ÷ theoretical × 100'),bt('Theory says 4 mol of water, which is 72 g. You collect 63 g.'),be('63 ÷ 72 × 100 = 87.5%'))],
   ember:[
+   BS('Heat in, heat out','Exothermic gives heat out. Endothermic takes heat in.',
+    be('ΔH = H(products) − H(reactants)'),bt('ΔH negative: exothermic, and the beaker warms up.'),bt('ΔH positive: endothermic, and the beaker cools down.'),bt('Breaking bonds takes energy. Making bonds gives energy back.')),
    BS('Measuring heat','q equals m c delta T.',
     be('q = m c ΔT'),bt('For water, c = 4.18 J/(g·°C).'),bq('100 g of water warms from 20.0 °C to 26.5 °C.'),be('q = 100 × 4.18 × 6.5 = 2720 J'),bt('The water got warmer, so the reaction gave off heat: exothermic.')),
+   BS('Hess’s law','Add the steps, and add their delta H values.',
+    bq('Find ΔH for C + ½O₂ → CO.'),be('C + O₂ → CO₂ &nbsp; ΔH = −393.5 kJ'),be('CO₂ → CO + ½O₂ &nbsp; ΔH = +283.0 kJ'),by('Add them: ΔH = −110.5 kJ'),bt('The second step was reversed, so its sign flipped.'))],
+  'ember#1':[
+   BS('Getting over the hill','Particles must collide hard enough to get over the hill.',
+    bt('Only collisions with at least the activation energy, Ea, can react.'),bt('The particles must also hit facing the right way.'),bt('A big ΔH does not mean fast. Burning diamond gives off lots of heat, but it is very slow.')),
+   BS('Speeding it up','Heat, concentration and catalysts make it faster.',
+    bt('Hotter: faster particles, so more collisions clear Ea.'),bt('More concentrated: more collisions every second.'),bt('A catalyst: a new path with a lower hill. ΔH stays the same.')),
    BS('Watch me find an order','Double it, rate times four. Second order.',
-    btab([['0.10 M','2.0×10⁻³'],['0.20 M','8.0×10⁻³']],['[A]','rate (M/s)']),bt('Double [A] and the rate goes up 4 times.'),be('2ˣ = 4, so x = 2'),by('rate = k[A]²')),
-   BS('Getting over the hill','A catalyst lowers the hill.',
-    bt('Particles must collide hard enough to get over the activation energy hill.'),bt('Heat gives more fast collisions. A catalyst lowers the hill.'),bt('The simulator heats water from ice to steam, one kilojoule at a time.'))],
+    btab([['0.10 M','2.0×10⁻³'],['0.20 M','8.0×10⁻³']],['[A]','rate (M/s)']),bt('Double [A] and the rate goes up 4 times.'),be('2ˣ = 4, so x = 2'),by('rate = k[A]²'))],
   marsh:[
    BS('pH','p H is minus the log of the hydrogen ion concentration.',
     be('pH = −log[H⁺]'),bq('[H⁺] = 1.0 × 10⁻³ M'),by('pH = 3.00'),be('pH + pOH = 14.00')),
@@ -3440,13 +3505,13 @@ const BOARDS={
 // Little Keeper: the teacher's own spoken lesson, one sentence group per step, with pictures.
 const PREPIC={village:['👋🧱','⚛️🔍','🧱🧱🧱'],woods:['👋🗂️','🔩🧲✨','🌳🧦'],lake:['👋💧','❄️🧊','☀️💧','🔥☁️'],caves:['👋🌊','🦆⬆️ 🪨⬇️','💦👀'],ember:['👋🔥','☀️🔥 🧊❄️ ✋','🧊➡️💧 🍳'],marsh:['👋🧪','🔴+🟡=🟠','👀🚫👅'],sky:['👋✨','🔢👩‍🔬','⭐⭐⭐']};
 function preBoard(z){const d=ZD[z];return d.lesson.map((t,i)=>BS('',t,bp((PREPIC[z]||[])[i]||'✨')))}
-function boardFor(z){if(LEVEL==='pre')return ZD[z]&&ZD[z].lesson?preBoard(z):null;const s=SRC();return (BOARDS[s]||BOARDS.gs)[z]||null}
+function boardFor(z,p){if(LEVEL==='pre')return ZD[z]&&ZD[z].lesson?preBoard(z):null;const s=SRC(),t=BOARDS[s]||BOARDS.gs;return (p?t[z+'#'+p]:null)||t[z]||null}
 
 let BD=null;
-function openBoard(z,o){const B=boardFor(z);if(!B)return false;o=o||{};const d=ZD[z],T0=d.t,pre=LEVEL==='pre';
- BD={z,B,i:0,o,T:T0,pre};if(S&&S.v){S.seen=S.seen||{};S.seen[z]=1;if(started)save()}
+function openBoard(z,o){o=o||{};const p=partsOf(z)?Math.min(partsOf(z).length-1,o.part|0):0;const B=boardFor(z,p);if(!B)return false;const d=ZD[z],T0=d.t,pre=LEVEL==='pre',ttl=partsOf(z)?partInfo(z,p).title:d.title;
+ BD={z,B,i:0,o,T:T0,pre,p};if(S&&S.v){S.seen=S.seen||{};S.seen[z]=1;if(started)save()}
  const el=$('#board');el.hidden=false;el.setAttribute('aria-label',`${T0.name}’s lesson scroll`);
- el.innerHTML=`<div class="scroll"><div class="rod"></div><div class="sbody" id="sbody"><div class="bhead"><canvas id="bpor" width="152" height="152" aria-hidden="true"></canvas><div class="bt"><b>${T0.name}</b><small>${pre?'':d.title+' · '+d.name}</small></div><button class="bx" id="bx" aria-label="Close the scroll">✕</button></div><div class="chalk" id="chalk" tabindex="-1"></div><div class="bdots" id="bdots"></div><div class="bfoot" id="bfoot"></div></div><div class="rod rb"></div></div>`;
+ el.innerHTML=`<div class="scroll"><div class="rod"></div><div class="sbody" id="sbody"><div class="bhead"><canvas id="bpor" width="152" height="152" aria-hidden="true"></canvas><div class="bt"><b>${T0.name}</b><small>${pre?'':ttl+' · '+d.name}</small></div><button class="bx" id="bx" aria-label="Close the scroll">✕</button></div><div class="chalk" id="chalk" tabindex="-1"></div><div class="bdots" id="bdots"></div><div class="bfoot" id="bfoot"></div></div><div class="rod rb"></div></div>`;
  drawPortrait(T0.id,$('#bpor'));
  const sb=$('#sbody');sb.addEventListener('animationend',()=>sb.classList.add('open'),{once:true});
  $('#bx').onclick=()=>{snd('pick');closeBoard()};
@@ -3471,7 +3536,7 @@ function showStep(all){const {B,i,pre}=BD;const st=B[i],last=i===B.length-1;
  }else{
   const o=BD.o,z=BD.z;
   if(o.start)add(pre?'▶️ <small>Play</small>':o.start.label,'',()=>{closeBoard();o.start.fn()},o.start.label);
-  if(simFor(z))add(pre?'🔬 <small>Try it</small>':'🔬 Try the simulator','alt',()=>{AU.hush();openSim(simFor(z))},'Try the simulator');
+  if(simFor(z,BD.p))add(pre?'🔬 <small>Try it</small>':'🔬 Try the simulator','alt',()=>{AU.hush();openSim(simFor(z,BD.p))},'Try the simulator');
   if(o.more)add('Tell me more','alt',()=>{closeBoard();o.more.fn()});
   if(i>0)add(pre?'🔁':'↺ Again','alt',()=>{AU.hush();BD.i=0;showStep()},'Start the scroll again');
   add(pre?'✋ <small>Not yet</small>':(o.start?'Not yet':'Close'),'alt',()=>{snd('pick');closeBoard()},'Close the scroll');
@@ -3494,9 +3559,10 @@ function boardKey(ev){if(!BD)return false;
 const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
- hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'heatcurve',marsh:'phlog',sky:'decay'},
+ hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'decay'},
  col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'polymer'}};
-function simFor(z){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return m[z]||null}
+// A land with two lessons keeps the second lesson's simulator under 'land#1'.
+function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
 
 const SUPC='⁰¹²³⁴⁵⁶⁷⁸⁹',SUBC='₀₁₂₃₄₅₆₇₈₉';
 const supN=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>SUPC[d]);
@@ -3570,7 +3636,9 @@ const ISOT={c14:['Carbon-14',5730,'years','¹⁴₆C → ¹⁴₇N + ⁰₋₁e'
 function slater(Z){const sh=shellsOf(Z).slice(0,3);if(Z>18)return null;const n=sh.length,same=sh[n-1]-1,inner=n>=2?sh[n-2]:0,deep=n>=3?sh[0]:0;
  return Z-(same*(n===1?.30:.35)+inner*(n===1?0:.85)+deep*1)}
 const s_PTZ=Z=>(typeof PT!=='undefined'?PT[Z-1]:null);
-const GIBBS={ice:['Ice melting',6.01,22.0,300],lime:['Limestone breaking down',178.3,160.6,1200],nh3:['Making ammonia',-92.2,-198.7,298]};
+// [name, equation, ΔH (kJ per mol of the first reactant, from standard enthalpies of formation), makes a gas]
+const CALR={neut:['Acid + base: HCl + NaOH','H⁺ + OH⁻ → H₂O',-55.8,0],mg:['Magnesium + hydrochloric acid','Mg + 2HCl → MgCl₂ + H₂',-462.6,1],soda:['Baking soda + hydrochloric acid','NaHCO₃ + HCl → NaCl + H₂O + CO₂',31.4,1]};
+const GIBBS={lime:['Limestone breaking down',178.3,160.6,1200],nh3:['Making ammonia',-92.2,-198.7,298],n2o4:['N₂O₄ splitting into 2 NO₂',57.2,175.8,298]};
 const ACIDS={acetic:['acetic acid',4.74],formic:['formic acid',3.75],benzoic:['benzoic acid',4.20],ammonium:['ammonium ion',9.25]};
 function titrPH(pKa,Vb){const Ca=.1,Va=25,Cb=.1,Ka=Math.pow(10,-pKa),Kw=1e-14,Vt=Va+Vb,Ct=Ca*Va/Vt,Na=Cb*Vb/Vt;
  let lo=-15,hi=1;for(let i=0;i<80;i++){const m=(lo+hi)/2,h=Math.pow(10,m);const f=h+Na-Ka*Ct/(Ka+h)-Kw/h;if(f>0)hi=m;else lo=m}return -(lo+hi)/2}
@@ -3669,14 +3737,70 @@ const SIMS={
    grid([[w,'#e85a4f',1,'#f4f4f4'],[lh,'#f4f4f4',1],[lo,'#e85a4f',1]],W*.56);c.strokeStyle=CH2;c.beginPath();c.moveTo(W/2,8);c.lineTo(W/2,H-8);c.stroke();ctext(c,'each molecule = 0.5 mol',W/2,H-6,{al:'center',sz:9,col:CH2})},
   out(V){const {w,lh,lo}=SIMS.limit.calc(V);const lim=V.h===0||V.o===0?'Nothing reacts without both.':lh===0&&lo===0?'Both run out together: exactly the right ratio.':lh===0?'<b>H₂ is limiting</b>; O₂ is in excess.':'<b>O₂ is limiting</b>; H₂ is in excess.';
    return `2H₂ + O₂ → 2H₂O<br>${lim}<br>Makes <b>${s_fx(w,1)} mol H₂O</b> = ${s_fx(w*18.02,1)} g. Left over: ${s_fx(lh,1)} mol H₂, ${s_fx(lo,2)} mol O₂.`}},
- heatcurve:{title:'Heating curve of water',ctl:[{k:'q',l:'Heat added to 18.0 g of ice at −20 °C (kJ)',min:0,max:60,st:.1,v:0,f:v=>s_fx(v,1)+' kJ'}],
-  K:(()=>{const m=18.02,a=m*2.09*20/1000,b=6.01,c=m*4.18*100/1000,d=40.7;return {m,a,b,c,d}})(),
-  at(q){const {m,a,b,c,d}=SIMS.heatcurve.K;if(q<a)return [ -20+q*1000/(m*2.09),0,0,'q = mcΔT (ice, c = 2.09 J/g·°C)'];if(q<a+b)return [0,0,(q-a)/b,'q = n × ΔH fus (6.01 kJ/mol)'];
-   if(q<a+b+c)return [(q-a-b)*1000/(m*4.18),1,0,'q = mcΔT (water, c = 4.18 J/g·°C)'];if(q<a+b+c+d)return [100,1,(q-a-b-c)/d,'q = n × ΔH vap (40.7 kJ/mol)'];return [100+(q-a-b-c-d)*1000/(m*2.01),2,0,'q = mcΔT (steam, c = 2.01 J/g·°C)']},
-  draw(c,W,H,V,st,dt){partsInit(st,24);const [T,p,f]=SIMS.heatcurve.at(V.q);const pw=W*.42;partsDraw(c,6,6,pw,H-12,st,dt,p,f,clamp((T+20)/260,0,1));
-   chart(c,pw+22,10,W-pw-30,H-34,{x0:0,x1:60,y0:-30,y1:250,fn:q=>SIMS.heatcurve.at(q)[0],mx:V.q,xl:'heat added (kJ)',yl:'T (°C)',col:'#ff9f6b',vl:[]})},
-  out(V){const [T,p,f,eq]=SIMS.heatcurve.at(V.q);const name=f?(p===0?`Melting: ${Math.round(f*100)}% melted`:`Boiling: ${Math.round(f*100)}% boiled`):['Solid ice','Liquid water','Steam'][p];
-   return `<b>${name}</b>, T = ${s_fx(T,1)} °C<br>Now using ${eq}<br>While it melts or boils, the heat goes into breaking particles free, so T stays flat.`}},
+ // Thermochemistry: a coffee-cup calorimeter with real reactions. The heat the reaction gives off (or takes in) warms (or cools) the water.
+ calor:{title:'Coffee-cup calorimeter',ctl:[{k:'r',l:'Reaction',opts:Object.keys(CALR).map(k=>[k,CALR[k][0]]),v:'neut'},{k:'n',l:'Amount that reacts (mmol)',min:5,max:50,st:1,v:50,f:v=>v+' mmol'},{k:'m',l:'Water in the cup (g)',min:50,max:200,st:5,v:100,f:v=>v+' g'}],
+  calc(V){const R=CALR[V.r]||CALR.neut,dH=R[2],qr=V.n/1000*dH,qw=-qr,dT=qw*1000/(V.m*4.18);return {R,dH,qr,qw,dT,Tf:22+dT}},
+  draw(c,W,H,V,st,dt){const k=SIMS.calor.calc(V);st.t=(st.t||0)+dt;const goal=clamp(k.Tf,0,100);st.T=st.T==null?22:lerp(st.T,goal,Math.min(1,dt*2.2));
+   const cw=Math.min(W*.28,150),cx=12,cy=H*.24,ch=H*.68,lv=.35+.5*(V.m-50)/150,ly=cy+ch*(1-lv);
+   c.fillStyle='#9aa3ad';c.fillRect(cx-4,cy-10,cw+8,8);
+   const edge=y=>cw*.08*(y-cy)/ch;
+   c.fillStyle=mixHex('#6fb6ff','#ff8a6b',clamp((st.T-12)/30,0,1));c.beginPath();c.moveTo(cx+edge(ly),ly);c.lineTo(cx+cw-edge(ly),ly);c.lineTo(cx+cw*.92,cy+ch);c.lineTo(cx+cw*.08,cy+ch);c.closePath();c.fill();
+   if(k.R[3])for(let i=0;i<10;i++){const f=((st.t*.45+i*.137)%1),y=cy+ch-f*(cy+ch-ly-4),x=cx+cw*(.2+.6*((i*.618)%1))+Math.sin(st.t*3+i)*3;dot(c,x,y,2+(i%3),'rgba(255,255,255,.7)')}
+   c.strokeStyle=CH;c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+cw*.08,cy+ch);c.lineTo(cx+cw*.92,cy+ch);c.lineTo(cx+cw,cy);c.stroke();
+   const tx=cx+cw+14,t0=10,t1=H-26,ty=T=>t1-(clamp(T,0,100)/100)*(t1-t0);
+   c.fillStyle='#f3f0e4';c.fillRect(tx-4,t0,8,t1-t0);dot(c,tx,t1+7,8,RED);c.fillStyle=RED;c.fillRect(tx-2,ty(st.T),4,t1-ty(st.T)+4);
+   c.strokeStyle=YEL;c.setLineDash([3,3]);c.beginPath();c.moveTo(tx-9,ty(22));c.lineTo(tx+9,ty(22));c.stroke();c.setLineDash([]);
+   ctext(c,s_fx(st.T,1)+' °C',tx+12,Math.max(18,ty(st.T)+4),{sz:12});ctext(c,'start 22 °C',tx+12,ty(22)+16,{sz:9,col:CH2});
+   const X=Math.max(tx+70,W*.5),w=W-X-8;if(w<90)return;
+   const exo=k.dH<0,yR=exo?H*.38:H*.7,yP=exo?H*.7:H*.38;
+   ctext(c,'Energy diagram',X,14,{sz:11,col:CH2});c.lineWidth=3;c.strokeStyle=CH;
+   c.beginPath();c.moveTo(X,yR);c.lineTo(X+w*.38,yR);c.stroke();c.beginPath();c.moveTo(X+w*.62,yP);c.lineTo(X+w,yP);c.stroke();
+   ctext(c,'reactants',X+w*.19,yR-6,{al:'center',sz:11});ctext(c,'products',X+w*.81,yP-6,{al:'center',sz:11});
+   const ax=X+w*.5;c.strokeStyle=exo?RED:BLU;c.lineWidth=2;c.beginPath();c.moveTo(ax,yR);c.lineTo(ax,yP);c.stroke();
+   c.beginPath();c.moveTo(ax-5,yP+(exo?-7:7));c.lineTo(ax,yP);c.lineTo(ax+5,yP+(exo?-7:7));c.stroke();
+   ctext(c,`ΔH = ${k.dH>0?'+':'−'}${Math.abs(k.dH)} kJ/mol`,ax,H-10,{al:'center',sz:11,col:exo?RED:BLU});
+   ctext(c,exo?'heat flows out to the water':'heat flows in from the water',ax,H-24,{al:'center',sz:10,col:CH2})},
+  out(V){const k=SIMS.calor.calc(V),sg=x=>(x>0?'+':'')+String(x).replace('-','−');
+   return `${k.R[1]} &nbsp; ΔH = ${sg(k.dH)} kJ/mol<br>q of reaction = n × ΔH = ${s_fx(V.n/1000,3)} mol × ${sg(k.dH)} = <b>${sg(+s_fx(k.qr,2))} kJ</b><br>The water gets the opposite: ΔT = q ÷ (m c) = ${sg(Math.round(k.qw*1000))} J ÷ (${V.m} × 4.18) = <b>${sg(+s_fx(k.dT,1))} °C</b>, so ${s_fx(Math.min(k.Tf,100),1)} °C<br>${k.dH<0?'Exothermic: the water warms up.':'Endothermic: the water cools down.'}${k.Tf>=100?' <b>The water would boil.</b> Use more water or less reactant.':''}`}},
+ // Kinetics: A and B fly around and react only when a collision clears the activation energy.
+ collide:{title:'Collisions and reaction rate',ctl:[{k:'T',l:'Temperature T (K)',min:250,max:500,st:10,v:300,f:v=>v+' K'},{k:'c',l:'Starting [A] = [B] (M)',min:.5,max:2,st:.25,v:1,f:v=>s_fx(v,2)+' M'},{k:'E',l:'Activation energy Ea (kJ/mol)',min:20,max:100,st:5,v:50,f:v=>v+' kJ/mol'},{k:'cat',l:'Catalyst',opts:[[0,'None'],[1,'Added']],v:0}],
+  set(V,k){if(SM)SM.st.reset=1},
+  Ea(V){return V.cat?V.E*.6:V.E},                                  // this catalyst's path has a hill 40% lower
+  f(V){return Math.exp(-SIMS.collide.Ea(V)*1000/(8.314*V.T))},     // share of collisions with enough energy
+  pvis(V){return Math.exp(-SIMS.collide.Ea(V)*1000/(8.314*V.T)/10)},// the same, with the hill shrunk so the picture shows reactions
+  draw(c,W,H,V,st,dt){const sp=SIMS.collide,bx=8,by=8,bw=Math.max(120,W*.5),bh=H-16,r=6,N=Math.round(V.c*10);
+   if(!st.P||st.reset||(st.end&&st.t-st.end>2.5)){st.reset=0;st.end=0;st.t=0;st.hist=[[0,V.c]];st.fl=[];st.ns=0;
+    const sd=()=>Math.sqrt(-2*Math.log(Math.random()+1e-9))*.7;   // speeds spread like a real gas
+    st.P=[];for(let i=0;i<2*N;i++){const a=Math.random()*6.283,v=sd();st.P.push({k:i<N?'A':'B',x:bx+r+Math.random()*(bw-2*r),y:by+r+Math.random()*(bh-2*r),vx:Math.cos(a)*v,vy:Math.sin(a)*v})}}
+   st.t+=dt;const base=46*Math.sqrt(V.T/300),pv=sp.pvis(V);
+   for(const q of st.P){q.x+=q.vx*base*dt;q.y+=q.vy*base*dt;if(q.x<bx+r){q.x=bx+r;q.vx=Math.abs(q.vx)}if(q.x>bx+bw-r){q.x=bx+bw-r;q.vx=-Math.abs(q.vx)}if(q.y<by+r){q.y=by+r;q.vy=Math.abs(q.vy)}if(q.y>by+bh-r){q.y=by+bh-r;q.vy=-Math.abs(q.vy)}}
+   const gone=new Set();
+   for(let i=0;i<st.P.length;i++)for(let j=i+1;j<st.P.length;j++){const a=st.P[i],b=st.P[j];if(gone.has(a)||gone.has(b))continue;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>4*r*r||d2===0)continue;
+    const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel<=0)continue;
+    if(a.k!==b.k&&a.k!=='C'&&b.k!=='C'&&Math.random()<pv){gone.add(a);gone.add(b);st.P.push({k:'C',x:(a.x+b.x)/2,y:(a.y+b.y)/2,vx:(a.vx+b.vx)/2,vy:(a.vy+b.vy)/2});st.fl.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:0});continue}
+    a.vx-=rel*nx;a.vy-=rel*ny;b.vx+=rel*nx;b.vy+=rel*ny;const o=(2*r-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o}
+   if(gone.size)st.P=st.P.filter(q=>!gone.has(q));
+   const nA=st.P.filter(q=>q.k==='A').length;
+   if(st.t-st.ns>=.25){st.ns=st.t;st.hist.push([st.t,nA/10]);if(st.hist.length>400)st.hist.shift()}
+   if(!nA&&!st.end)st.end=st.t;if(st.t>90&&!st.end)st.end=st.t;
+   c.strokeStyle=CH2;c.lineWidth=1.5;c.strokeRect(bx,by,bw,bh);
+   for(const f of st.fl){f.t+=dt;dot(c,f.x,f.y,r+f.t*30,`rgba(255,210,74,${Math.max(0,.8-f.t*1.6)})`)}st.fl=st.fl.filter(f=>f.t<.5);
+   for(const q of st.P){if(q.k==='C'){dot(c,q.x-3,q.y,r-.5,'#7fd3ff','#0b3550');dot(c,q.x+3,q.y,r-.5,'#ffab6b','#5a2a00')}else dot(c,q.x,q.y,r,q.k==='A'?'#7fd3ff':'#ffab6b',q.k==='A'?'#0b3550':'#5a2a00')}
+   ctext(c,'A',bx+6,by+14,{sz:11,col:'#7fd3ff'});ctext(c,'+ B',bx+16,by+14,{sz:11,col:'#ffab6b'});ctext(c,'→ AB',bx+38,by+14,{sz:11,col:CH});
+   const X=bx+bw+14,w=W-X-8;if(w<90)return;const h1=(H-20)*.46;
+   // energy hill, with the catalyst's lower path dashed
+   const yR=8+h1*.78,yP=8+h1*.95,top=26,pk=e=>yR-(e/100)*(yR-top);   // reactants, products and the top of the hill
+   const hy=(x,e)=>{const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);return yR+(yP-yR)*sm((x-.42)/.36)-(yR-pk(e))*Math.exp(-Math.pow((x-.45)/.13,2))};
+   const hill=(e,dash,col)=>{c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=2;c.beginPath();for(let i=0;i<=48;i++){const x=i/48,px=X+x*w,py=hy(x,e);i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();c.setLineDash([])};
+   hill(V.E,[],CH);if(V.cat)hill(sp.Ea(V),[4,3],GRN);
+   c.strokeStyle=YEL;c.lineWidth=1.5;const ax=X+w*.2;c.beginPath();c.moveTo(ax,yR);c.lineTo(ax,pk(V.E)+2);c.stroke();c.setLineDash([2,3]);c.beginPath();c.moveTo(ax,pk(V.E));c.lineTo(X+w*.45,pk(V.E));c.stroke();c.setLineDash([]);
+   ctext(c,'Ea',ax-4,(yR+pk(V.E))/2+4,{al:'right',sz:11,col:YEL});ctext(c,'A + B',X+2,yR+13,{sz:10,col:CH2});ctext(c,'AB',X+w-2,yP-5,{al:'right',sz:10,col:CH2});
+   ctext(c,`Ea = ${V.E}${V.cat?' → '+s_fx(sp.Ea(V),0):''} kJ/mol`,X+w-2,14,{al:'right',sz:11,col:V.cat?GRN:CH});
+   const Y2=by+h1+12,h2=H-Y2-14,mx=Math.max(30,Math.ceil(st.t/10)*10);
+   chart(c,X,Y2,w,h2,{x0:0,x1:mx,y0:0,y1:Math.max(.7,V.c*1.3),fn:t=>{let lo=st.hist[0];for(const p of st.hist){if(p[0]>t)break;lo=p}return t<=st.t?lo[1]:NaN},n:Math.min(200,Math.round(w)),col:'#7fd3ff',xl:'time (s)',yl:'[A] (M)'});
+   ctext(c,`[A] = ${s_fx(nA/10,1)} M`,X+w-4,Y2+12,{al:'right',sz:11})},
+  out(V){const sp=SIMS.collide,Ea=sp.Ea(V),f=sp.f(V),f0=Math.exp(-50000/(8.314*300)),ratio=f/f0*V.c*V.c,up10=Math.exp(Ea*1000/8.314*(1/V.T-1/(V.T+10)));
+   return `rate = k[A][B], &nbsp; k = A·e<sup>−Ea/RT</sup><br>Collisions with enough energy: e<sup>−Ea/RT</sup> = <b>${sci(f,2)}</b>${V.cat?` (the catalyst lowers Ea from ${V.E} to ${s_fx(Ea,0)} kJ/mol)`:''}<br>Starting rate compared with 300 K, 1.00 M, Ea = 50 kJ/mol and no catalyst: <b>×${sci(ratio,2)}</b><br>Warming by 10 K makes it ×${s_fx(up10,1)} faster.<br><span class="nb">The picture shrinks the hill so you can watch reactions happen. The numbers are the real ones.</span>`}},
  phlog:{title:'pH, [H⁺] and indicators',ctl:[{k:'p',l:'pH',min:0,max:14,st:.1,v:3,f:v=>s_fx(v,1)}],
   draw(c,W,H,V){const tube=(x,col,lab)=>{c.fillStyle=col;c.fillRect(x,H*.35,26,H*.5);c.strokeStyle=CH;c.lineWidth=2;c.strokeRect(x,H*.12,26,H*.73);ctext(c,lab,x+13,H-4,{al:'center',sz:9,col:CH2})};
    tube(W*.06,s_ramp(UNIV,V.p),'universal');const pp=V.p<8.2?'rgba(255,255,255,.18)':V.p<10?'#f7a1d0':'#e0399a';tube(W*.22,pp,'phenol.');
@@ -3711,7 +3835,7 @@ const SIMS={
    chart(c,34,10,W-44,H-34,{x0:0,x1:100,y0:lo-(hi-lo)*.08,y1:hi+(hi-lo)*.08,fn:f,xl:'time (s)',yl:{A:'[A] (M)',ln:'ln[A]',inv:'1/[A] (1/M)'}[V.y],col:'#ffb86b'})},
   out(V){const o=+V.o,half=o===0?V.a/(2*V.k):o===1?Math.LN2/V.k:1/(V.k*V.a);const lin={0:'A',1:'ln',2:'inv'}[o]===V.y;const u=['M/s','s⁻¹','M⁻¹s⁻¹'][o];
    return `rate = k[A]${o===1?'':o===2?'²':'⁰'} &nbsp; k = ${s_fx(V.k,3)} ${u}<br>Half-life t½ = <b>${s_fx(half,1)} s</b> ${o===0?'([A]₀ ÷ 2k, shrinks as [A] drops)':o===1?'(0.693 ÷ k, always the same)':'(1 ÷ k[A]₀, grows as [A] drops)'}<br>${lin?'<b>This plot is a straight line</b>, which shows the order.':'This plot curves. Try another plot to find the straight one.'}`}},
- gibbs:{title:'Free energy',ctl:[{k:'pre',l:'Reaction',opts:[...Object.keys(GIBBS).map(k=>[k,GIBBS[k][0]]),['own','Your own']],v:'ice'},{k:'H',l:'ΔH (kJ)',min:-200,max:200,st:.1,v:6.01,f:v=>s_fx(v,1)+' kJ'},{k:'S',l:'ΔS (J/K)',min:-300,max:300,st:.1,v:22,f:v=>s_fx(v,1)+' J/K'},{k:'T',l:'Temperature T (K)',min:100,max:2000,st:1,v:300,f:v=>v+' K'}],
+ gibbs:{title:'Free energy',ctl:[{k:'pre',l:'Reaction',opts:[...Object.keys(GIBBS).map(k=>[k,GIBBS[k][0]]),['own','Your own']],v:'lime'},{k:'H',l:'ΔH (kJ)',min:-200,max:200,st:.1,v:178.3,f:v=>s_fx(v,1)+' kJ'},{k:'S',l:'ΔS (J/K)',min:-300,max:300,st:.1,v:160.6,f:v=>s_fx(v,1)+' J/K'},{k:'T',l:'Temperature T (K)',min:100,max:2000,st:1,v:1200,f:v=>v+' K'}],
   set(V,k){if(k==='pre'&&GIBBS[V.pre]){const g=GIBBS[V.pre];V.H=g[1];V.S=g[2];V.T=g[3]}else if(k==='H'||k==='S')V.pre='own'},
   draw(c,W,H,V){const f=T=>V.H-T*V.S/1000;const ys=[f(0),f(2000),f(V.T)];const lo=Math.min(...ys,-10),hi=Math.max(...ys,10);
    chart(c,34,10,W-44,H-34,{x0:0,x1:2000,y0:lo,y1:hi,fn:f,mx:V.T,zero:true,xl:'T (K)',yl:'ΔG (kJ)',col:'#c6a0ff',vl:V.S!==0&&V.H/V.S*1000>0?[[V.H/V.S*1000,YEL]]:[]})},
@@ -3784,16 +3908,16 @@ function openLib(fromTitle){if(!hasLib())return;LIBF={fromTitle:!!fromTitle,open
  const realm={hs:'The Starforge Reaches',col:'The Deep Vale'}[LEVEL];
  el.innerHTML=`<div class="libsheet"><div class="libh"><b>📚 Topic library</b><small>${realm} · ${LVINFO[LEVEL][2]||''}</small><button class="x" id="libx" aria-label="Close the library">✕</button></div><div class="libb" id="libb"></div></div>`;
  $('#libx').onclick=()=>{snd('pick');closeLib()};
- $('#libb').innerHTML=`<p class="note">Pick any topic. The lesson scroll, the simulator and the full lesson are all here${fromTitle?'':', and you can practice the lab'}.</p>`+ORDER.map((z,i)=>{const d=ZD[z];const q=quickFor(z)[0];
-  return `<div class="lt" style="--k:${d.key}"><div class="ltt"><b>${i+1}. ${d.title}</b><small>${d.chal} · ${d.t.name} · ${d.name}</small></div><p class="ltq">${q}</p>
-   <div class="ltb"><button class="btn" data-a="scroll" data-z="${z}">📜 Lesson</button>${simFor(z)?`<button class="btn alt" data-a="sim" data-z="${z}">🔬 Simulator</button>`:''}<button class="btn alt" data-a="read" data-z="${z}" aria-expanded="false">📖 Full lesson</button>${fromTitle?'':`<button class="btn alt" data-a="lab" data-z="${z}">🧪 Practice</button>`}</div>
-   <div class="ltr" id="ltr_${z}" hidden></div></div>`}).join('');
- $('#libb').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{AU.unlock();snd('pick');const z=b.dataset.z,a=b.dataset.a;
-  if(a==='scroll')openBoard(z,{});
-  if(a==='sim')openSim(simFor(z));
-  if(a==='lab'){closeLib();if(!$('#modal').hidden)closeModal();startMini(z,true)}
-  if(a==='read'){const r=$('#ltr_'+z),d=ZD[z];const show=r.hidden;r.hidden=!show;b.setAttribute('aria-expanded',show);
-   if(show)r.innerHTML=d.lesson.map(t=>`<p>${t}</p>`).join('')+(d.recap?`<b>Key points</b><ul>${d.recap.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')}})}
+ $('#libb').innerHTML=`<p class="note">Pick any topic. The lesson scroll, the simulator and the full lesson are all here${fromTitle?'':', and you can practice the lab'}.</p>`+ORDER.flatMap(z=>partsOf(z)?partsOf(z).map((P,q)=>[z,q]):[[z,0]]).map(([z,q],i)=>{const d=ZD[z],P=partInfo(z,q),id=z+'_'+q;const qk=(P.quick||quickFor(z))[0];
+  return `<div class="lt" style="--k:${d.key}"><div class="ltt"><b>${i+1}. ${P.title}</b><small>${P.chal} · ${d.t.name} · ${d.name}</small></div><p class="ltq">${qk}</p>
+   <div class="ltb"><button class="btn" data-a="scroll" data-z="${z}" data-p="${q}">📜 Lesson</button>${simFor(z,q)?`<button class="btn alt" data-a="sim" data-z="${z}" data-p="${q}">🔬 Simulator</button>`:''}<button class="btn alt" data-a="read" data-z="${z}" data-p="${q}" aria-expanded="false">📖 Full lesson</button>${fromTitle?'':`<button class="btn alt" data-a="lab" data-z="${z}" data-p="${q}">🧪 Practice</button>`}</div>
+   <div class="ltr" id="ltr_${id}" hidden></div></div>`}).join('');
+ $('#libb').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{AU.unlock();snd('pick');const z=b.dataset.z,a=b.dataset.a,q=+b.dataset.p||0;
+  if(a==='scroll')openBoard(z,{part:q});
+  if(a==='sim')openSim(simFor(z,q));
+  if(a==='lab'){closeLib();if(!$('#modal').hidden)closeModal();startMini(z,true,q)}
+  if(a==='read'){const r=$('#ltr_'+z+'_'+q),P=partInfo(z,q);const show=r.hidden;r.hidden=!show;b.setAttribute('aria-expanded',show);
+   if(show)r.innerHTML=P.lesson.map(t=>`<p>${t}</p>`).join('')+(P.recap&&P.recap.length?`<b>Key points</b><ul>${P.recap.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')}})}
 function closeLib(){if($('#lib').hidden)return;AU.hush();LIBF=null;$('#lib').hidden=true;$('#lib').innerHTML=''}
 
 // ===== Satchel, ending, input, loop, boot =====
@@ -3827,7 +3951,7 @@ function showTab(t){
  }
  if(t==='notes'){
   const got=ORDER.filter(z=>S.done[z]);
-  b.innerHTML=got.length?`<div class="les">${got.map(z=>`<h3>${ZD[z].title}</h3><ul>${ZD[z].recap.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}</div>`:'<p class="note">Notes from your teachers will appear here after each lesson.</p>';
+  b.innerHTML=got.length?`<div class="les">${got.map(z=>{const ps=partsOf(z),rl=a=>`<ul>${a.map(r=>`<li>${r}</li>`).join('')}</ul>`;return ps?ps.filter((P,q)=>S.done[z]||q<=partNow(z)).map(P=>`<h3>${ZD[z].title}: ${P.title}</h3>${rl(P.recap)}`).join(''):`<h3>${ZD[z].title}</h3>${rl(ZD[z].recap)}`}).join('')}</div>`:'<p class="note">Notes from your teachers will appear here after each lesson.</p>';
  }
  if(t==='options'){
   const onoff=k=>S[k]!==false?'on':'off';

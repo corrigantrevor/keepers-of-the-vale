@@ -29,7 +29,7 @@ function showTab(t){
  }
  if(t==='notes'){
   const got=ORDER.filter(z=>S.done[z]);
-  b.innerHTML=got.length?`<div class="les">${got.map(z=>`<h3>${ZD[z].title}</h3><ul>${ZD[z].recap.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}</div>`:'<p class="note">Notes from your teachers will appear here after each lesson.</p>';
+  b.innerHTML=got.length?`<div class="les">${got.map(z=>{const ps=partsOf(z),rl=a=>`<ul>${a.map(r=>`<li>${r}</li>`).join('')}</ul>`;return ps?ps.filter((P,q)=>S.done[z]||q<=partNow(z)).map(P=>`<h3>${ZD[z].title}: ${P.title}</h3>${rl(P.recap)}`).join(''):`<h3>${ZD[z].title}</h3>${rl(ZD[z].recap)}`}).join('')}</div>`:'<p class="note">Notes from your teachers will appear here after each lesson.</p>';
  }
  if(t==='options'){
   const onoff=k=>S[k]!==false?'on':'off';
