@@ -237,10 +237,10 @@ The Deep Vale follows the College Board's AP Chemistry course framework. The tab
 
 | AP unit | Where it is taught |
 | --- | --- |
-| 1. Atomic structure and properties | Obsidian Keep |
-| 2. Molecular and ionic compound structure and properties | Obsidian Keep (lattice energy), Moonroot Wilds |
-| 3. Intermolecular forces and properties | Moonroot Wilds, Tidewell Abyss |
-| 4. Chemical reactions | Tidewell Abyss |
+| 1. Atomic structure and properties | Obsidian Keep, three lessons |
+| 2. Molecular and ionic compound structure and properties | Moonroot Wilds, three lessons |
+| 3. Intermolecular forces and properties | Tidewell Abyss, lessons 3a to 3c |
+| 4. Chemical reactions | Tidewell Abyss, lessons 3d to 3f |
 | 5. Kinetics | Quartz Labyrinth |
 | 6. Thermochemistry | Solar Furnace |
 | 7. Equilibrium | Alchemist Mire |
@@ -248,29 +248,63 @@ The Deep Vale follows the College Board's AP Chemistry course framework. The tab
 | 9. Applications of thermodynamics (entropy, free energy, electrochemistry) | Solar Furnace |
 | Beyond AP: intro organic chemistry (naming, isomers, mechanisms, key reactions) and polymer chemistry (structure, step growth, chain growth and RAFT, molar mass and properties) | Celestial Library, eight lessons |
 
-#### 1. Obsidian Keep: Atomic Structure and Periodicity (Spectroscopy Lab)
+#### 1. Obsidian Keep: Atomic Structure and Periodicity (three lessons)
 
-The player reads a photoelectron spectrum and a mass spectrum.
-- Assign photoelectron spectroscopy (PES) peaks to subshells and explain peak position and height (Na).
+Three separate lessons, each with its own scroll, simulator, lab and library entry.
+
+**1a. Moles and Mass Spectra (Mass Spec Lab)**
+- Convert between grams, moles and particles with Avogadro's number and molar mass.
 - Calculate average atomic mass from a mass spectrum and predict the peaks of a diatomic molecule (Br, Br₂).
+- Find empirical and molecular formulas from percent composition.
+
+**1b. Electron Configuration and PES (Spectroscopy Lab)**
 - Write electron configurations for atoms and transition-metal ions (Se, Fe, Fe²⁺), including the Cr and Cu exceptions.
-- Explain periodic trends with Coulomb's law and effective nuclear charge, including the N and O ionization energy exception.
-- Compare lattice energies from ion charge and size.
+- Assign photoelectron spectroscopy (PES) peaks to subshells and explain peak position and height (Na).
 
-#### 2. Moonroot Wilds: Molecular Structure and Forces (Hybridization Lab)
+**1c. Periodic Trends (Trends Lab)**
+- Explain atomic radius, ionization energy and electronegativity with Coulomb's law and effective nuclear charge, including the Be and B, and N and O, exceptions.
+- Compare the sizes of ions and atoms, and explain jumps in successive ionization energies.
 
-- Predict shapes, bond angles and hybridization for expanded octets (SF₄, PCl₅, ClF₃, SF₆, XeF₄).
-- Use formal charge to choose the best Lewis structure, and find average bond order from resonance (SCN⁻, NO₃⁻).
+#### 2. Moonroot Wilds: Bonding and Structure (three lessons)
+
+**2a. Lewis Structures and Formal Charge (Formal Charge Lab)**
+- Draw Lewis structures, use formal charge to choose the best one, and find average bond order from resonance (SCN⁻, OCN⁻, N₂O, NO₃⁻).
+- Recognize expanded octets in period 3 and below.
+
+**2b. VSEPR and Hybridization (Hybridization Lab)**
+- Predict shapes, bond angles and hybridization for up to six domains (SF₄, PCl₅, ClF₃, SF₆, XeF₄).
 - Count sigma and pi bonds.
-- Rank boiling points by London dispersion, dipole forces and hydrogen bonding, and explain the properties of ionic and network covalent solids.
 
-#### 3. Tidewell Abyss: Solutions, Gases and Reactions (Beer's Law Lab)
+**2c. Types of Solids (Crystal Lab)**
+- Tell ionic, metallic, network covalent and molecular solids apart by their properties.
+- Compare lattice energies from ion charge and size, and tell interstitial from substitutional alloys.
 
-The player builds a calibration curve from standards and measures an unknown.
-- Use Beer's law, A = εbc, and a calibration line to find an unknown concentration; plan the dilutions.
-- Write net ionic equations and name spectator ions; use solubility rules.
-- Do gas stoichiometry, gas density and molar mass problems, and explain molecular speeds.
-- Explain separations such as chromatography and distillation by intermolecular forces.
+#### 3. Tidewell Abyss: Forces, Gases and Reactions (six lessons)
+
+AP units 3 and 4, in six lessons.
+
+**3a. Forces Between Molecules (Boiling Point Lab)**
+- Rank boiling points by London dispersion, dipole forces and hydrogen bonding, and explain when a large electron cloud beats hydrogen bonds.
+- Predict solubility with "like dissolves like".
+
+**3b. Ideal and Real Gases (Gas Lab)**
+- Use PV = nRT and Dalton's law of partial pressures, and explain molecular speeds.
+- Explain when and why real gases deviate from ideal behavior (PV/nRT above or below 1).
+
+**3c. Solutions and Beer's Law (Beer's Law Lab)**
+- Use molarity and dilution, M₁V₁ = M₂V₂.
+- Use Beer's law, A = εbc, and a calibration line to find an unknown concentration.
+
+**3d. Net Ionic Equations (Precipitate Lab)**
+- Write net ionic equations, name spectator ions and use solubility rules to predict precipitates.
+
+**3e. Stoichiometry and Titration (Titration Lab)**
+- Use mole ratios, limiting reactants and percent yield.
+- Find an unknown concentration from titration data.
+
+**3f. Redox Basics (Redox Lab)**
+- Assign oxidation numbers and identify what is oxidized and reduced.
+- Predict single-replacement reactions from metal activity and balance electrons between half-reactions.
 
 #### 4. Quartz Labyrinth: Kinetics (Kinetics Lab)
 
@@ -393,9 +427,9 @@ Each land has a simulator with sliders or buttons for the variables in its key e
 
 | Land | Little Keeper | Grade school | Starforge Reaches (High school) | Deep Vale (College) |
 | --- | --- | --- | --- | --- |
-| 1 | | **Atom builder**: protons, neutrons, electrons → element, mass number, charge, shells, real or unstable isotope | **Light and energy**: wavelength → ν = c/λ, E = hν in J, eV and kJ/mol, color of the light | **Effective nuclear charge**: H to Ar → Zeff by Slater's rules, covalent radius and first ionization energy plotted across the rows |
-| 2 | | **Find it on the table**: atomic number → period, group, family, shells, outer electrons | **Shape builder (VSEPR)**: bonded atoms and lone pairs → shape, angle, polarity | **Shapes and hybrids**: up to 6 domains → electron and molecular geometry, angles, hybridization |
-| 3 | **Ice, water, steam**: cold to hot | **Heat up the particles**: temperature → particles locked in a lattice, sliding as a liquid, flying as a gas | **Gas in a piston**: V, T and n → P = nRT/V and the average speed of N₂ molecules | **Beer's law**: ε, b and c → A = εbc and %T, with a warning above A ≈ 1.5 |
+| 1 | | **Atom builder**: protons, neutrons, electrons → element, mass number, charge, shells, real or unstable isotope | **Light and energy**: wavelength → ν = c/λ, E = hν in J, eV and kJ/mol, color of the light | Three simulators. **Mass spectrometer** (1a): element, atoms or two-atom molecules, and the isotope mix → peaks and average atomic mass. **Photoelectron spectrum** (1b): H to Ca → PES peaks on a log energy scale and the configuration. **Effective nuclear charge** (1c): H to Ar → Zeff by Slater's rules, covalent radius and first ionization energy plotted across the rows |
+| 2 | | **Find it on the table**: atomic number → period, group, family, shells, outer electrons | **Shape builder (VSEPR)**: bonded atoms and lone pairs → shape, angle, polarity | Three simulators. **Formal charge** (2a): CO₂, SCN⁻, OCN⁻, N₂O or N₃⁻ and three structures → lone pairs, formal charges and the best structure. **Shapes and hybrids** (2b): up to 6 domains → electron and molecular geometry, angles, hybridization. **Lattice energy** (2c): cation and anion → ion sizes, distance and real lattice energies |
+| 3 | **Ice, water, steam**: cold to hot | **Heat up the particles**: temperature → particles locked in a lattice, sliding as a liquid, flying as a gas | **Gas in a piston**: V, T and n → P = nRT/V and the average speed of N₂ molecules | Six simulators. **Boiling points** (3a): two molecules → boiling points and their forces, and why one boils higher. **Real gases** (3b): gas, P and T → van der Waals PV/nRT against pressure and real against ideal volume. **Beer's law** (3c): ε, b and c → A = εbc and %T. **Precipitates** (3d): two solutions and volume → the solid, net ionic equation, spectators and limiting ion. **Limiting reactant** (3e). **Metals in solutions** (3f): metal and solution → plating or bubbles, the balanced redox equation and the activity series |
 | 4 | | **Balance the charges**: metal and nonmetal ions → the formula and name of the ionic compound | **Limiting reactant**: moles of H₂ and O₂ → which runs out, product and leftovers in mol and g | **Rate laws**: order, k and [A]₀ → half-life, and [A], ln[A] or 1/[A] against time to find the straight plot |
 | 5 | | **Balance the equation**: coefficients → atom counts on each side | Two simulators. **Coffee-cup calorimeter** (5a): reaction (neutralization, magnesium in acid, or baking soda in acid), amount that reacts and mass of water → q, ΔT, final temperature, exothermic or endothermic, with an energy diagram. **Collisions and reaction rate** (5b): temperature, concentration, activation energy and catalyst → A and B particles colliding and reacting, the energy hill with Ea, [A] falling over time, rate = k[A][B], the fraction of collisions with enough energy (e^(−Ea/RT)) and how many times faster or slower than the starting conditions | **Free energy**: a reaction (limestone breaking down by default, ammonia, or N₂O₄) or your own ΔH, ΔS and T → ΔG = ΔH − TΔS and K = e^(−ΔG/RT) |
 | 6 | **Mix the colors**: two potion colors → the new color | **pH and cabbage juice**: pH → acid, neutral or base, how many times more acidic, an everyday example and the cabbage juice color | **pH, [H⁺] and indicators**: pH → [H⁺], pOH, [OH⁻], Kw and indicator colors | **Weak acid titration**: acid, pKa and base added → pH from the full charge balance, buffer region, half-equivalence and equivalence |
@@ -409,11 +443,12 @@ Learning objectives the simulators support:
 - See why heat, concentration and a catalyst speed up a reaction, by watching collisions and the energy hill (Starforge Reaches).
 - Read a titration curve, a concentration-time curve and integrated rate-law plots, and find pKa and reaction order from them (Starforge Reaches, Deep Vale).
 - Explain periodic trends with effective nuclear charge, and predict shape and hybridization from electron domains (Deep Vale).
+- Read mass spectra and photoelectron spectra, choose Lewis structures by formal charge, and explain real-gas behavior, precipitation and metal activity (Deep Vale).
 - Predict organic reaction pathways and polymer chain lengths, and connect molar mass to properties (Deep Vale).
 
 ### Topic library (Starforge Reaches and Deep Vale)
 
-The two realms have a **topic library** that lists all its topics in order (nine in the Starforge Reaches, where thermochemistry and kinetics, and electrochemistry and nuclear chemistry, are separate lessons, and fourteen in the Deep Vale, where the Celestial Library teaches eight separate organic and polymer lessons), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
+The two realms have a **topic library** that lists all its topics in order (nine in the Starforge Reaches, where thermochemistry and kinetics, and electrochemistry and nuclear chemistry, are separate lessons, and twenty-three in the Deep Vale so far, where AP units 1 to 4 have three lessons each and the Celestial Library teaches eight separate organic and polymer lessons), for students who want to go straight to one, such as spectroscopy (the Starforge Citadel's Spectrometer Lab, the Obsidian Keep's Spectroscopy Lab). Each topic has:
 
 - **Lesson**: its lesson scroll.
 - **Simulator**: its simulator.

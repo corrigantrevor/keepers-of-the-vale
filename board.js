@@ -146,26 +146,73 @@ const BOARDS={
     bt('Carbon-14 has a half-life of about 5,730 years.'),be('100 g → 50 g → 25 g → 12.5 g'),be('amount left = start × (½)ⁿ'),bt('After 3 half-lives, about 17,200 years, 12.5% is left.'))]},
  col:{
   village:[
+   BS('Counting atoms','One mole is a huge, fixed number.',
+    be('1 mol = 6.022 × 10²³ particles'),bt('Molar mass in g/mol is the average mass of one particle in u.'),by('Moles = grams ÷ molar mass')),
+   BS('Reading a mass spectrum','Each peak is an isotope.',
+    bq('Chlorine: peaks at 35 and 37'),btab([['Cl-35','34.97 u','75.8%'],['Cl-37','36.97 u','24.2%']],['Isotope','Mass','Abundance']),bt('Average = 34.97 × 0.758 + 36.97 × 0.242'),by('35.45 u, the number on the periodic table')),
+   BS('Watch me find a formula','Grams to moles, then divide by the smallest.',
+    bq('40.0% C, 6.7% H, 53.3% O'),bt('Per 100 g: 3.33 mol C, 6.65 mol H, 3.33 mol O.'),by('Divide by 3.33: CH₂O'))],
+  'village#1':[
+   BS('Filling order','Electrons fill the lowest energy subshell first.',
+    be('1s 2s 2p 3s 3p 4s 3d'),btab([['s','2'],['p','6'],['d','10']],['Subshell','Holds']),bt('Iron: [Ar] 4s² 3d⁶. As Fe²⁺, the 4s electrons leave first: [Ar] 3d⁶.')),
+   BS('Reading a PES spectrum','Position is energy. Height counts electrons.',
+    bq('Sodium: 1s² 2s² 2p⁶ 3s¹'),btab([['1s','highest','2'],['2s','high','2'],['2p','lower','6'],['3s','lowest','1']],['Peak','Binding energy','Height']),by('The tallest peak is 2p, with 6 electrons.'))],
+  'village#2':[
    BS('Why the trends happen','More charge and less distance mean a stronger pull.',
     be('F ∝ q₁q₂ ÷ r²'),bt('Across a period, protons are added but the inner shielding stays about the same, so Z<sub>eff</sub> rises.'),bt('Atoms shrink across a period, and ionization energy rises.')),
-   BS('Reading a PES spectrum','Position is energy. Height counts electrons.',
-    bq('Sodium: 1s² 2s² 2p⁶ 3s¹'),btab([['1s','highest','2'],['2s','high','2'],['2p','lower','6'],['3s','lowest','1']],['Peak','Binding energy','Height']),bt('A peak’s position is its binding energy. Its height is the number of electrons.'),by('The tallest peak is 2p, with 6 electrons.')),
+   BS('The trend table','Across shrinks, down grows.',
+    btab([['radius','smaller','larger'],['ionization energy','higher','lower'],['electronegativity','higher','lower']],['Trend','Across a period','Down a group'])),
    BS('The nitrogen and oxygen exception','Paired electrons repel, so oxygen gives one up more easily.',
-    bt('Oxygen’s first ionization energy is lower than nitrogen’s.'),be('N 1402 kJ/mol &nbsp; O 1314 kJ/mol'),bt('Oxygen has one 2p orbital holding a pair. Those two electrons repel, so one is easier to pull off.'))],
+    be('N 1402 kJ/mol &nbsp; O 1314 kJ/mol'),bt('Oxygen has one 2p orbital holding a pair. Those two electrons repel, so one is easier to pull off.'))],
   woods:[
+   BS('Formal charge','Valence, minus lone pair electrons, minus bonds.',
+    be('FC = V − L − B'),bt('V: valence electrons. L: electrons in lone pairs. B: number of bonds.'),bt('The best structure keeps formal charges near zero.')),
+   BS('Watch me score SCN⁻','Put the negative charge on the most electronegative atom.',
+    btab([['[S=C=N]⁻','0, 0, −1','best'],['[S–C≡N]⁻','−1, 0, 0','close'],['[S≡C–N]⁻','+1, 0, −2','worst']],['Structure','S, C, N','Verdict']),by('Nitrogen is the most electronegative, so it takes the −1.')),
+   BS('Resonance','The real molecule is an average.',
+    bq('Nitrate, NO₃⁻'),bt('One double bond can sit on any of the three oxygens.'),by('Each N–O bond order is 4/3'))],
+  'woods#1':[
    BS('Domains and hybrids','Count domains to find the hybridization.',
     btab([['2','sp','linear 180°'],['3','sp²','trigonal planar 120°'],['4','sp³','tetrahedral 109.5°'],['5','sp³d','trigonal bipyramidal'],['6','sp³d²','octahedral 90°']],['Domains','Hybrid','Arrangement'])),
    BS('Watch me shape SF₄','Four bonds and one lone pair make a seesaw.',
-    bq('What shape is SF₄?'),bt('S has 6 valence electrons. Four S–F bonds use 4, leaving 1 lone pair.'),bt('5 domains: trigonal bipyramidal, sp³d. The lone pair takes an equatorial spot.'),by('Molecular shape: seesaw')),
+    bq('What shape is SF₄?'),bt('S has 6 valence electrons. Four S–F bonds use 4, leaving 1 lone pair.'),bt('5 domains: trigonal bipyramidal, sp³d. The lone pair takes an equatorial spot.'),by('Molecular shape: seesaw'))],
+  'woods#2':[
+   BS('Four kinds of solids','What holds the solid sets how it behaves.',
+    btab([['ionic','ions','NaCl'],['metallic','sea of electrons','copper'],['network','covalent bonds','diamond'],['molecular','forces between molecules','ice']],['Solid','Held by','Example'])),
+   BS('Lattice energy','Bigger charges and smaller ions pull harder.',
+    be('U ∝ q₁q₂ ÷ (r₁ + r₂)'),btab([['NaCl','786'],['NaF','923'],['MgO','3791']],['Solid','kJ/mol']),by('MgO: double charges, small ions'))],
+  lake:[
+   BS('Three forces','Every molecule has London forces.',
+    btab([['London','all molecules','grows with electrons'],['dipole','polar molecules','medium'],['H-bond','H on N, O, F','strongest']],['Force','Found in','Strength'])),
    BS('Forces and boiling points','Hydrogen bonds make water boil so high.',
     btab([['CH₄','London','−162 °C'],['H₂S','dipole','−60 °C'],['H₂O','H-bonds','100 °C']],['Molecule','Strongest force','Boils at']),bt('Hydrogen bonds hold water so tightly that it boils 160 °C higher than H₂S.'))],
-  lake:[
+  'lake#1':[
+   BS('The ideal gas law','Pressure, volume, moles and temperature.',
+    be('PV = nRT'),bt('R = 0.08206 L·atm/(mol·K). Temperature in kelvin.'),by('At STP, 1 mol fills 22.4 L')),
+   BS('Watch me use it','Solve for what you need.',
+    bq('2.00 mol at 1.00 atm and 300 K'),bt('V = nRT ÷ P = 2.00 × 0.08206 × 300 ÷ 1.00'),by('V = 49.2 L')),
+   BS('When gases are not ideal','Size and attraction both matter.',
+    btab([['high pressure','molecules take up space','PV/nRT above 1'],['low temperature','molecules attract','PV/nRT below 1']],['Condition','What happens','Effect']))],
+  'lake#2':[
    BS('Beer’s law','Absorbance rises in a straight line with concentration.',
-    be('A = εbc'),bt('ε: how strongly the substance absorbs. b: path length (cm). c: concentration (M).'),bt('More dissolved stuff absorbs more light.')),
+    be('A = εbc'),bt('ε: how strongly the substance absorbs. b: path length in cm. c: concentration in M.')),
    BS('Watch me use a calibration line','Read the unknown off the line.',
-    bt('The standards give a line: A = 0.250 × c, with c in mM.'),bq('The unknown reads A = 0.600.'),by('c = 0.600 ÷ 0.250 = 2.40 mM')),
-   BS('Net ionic equations','Spectator ions just watch.',
-    be('Ag⁺(aq) + Cl⁻(aq) → AgCl(s)'),bt('Mix AgNO₃ and NaCl: Na⁺ and NO₃⁻ stay dissolved and just watch. They are spectator ions.'))],
+    bt('The standards give a line: A = 0.250 × c, with c in mM.'),bq('The unknown reads A = 0.600.'),by('c = 0.600 ÷ 0.250 = 2.40 mM'))],
+  'lake#3':[
+   BS('Watch me cross out spectators','Spectator ions just watch.',
+    be('Ag⁺ + NO₃⁻ + Na⁺ + Cl⁻ → AgCl(s) + Na⁺ + NO₃⁻'),bt('Na⁺ and NO₃⁻ appear on both sides. Cross them out.'),by('Ag⁺(aq) + Cl⁻(aq) → AgCl(s)')),
+   BS('Always soluble','These ions never make a precipitate.',
+    btab([['Na⁺, K⁺, NH₄⁺','always dissolve'],['NO₃⁻','always dissolves'],['Cl⁻','except with Ag⁺ and Pb²⁺'],['SO₄²⁻','except with Ba²⁺ and Pb²⁺']],['Ion','Rule']))],
+  'lake#4':[
+   BS('The mole road','Every stoichiometry problem takes the same road.',
+    be('grams → moles → ratio → moles → grams'),bt('The coefficients of the balanced equation give the ratio.')),
+   BS('Watch me do a titration','Moles of base match moles of acid.',
+    bq('25.00 mL HCl needs 20.00 mL of 0.100 M NaOH'),bt('mol NaOH = 0.100 × 0.02000 = 0.00200 mol'),by('[HCl] = 0.00200 ÷ 0.02500 = 0.0800 M'))],
+  'lake#5':[
+   BS('OIL RIG','Oxidation is loss, reduction is gain.',
+    btab([['oxidized','loses electrons','number goes up'],['reduced','gains electrons','number goes down']],['Change','Electrons','Oxidation number'])),
+   BS('Watch me split a redox reaction','Electrons lost equal electrons gained.',
+    be('Zn + Cu²⁺ → Zn²⁺ + Cu'),bt('Zn → Zn²⁺ + 2e⁻ is oxidation.'),bt('Cu²⁺ + 2e⁻ → Cu is reduction.'),by('Zinc is more active, so it gives up its electrons'))],
   caves:[
    BS('Three plots','The straight plot tells you the order.',
     btab([['zero','[A] vs t'],['first','ln[A] vs t'],['second','1/[A] vs t']],['Order','Straight-line plot']),bt('Whichever plot comes out straight tells you the order.')),

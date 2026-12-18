@@ -7,7 +7,7 @@ const SIMFOR={
  pre:{lake:'pstate',marsh:'pmix'},
  gs:{village:'atom',woods:'table',lake:'state',caves:'ionic',ember:'balance',marsh:'ph',sky:'mole'},
  hs:{village:'photon',woods:'vsepr',lake:'gas',caves:'limit',ember:'calor','ember#1':'collide',marsh:'phlog',sky:'galv','sky#1':'decay'},
- col:{village:'zeff',woods:'vsepr6',lake:'beer',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
+ col:{village:'massspec','village#1':'pes','village#2':'zeff',woods:'fcharge','woods#1':'vsepr6','woods#2':'lattice',lake:'imf','lake#1':'realgas','lake#2':'beer','lake#3':'netionic','lake#4':'limit','lake#5':'redox',caves:'kinetics',ember:'gibbs',marsh:'titr',sky:'namer','sky#1':'newman','sky#2':'sn','sky#3':'ester','sky#4':'arch','sky#5':'polymer','sky#6':'chain','sky#7':'mwd'}};
 // A land with two lessons keeps the second lesson's simulator under 'land#1'.
 function simFor(z,p){const m=SIMFOR[LEVEL==='pre'?'pre':SRC()]||{};return (p?m[z+'#'+p]:m[z])||null}
 
@@ -131,6 +131,56 @@ function archB(V,sg,i,n,idx){if(sg.skip&&i===0)return null;const cp=V.cp,ii=i-(s
 function chainMn(mode,c,dp){const M0=86.09;return mode==='frp'?400*(1-.3*c)*M0:c*dp*M0}
 function chainD(mode,c,dp){return mode==='frp'?1.8+.2*c:1.06+1/Math.max(1,c*dp)}
 function polyXn(V){const r=V.r==null?1:V.r;return (1+r)/(1+r-2*r*V.p)}
+// ---------- Deep Vale, AP units 1 to 4 ----------
+// Mass spectrometer: two-isotope elements from ISO (levels.js). The slider shifts the lighter isotope's share.
+const MS_EL=['Cl','Br','B','Cu'];
+function msAb(V){const iso=ISO[V.el].iso,p=clamp(iso[0][1]/100+V.d/100,.01,.99);return [[iso[0][0],p],[iso[1][0],1-p]]}
+function msPeaks(V){const ab=msAb(V);if(V.m!=='x2')return ab;const [a,b]=ab;return [[2*a[0],a[1]*a[1]],[a[0]+b[0],2*a[1]*b[1]],[2*b[0],b[1]*b[1]]]}
+// PES: approximate binding energies (MJ/mol) for each occupied subshell, H to Ca, from standard teaching tables.
+const PESD=[null,[1.31],[2.37],[6.26,.52],[11.5,.90],[19.3,1.36,.80],[28.6,1.72,1.09],[39.6,2.45,1.40],[52.6,3.12,1.31],[67.2,3.88,1.68],[84.0,4.68,2.08],
+ [104,6.84,3.67,.50],[126,9.07,5.31,.74],[151,12.1,7.19,1.09,.58],[178,15.1,10.3,1.46,.79],[208,18.7,13.5,1.95,1.01],[239,22.7,16.5,2.05,1.00],[273,26.8,20.2,2.44,1.25],[309,31.5,24.1,2.82,1.52],[347,37.1,29.1,3.93,2.38,.42],[390,42.7,34.0,4.65,2.9,.59]];
+const PES_SUB=[['1s',2],['2s',2],['2p',6],['3s',2],['3p',6],['4s',2]];
+function pesFill(z){let r=z;return PES_SUB.map(([n,c])=>{const e=Math.min(c,r);r-=e;return [n,e]}).filter(x=>x[1]>0)}
+// Formal charge: linear three-atom species with 16 valence electrons. Structure s picks the bond orders.
+const FCS={co2:['CO₂',['O','C','O'],0],scn:['SCN⁻',['S','C','N'],-1],ocn:['OCN⁻',['O','C','N'],-1],n2o:['N₂O',['N','N','O'],0],n3:['N₃⁻',['N','N','N'],-1]};
+const FC_VAL={C:4,N:5,O:6,S:6},FC_EN={C:2.55,N:3.04,O:3.44,S:2.58},FC_ST=[[2,2],[1,3],[3,1]];
+function fcOf(sp,s){const A=FCS[sp][1],[b1,b2]=FC_ST[s-1],lp=[4-b1,0,4-b2],bo=[b1,b1+b2,b2];return A.map((a,i)=>FC_VAL[a]-2*lp[i]-bo[i])}
+function fcScore(sp,s){const A=FCS[sp][1],f=fcOf(sp,s);let sc=f.reduce((a,x)=>a+Math.abs(x),0)*10;f.forEach((x,i)=>{if(x<0)sc-=FC_EN[A[i]];if(x>0)sc+=FC_EN[A[i]]});return sc}
+function fcBest(sp){let b=1;for(let s=2;s<=3;s++)if(fcScore(sp,s)<fcScore(sp,b)-1e-9)b=s;return b}
+// Lattice energies (kJ/mol, Born-Haber values) and ionic radii (pm).
+const LAT_C={Li:['Li⁺','lithium',1,76],Na:['Na⁺','sodium',1,102],K:['K⁺','potassium',1,138],Mg:['Mg²⁺','magnesium',2,72],Ca:['Ca²⁺','calcium',2,100]};
+const LAT_A={F:['F⁻','fluoride',1,133],Cl:['Cl⁻','chloride',1,181],Br:['Br⁻','bromide',1,196],O:['O²⁻','oxide',2,140]};
+const LAT_U={Li:{F:1037,Cl:853,Br:807,O:2799},Na:{F:923,Cl:786,Br:747,O:2481},K:{F:821,Cl:715,Br:682,O:2238},Mg:{F:2957,Cl:2526,Br:2440,O:3791},Ca:{F:2630,Cl:2258,Br:2176,O:3401}};
+function latForm(c,a){const m=LAT_C[c][2],n=LAT_A[a][2],g=m===n?m:1,ca=n/g,an=m/g;return c+(ca>1?subN(ca):'')+a+(an>1?subN(an):'')}
+// Forces between molecules: formula, boiling point (°C), electrons, polar?, hydrogen bonds?
+const IMF={he:['He',-269,2,0,0],ch4:['CH₄',-162,10,0,0],f2:['F₂',-188,18,0,0],cl2:['Cl₂',-34,34,0,0],i2:['I₂',184,106,0,0],oct:['C₈H₁₈',126,66,0,0],hcl:['HCl',-85,18,1,0],h2s:['H₂S',-60,18,1,0],me:['CH₃OCH₃',-24,26,1,0],nh3:['NH₃',-33,10,1,1],h2o:['H₂O',100,10,1,1],et:['CH₃CH₂OH',78,26,1,1]};
+function imfWhy(a,b){const A=IMF[a],B=IMF[b];if(a===b)return 'Pick two different molecules to compare.';
+ const [w,l]=A[1]>=B[1]?[A,B]:[B,A];
+ if(w[4]&&!l[4])return w[2]>=l[2]-8?`${w[0]} forms hydrogen bonds and ${l[0]} cannot.`:`${w[0]} forms hydrogen bonds, which beat ${l[0]}’s larger electron cloud.`;
+ if(!w[4]&&l[4])return `${w[0]} has no hydrogen bonds, but its big electron cloud (${w[2]} electrons) gives London forces stronger than ${l[0]}’s hydrogen bonds.`;
+ if(w[2]>l[2]+4)return `${w[0]} has more electrons (${w[2]} against ${l[2]}), so its London forces are stronger.`;
+ if(w[3]&&!l[3])return `They have similar electron clouds, but ${w[0]} is polar, so dipole forces add to its pull.`;
+ return `Their forces are similar, so their boiling points are close.`}
+// Real gases: van der Waals a (L²·atm/mol²) and b (L/mol). The gas branch of the cubic is found by bisection.
+const RG={he:['He',.0346,.0238],h2:['H₂',.2476,.02661],n2:['N₂',1.37,.0387],ch4:['CH₄',2.253,.04278],co2:['CO₂',3.64,.04267]};
+function rgV(g,P,T){const a=RG[g][1],b=RG[g][2],R=.08206,f=V=>(P+a/V/V)*(V-b)-R*T;let lo=b*(1+1e-9),hi=R*T/P+b+1;for(let i=0;i<70;i++){const m=(lo+hi)/2;if(f(m)>0)hi=m;else lo=m}return (lo+hi)/2}
+function rgZ(g,P,T){return P*rgV(g,P,T)/(.08206*T)}
+// Precipitates: cation solution and sodium salt solution, both 0.100 M; 10.0 mL of the cation solution.
+const NI_C={ag:['Ag⁺','AgNO₃',1,null],pb:['Pb²⁺','Pb(NO₃)₂',2,null],ba:['Ba²⁺','Ba(NO₃)₂',2,null],cu:['Cu²⁺','Cu(NO₃)₂',2,'#4f8fe8'],k:['K⁺','KNO₃',1,null]};
+const NI_A={cl:['Cl⁻','NaCl',1],so4:['SO₄²⁻','Na₂SO₄',2],oh:['OH⁻','NaOH',1],co3:['CO₃²⁻','Na₂CO₃',2],s:['S²⁻','Na₂S',2]};
+const NI_P={ag:{cl:['AgCl','#f4f4f4','white'],oh:['Ag₂O','#7a5634','brown'],co3:['Ag₂CO₃','#efe2a0','pale yellow'],s:['Ag₂S','#262626','black']},pb:{cl:['PbCl₂','#f4f4f4','white'],so4:['PbSO₄','#f4f4f4','white'],oh:['Pb(OH)₂','#f4f4f4','white'],co3:['PbCO₃','#f4f4f4','white'],s:['PbS','#262626','black']},ba:{so4:['BaSO₄','#f4f4f4','white'],co3:['BaCO₃','#f4f4f4','white']},cu:{oh:['Cu(OH)₂','#5a9cf0','pale blue'],co3:['CuCO₃','#5fb3a0','blue-green'],s:['CuS','#262626','black']},k:{}};
+function niCalc(V){const C=NI_C[V.c],A=NI_A[V.a],p=NI_P[V.c][V.a];if(!p)return {p:null};
+ const ag2o=V.c==='ag'&&V.a==='oh',m=C[2],n=A[2],g=m===n?m:1,ca=ag2o?2:n/g,an=ag2o?2:m/g,nc=1.0,na=.1*V.v,mm=Math.min(nc/ca,na/an);
+ const eq=ag2o?'2Ag⁺(aq) + 2OH⁻(aq) → Ag₂O(s) + H₂O(l)':`${ca>1?ca:''}${C[0]}(aq) + ${an>1?an:''}${A[0]}(aq) → ${p[0]}(s)`;
+ return {p,eq,mm,lim:na===0?null:Math.abs(nc/ca-na/an)<1e-9?'both':nc/ca<na/an?C[0]:A[0]}}
+// Redox: metals from GALV, plus hydrogen ions from an acid.
+const RDX_I=['Mg','Zn','Fe','Cu','Ag','H'];
+function rdxE(k){return k==='H'?0:GALV[k][0]}
+function rdxCalc(V){const m=V.m,i=V.i,zm=GALV[m][1],zi=i==='H'?1:GALV[i][1],ion=i==='H'?'H⁺':GALV[i][5];
+ if(m===i)return {go:false,why:`${m} metal in its own ions: nothing changes.`};
+ if(rdxE(i)<=rdxE(m))return {go:false,why:`${m} is less active than ${i==='H'?'hydrogen':i}, so it cannot give its electrons to ${ion}.`};
+ const ze=i==='H'?2:zi,g=(a,b)=>b?g(b,a%b):a,n=zm*ze/g(zm,ze),km=n/zm,ki=i==='H'?n:n/zi,kp=i==='H'?n/2:n/zi,c=k=>k>1?k:'';
+ return {go:true,n,eq:`${c(km)}${m}(s) + ${c(ki)}${ion}(aq) → ${c(km)}${GALV[m][5]}(aq) + ${c(kp)}${i==='H'?'H₂(g)':i+'(s)'}`}}
 const SIMS={
  // ===== Little Keeper =====
  pstate:{title:'Ice, water, steam',who:'tull',pre:true,
@@ -444,6 +494,78 @@ const SIMS={
    for(let i=0;i<8;i++){const sp=V.mode==='frp'?[.25,1.9,.7,1.4,.4,1.1,2.4,.9][i]:[.95,1.04,.98,1.08,.92,1.01,1.05,.97][i],L=V.c<.01?0:Math.min(1,Xn*sp/big/1.2);c.fillStyle=V.mode==='frp'?BLU:GRN;c.fillRect(X,22+i*((H-30)/8),Math.max(V.c<.01?0:2,w*L),Math.max(4,(H-30)/8-5))}},
   out(V){const M0=86.09,Mn=chainMn(V.mode,V.c,V.dp),D=chainD(V.mode,V.c,V.dp);if(V.c<.01)return 'No monomer has reacted yet, so there are no chains. Raise the conversion.';
    return `Methyl acrylate, 86.09 g/mol. Mₙ ≈ <b>${Math.round(Mn).toLocaleString('en-US')} g/mol</b> (Xₙ ≈ ${Math.round(Mn/M0)})<br>Dispersity Đ ≈ <b>${s_fx(D,2)}</b><br>${V.mode==='frp'?'Free radical: long chains appear at once and die quickly, so Mₙ hardly changes and lengths vary a lot.':'RAFT: every chain grows together, so Mₙ = conversion × '+V.dp+' × 86.09, a straight line.'}`}},
+ massspec:{title:'Mass spectrometer',ctl:[{k:'el',l:'Element',opts:MS_EL.map(s=>[s,s]),v:'Cl'},{k:'m',l:'What goes in',opts:[['x','Single atoms'],['x2','Two-atom molecules']],v:'x'},
+   {k:'d',l:'Change the lighter isotope’s share',min:-30,max:30,st:1,v:0,f:v=>(v>0?'+':'')+v+'%'}],
+  draw(c,W,H,V){const pk=msPeaks(V),lo=pk[0][0]-2,hi=pk[pk.length-1][0]+2,X=26,Y=16,w=W-40,h=H-48,mx=Math.max(...pk.map(p=>p[1]));
+   c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y+h);c.lineTo(X+w,Y+h);c.stroke();
+   pk.forEach(([m,a])=>{const x=X+(m-lo)/(hi-lo)*w,bh=a/mx*(h-20);c.fillStyle=BLU;c.fillRect(x-7,Y+h-bh,14,bh);ctext(c,Math.round(a*100)+'%',x,Y+h-bh-5,{al:'center',sz:11,col:YEL});ctext(c,String(Math.round(m)),x,Y+h+13,{al:'center',sz:10,col:CH2})});
+   ctext(c,'relative abundance',X+6,Y+4,{sz:10,col:CH2});ctext(c,'mass (u)',X+w,H-6,{al:'right',sz:10,col:CH2})},
+  out(V){const ab=msAb(V),e=ISO[V.el],avg=ab[0][0]*ab[0][1]+ab[1][0]*ab[1][1],L=Math.round(ab[0][0]),Hh=Math.round(ab[1][0]),real=V.d===0;
+   if(V.m==='x2'){const p=ab[0][1],q=ab[1][1];return `${V.el}₂ molecules: three peaks, ${L}+${L}, ${L}+${Hh} and ${Hh}+${Hh}<br>Ratio p² : 2pq : q² = ${s_fx(p*p*100,0)} : ${s_fx(2*p*q*100,0)} : ${s_fx(q*q*100,0)}<br>Average molar mass of ${V.el}₂: <b>${s_fx(2*avg,2)} g/mol</b>`}
+   return `${V.el}-${L}: ${s_fx(ab[0][1]*100,1)}% · ${V.el}-${Hh}: ${s_fx(ab[1][1]*100,1)}%<br>Average atomic mass = ${s_fx(ab[0][0],3)} × ${s_fx(ab[0][1],3)} + ${s_fx(ab[1][0],3)} × ${s_fx(ab[1][1],3)} = <b>${s_fx(avg,2)} u</b><br>${real?'That is the mass on the periodic table for '+e.name+'.':'Nature’s mix gives '+s_fx(e.iso.reduce((a,[m,p])=>a+m*p/100,0),2)+' u. More of the lighter isotope pulls the average down.'}`}},
+ pes:{title:'Photoelectron spectrum',ctl:[{k:'z',l:'Element (H to Ca)',min:1,max:20,st:1,v:11,f:v=>EL[v][0]+' ('+v+')'}],
+  draw(c,W,H,V){const X=14,Y=16,w=W-28,h=H-52,fill=pesFill(V.z),E=PESD[V.z],sx=e=>X+(3-Math.log10(e))/4*w;
+   c.strokeStyle=CH2;c.lineWidth=1;c.beginPath();c.moveTo(X,Y+h);c.lineTo(X+w,Y+h);c.stroke();
+   [1000,100,10,1,.1].forEach(t=>{const x=sx(t);c.beginPath();c.moveTo(x,Y+h);c.lineTo(x,Y+h+4);c.stroke();ctext(c,String(t),x,Y+h+14,{al:'center',sz:9,col:CH2})});
+   fill.forEach(([n,e],i)=>{const x=sx(E[i]),bh=e/6*(h-30),val=i===fill.length-1,pc=i&&x-sx(E[i-1])<34,nc=i<fill.length-1&&sx(E[i+1])-x<34,al=nc?'right':pc?'left':'center',lx=nc?x-9:pc?x+9:x;c.fillStyle=val?YEL:BLU;c.fillRect(x-7,Y+h-bh,14,bh);ctext(c,n,lx,Y+h-bh-16+(nc||pc?12:0),{al,sz:11});ctext(c,e+'e⁻',lx,Y+h-bh-4+(nc||pc?12:0),{al,sz:10,col:CH2})});
+   ctext(c,'binding energy (MJ/mol), log scale, highest on the left',X+w/2,H-6,{al:'center',sz:10,col:CH2})},
+  out(V){const fill=pesFill(V.z),E=PESD[V.z],cfg=fill.map(([n,e])=>n+supN(e)).join(' '),last=E[fill.length-1];
+   return `<b>${EL[V.z][1]}</b>: ${cfg}<br>${fill.length} peaks, one per subshell. Peak heights add up to ${V.z} electrons.<br>The yellow peak is the outermost subshell: ${s_fx(last,2)} MJ/mol, close to the first ionization energy (${Math.round(last*1000)} kJ/mol).`}},
+ fcharge:{title:'Formal charge',ctl:[{k:'sp',l:'Molecule or ion',opts:Object.keys(FCS).map(k=>[k,FCS[k][0]]),v:'scn'},{k:'s',l:'Structure',min:1,max:3,st:1,v:1,f:v=>['','middle double bonds','triple bond on the right','triple bond on the left'][v]}],
+  draw(c,W,H,V){const A=FCS[V.sp][1],[b1,b2]=FC_ST[V.s-1],f=fcOf(V.sp,V.s),d=Math.min(110,W*.27),cx=W/2,y=H*.52,xs=[cx-d,cx,cx+d],best=fcBest(V.sp)===V.s;
+   const bond=(x1,x2,b)=>{c.strokeStyle=CH;c.lineWidth=2.5;for(let k=0;k<b;k++){const o=(k-(b-1)/2)*7;c.beginPath();c.moveTo(x1+17,y+o);c.lineTo(x2-17,y+o);c.stroke()}};
+   bond(xs[0],xs[1],b1);bond(xs[1],xs[2],b2);
+   const pair=(x,yy,vert)=>{if(vert){dot(c,x,yy-4,2.6,CH);dot(c,x,yy+4,2.6,CH)}else{dot(c,x-4,yy,2.6,CH);dot(c,x+4,yy,2.6,CH)}};
+   [[0,b1,-1],[2,b2,1]].forEach(([i,b,s])=>{const x=xs[i],n=4-b;if(n>=2){pair(x,y-20,0);pair(x,y+20,0)}if(n===1||n===3)pair(x+s*20,y,1)});
+   A.forEach((a,i)=>{ctext(c,a,xs[i],y+8,{al:'center',sz:24,w:900});const fc=f[i];ctext(c,fc>0?'+'+fc:fc<0?'−'+(-fc):'0',xs[i]+14,y-26,{al:'center',sz:13,w:900,col:fc>0?BLU:fc<0?RED:CH2})});
+   if(FCS[V.sp][2]){ctext(c,'[',xs[0]-42,y+12,{al:'center',sz:44,w:400,col:CH2});ctext(c,']⁻',xs[2]+48,y+12,{al:'center',sz:44,w:400,col:CH2})}
+   ctext(c,best?'★ best structure':'not the best structure',cx,22,{al:'center',sz:13,col:best?GRN:CH2})},
+  out(V){const A=FCS[V.sp][1],f=fcOf(V.sp,V.s),tot=f.reduce((a,x)=>a+Math.abs(x),0),best=fcBest(V.sp)===V.s,fs=x=>x>0?'+'+x:x<0?'−'+(-x):'0';
+   return `Formal charges: ${A.map((a,i)=>a+' '+fs(f[i])).join(', ')} (they add up to the overall charge)<br>Total size of formal charges: ${tot}<br>${best?'<b>Best structure:</b> charges as small as possible, with any negative charge on the most electronegative atom.':'<b>Try another structure.</b> The best keeps charges near zero and puts any negative charge on the most electronegative atom.'}`}},
+ lattice:{title:'Lattice energy',ctl:[{k:'c',l:'Cation',opts:Object.keys(LAT_C).map(k=>[k,LAT_C[k][0]]),v:'Na'},{k:'a',l:'Anion',opts:Object.keys(LAT_A).map(k=>[k,LAT_A[k][0]]),v:'Cl'}],
+  draw(c,W,H,V){const C=LAT_C[V.c],A=LAT_A[V.a],s=.2,rc=C[3]*s,ra=A[3]*s,lw=W*.44,cy=H*.48,x1=lw/2-(rc+ra)/2+rc-ra/2;
+   dot(c,x1,cy,rc,'#b39ddb','#222');dot(c,x1+rc+ra,cy,ra,'#6fd36f','#222');ctext(c,C[0],x1,cy-rc-8,{al:'center',sz:13,w:900,col:'#c9b6ff'});ctext(c,A[0],x1+rc+ra,cy-ra-8,{al:'center',sz:13,w:900,col:'#8be38b'});
+   c.strokeStyle=YEL;c.lineWidth=1.5;c.beginPath();c.moveTo(x1,cy+ra+16);c.lineTo(x1+rc+ra,cy+ra+16);c.stroke();ctext(c,(C[3]+A[3])+' pm apart',x1+(rc+ra)/2,cy+ra+30,{al:'center',sz:11,col:YEL});
+   const X=W*.5,bw=(W*.48)/4,Y=18,h=H-48;Object.keys(LAT_A).forEach((k,i)=>{const u=LAT_U[V.c][k],bh=u/4000*h,on=k===V.a,x=X+i*bw;c.fillStyle=on?YEL:'rgba(127,211,255,.45)';c.fillRect(x+4,Y+h-bh,bw-8,bh);ctext(c,latForm(V.c,k),x+bw/2,Y+h+13,{al:'center',sz:10,col:on?YEL:CH2});ctext(c,String(u),x+bw/2,Y+h-bh-4,{al:'center',sz:9,col:on?YEL:CH2})});
+   ctext(c,'lattice energy, kJ/mol',X+4,12,{sz:10,col:CH2})},
+  out(V){const C=LAT_C[V.c],A=LAT_A[V.a],u=LAT_U[V.c][V.a];return `<b>${latForm(V.c,V.a)}</b>, ${C[1]} ${A[1]}: lattice energy <b>${u} kJ/mol</b><br>Coulomb: charges ${C[2]} × ${A[2]} = ${C[2]*A[2]}, ions ${C[3]+A[3]} pm apart<br>${C[2]*A[2]>1?'Double charges multiply the pull: lattice energies jump into the thousands.':'Smaller ions sit closer together, so fluorides beat bromides.'}`}},
+ imf:{title:'Boiling points',ctl:[{k:'a',l:'Molecule A',opts:Object.keys(IMF).map(k=>[k,IMF[k][0]]),v:'h2s'},{k:'b',l:'Molecule B',opts:Object.keys(IMF).map(k=>[k,IMF[k][0]]),v:'h2o'}],
+  draw(c,W,H,V){const t0=-280,t1=200,Y=14,h=H-58,sy=t=>Y+h-(t-t0)/(t1-t0)*h;
+   c.strokeStyle=CH2;c.setLineDash([3,3]);[[0,'0 °C'],[100,'100 °C'],[-200,'−200 °C']].forEach(([t,l])=>{c.beginPath();c.moveTo(16,sy(t));c.lineTo(W-16,sy(t));c.stroke();ctext(c,l,16,sy(t)-3,{sz:9,col:CH2})});c.setLineDash([]);
+   [[V.a,W*.3],[V.b,W*.62]].forEach(([k,x])=>{const m=IMF[k],yb=sy(m[1]);c.fillStyle='#2b3540';c.fillRect(x-9,Y,18,h);c.fillStyle=RED;c.fillRect(x-6,yb,12,Y+h-yb);dot(c,x,Y+h+8,11,RED);
+    ctext(c,m[0],x,H-24,{al:'center',sz:13,w:900});ctext(c,(m[1]<0?'−'+(-m[1]):m[1])+' °C',x+14,yb+4,{sz:11,col:YEL});
+    const fs=['London']; if(m[3])fs.push('dipole');if(m[4])fs.push('H-bond');ctext(c,fs.join(' + '),x,H-8,{al:'center',sz:10,col:m[4]?GRN:m[3]?BLU:CH2})})},
+  out(V){const A=IMF[V.a],B=IMF[V.b],f=t=>t<0?'−'+(-t):String(t);return `${A[0]} boils at ${f(A[1])} °C · ${B[0]} boils at ${f(B[1])} °C<br>${V.a===V.b?'':`<b>${A[1]>=B[1]?A[0]:B[0]} boils higher.</b> `}${imfWhy(V.a,V.b)}`}},
+ realgas:{title:'Real gases',ctl:[{k:'g',l:'Gas',opts:Object.keys(RG).map(k=>[k,RG[k][0]]),v:'co2'},{k:'P',l:'Pressure (atm)',min:1,max:400,st:1,v:150,f:v=>v+' atm'},{k:'T',l:'Temperature (K)',min:320,max:800,st:10,v:350,f:v=>v+' K'}],
+  draw(c,W,H,V){const X=10,Y=12,w=W*.6,h=H-40;chart(c,X,Y,w,h,{x0:0,x1:400,y0:.2,y1:1.8,fn:P=>rgZ(V.g,Math.max(P,.5),V.T),mx:V.P,xl:'pressure (atm)',yl:'PV/nRT',col:BLU,n:80});
+   const sy=z=>Y+h-(z-.2)/1.6*h;c.strokeStyle=GRN;c.setLineDash([4,3]);c.beginPath();c.moveTo(X,sy(1));c.lineTo(X+w,sy(1));c.stroke();c.setLineDash([]);ctext(c,'ideal',X+w-4,sy(1)-4,{al:'right',sz:10,col:GRN});
+   const Vi=.08206*V.T/V.P,Vr=rgV(V.g,V.P,V.T),mx=Math.max(Vi,Vr),bx=W*.68,bw=Math.min(40,W*.11),bh=h-10;
+   [[Vi,'ideal',GRN],[Vr,'real',YEL]].forEach(([v,l,col],i)=>{const x=bx+i*(bw+14),hh=v/mx*bh;c.strokeStyle=CH2;c.strokeRect(x,Y+10,bw,bh);c.fillStyle=col;c.globalAlpha=.55;c.fillRect(x,Y+10+bh-hh,bw,hh);c.globalAlpha=1;ctext(c,l,x+bw/2,H-14,{al:'center',sz:10,col})});
+   ctext(c,'volume of 1 mol',bx,Y+4,{sz:10,col:CH2})},
+  out(V){const z=rgZ(V.g,V.P,V.T),Vi=.08206*V.T/V.P,Vr=rgV(V.g,V.P,V.T);return `1 mol of ${RG[V.g][0]} at ${V.P} atm and ${V.T} K<br>Ideal volume ${sci(Vi,3)} L · van der Waals volume ${sci(Vr,3)} L · PV/nRT = <b>${s_fx(z,3)}</b><br>${Math.abs(z-1)<.02?'Close to ideal here.':z<1?'Below 1: attractions pull the molecules together, so the gas takes less room than ideal.':'Above 1: the molecules’ own size takes up room, so the gas fills more than ideal.'}`}},
+ netionic:{title:'Precipitates',ctl:[{k:'c',l:'First solution (10.0 mL, 0.100 M)',opts:Object.keys(NI_C).map(k=>[k,NI_C[k][1]]),v:'ag'},{k:'a',l:'Second solution (0.100 M)',opts:Object.keys(NI_A).map(k=>[k,NI_A[k][1]]),v:'cl'},
+   {k:'v',l:'Second solution added (mL)',min:0,max:20,st:1,v:10,f:v=>v+' mL'}],
+  draw(c,W,H,V,st,dt){st.t=(st.t||0)+dt;const k=niCalc(V),bw=Math.min(180,W*.5),bx=(W-bw)/2,by=18,bh=H-36,lvl=by+bh*(.45-.012*V.v);
+   const sol=NI_C[V.c][3];c.fillStyle=sol?sol+'55':'rgba(160,200,230,.18)';c.fillRect(bx+2,lvl,bw-4,by+bh-lvl-2);
+   c.strokeStyle=CH;c.lineWidth=2;c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by+bh);c.lineTo(bx+bw,by+bh);c.lineTo(bx+bw,by);c.stroke();
+   const sp=['Na⁺','NO₃⁻'].concat(V.c==='k'?['K⁺']:[]);let n=0;for(let i=0;i<9;i++){const lab=sp[i%sp.length],x=bx+16+((i*53)%(bw-32)),y=lvl+14+((i*37)%Math.max(10,(by+bh-lvl-50)));ctext(c,lab,x+Math.sin(st.t+i)*3,y,{al:'center',sz:9,col:CH2});n++}
+   if(k.p&&V.v>0){const ph=Math.max(4,k.mm*26),col=k.p[1];c.fillStyle=col;c.beginPath();for(let j=0;j<=20;j++){const t=Math.PI*j/20;c.lineTo(bx+bw/2-Math.cos(t)*bw*.42,by+bh-2-Math.sin(t)*ph)}c.closePath();c.fill();
+    for(let i=0;i<6;i++){const fy=lvl+((st.t*30+i*23)%Math.max(10,by+bh-lvl-ph-6));dot(c,bx+bw*(.25+.1*i),fy,2.2,col)}}
+   ctext(c,k.p&&V.v>0?k.p[0]+'(s)':'no solid',bx+bw/2,by+bh+14,{al:'center',sz:11,col:k.p&&V.v>0?YEL:CH2});ctext(c,'spectators float',bx+bw+6,lvl+12,{sz:9,col:CH2})},
+  out(V){const k=niCalc(V),C=NI_C[V.c],A=NI_A[V.a];if(V.v===0)return 'Add some of the second solution.';
+   if(!k.p)return `${C[1]} + ${A[1]}: every possible product dissolves.<br><b>No reaction.</b> All the ions are spectators.`;
+   const sp=['Na⁺','NO₃⁻'].concat(V.c==='k'?['K⁺']:[]);return `Net ionic: <b>${k.eq}</b><br>A ${k.p[2]} solid forms. Spectators: ${sp.join(' and ')}.<br>Makes ${s_fx(k.mm,2)} mmol of ${k.p[0]}. ${k.lim==='both'?'Both ions run out together.':k.lim+' runs out first: it is limiting.'}`}},
+ redox:{title:'Metals in solutions',ctl:[{k:'m',l:'Metal strip',opts:['Mg','Zn','Fe','Cu','Ag'].map(k=>[k,k]),v:'Zn'},{k:'i',l:'Solution',opts:RDX_I.map(k=>[k,k==='H'?'H⁺ (acid)':GALV[k][5]]),v:'Cu'}],
+  draw(c,W,H,V,st,dt){st.t=(st.t||0)+dt;const k=rdxCalc(V),bw=Math.min(170,W*.46),bx=12,by=22,bh=H-34;
+   const ic=V.i==='H'?[200,225,240]:GALV[V.i][3];c.fillStyle=`rgba(${ic.join(',')},.35)`;c.fillRect(bx+2,by+bh*.3,bw-4,bh*.7-2);
+   c.strokeStyle=CH;c.lineWidth=2;c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by+bh);c.lineTo(bx+bw,by+bh);c.lineTo(bx+bw,by);c.stroke();
+   const sx=bx+bw/2-8;c.fillStyle=GALV[V.m][2];c.fillRect(sx,by-12,16,bh*.85);ctext(c,V.m,sx+8,by-16,{al:'center',sz:11});
+   if(k.go){if(V.i==='H'){for(let i=0;i<8;i++){const y=by+bh*.8-((st.t*40+i*17)%(bh*.48));dot(c,sx+(i%2?22:-6)+Math.sin(st.t*3+i)*2,y,3,'rgba(255,255,255,.75)')}}
+    else{c.fillStyle=GALV[V.i][2];for(let i=0;i<14;i++){const y=by+bh*.34+i*(bh*.5/14);c.fillRect(sx-4+(i%3),y,4,4);c.fillRect(sx+16-(i%2),y+2,4,4)}}}
+   const L=['Mg','Zn','Fe','H','Cu','Ag'],lx=W*.62,ly=26,lh=(H-50)/(L.length-1);ctext(c,'more active',lx,12,{sz:9,col:CH2});ctext(c,'less active',lx,H-5,{sz:9,col:CH2});
+   L.forEach((e,j)=>{const y=ly+j*lh,on=e===V.m||e===V.i;dot(c,lx+8,y,4,on?YEL:CH2);ctext(c,(e==='H'?'H₂ / H⁺':e)+'  '+(rdxE(e)>=0?'+':'')+s_fx(rdxE(e),2)+' V',lx+18,y+4,{sz:10,col:on?YEL:CH2})})},
+  out(V){const k=rdxCalc(V);if(!k.go)return `<b>No reaction.</b> ${k.why}`;
+   return `<b>${k.eq}</b><br>${V.m} is oxidized (0 → +${GALV[V.m][1]}), losing electrons. ${V.i==='H'?'H⁺ is reduced to hydrogen gas.':GALV[V.i][5]+' is reduced to '+V.i+' metal, which coats the strip.'}<br>${k.n} electrons move for each pass of the equation. The more active metal always gives up its electrons.`}},
  mwd:{title:'Molar mass distribution',ctl:[{k:'mn',l:'Mₙ (kg/mol)',min:10,max:200,st:5,v:50,f:v=>v},{k:'d',l:'Dispersity Đ',min:1.05,max:3,st:.05,v:1.5,f:v=>s_fx(v,2)}],
   draw(c,W,H,V){const k=1/(V.d-1),Mn=V.mn*1000,lf=lm=>{const M=Math.pow(10,lm);return (k+1)*Math.log(M)-k*M/Mn},pk=lf(Math.log10(Mn*V.d));
    chart(c,30,12,W-44,H-46,{x0:3,x1:6.5,y0:0,y1:1.1,fn:lm=>Math.exp(lf(lm)-pk),n:200,vl:[[Math.log10(Mn),BLU],[Math.log10(Mn*V.d),RED]],xl:'log M: bigger chains to the right',yl:'amount of polymer'});
